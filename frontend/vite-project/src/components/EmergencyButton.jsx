@@ -1,5 +1,6 @@
 import React from "react";
 import { sendEmergencyAlert } from "../services/apiService";
+import { useLanguage } from "../context/LanguageContext";
 
 export default function EmergencyButton({
   number = "112",
@@ -8,6 +9,9 @@ export default function EmergencyButton({
   variant = "floating", // 'floating' | 'btn' | 'solid'
   guideId = null
 }) {
+  const { lang, copy } = useLanguage();
+  const isHi = lang === "hi";
+
   const handleClick = () => {
     sendEmergencyAlert({
       helpline: number,
@@ -15,6 +19,14 @@ export default function EmergencyButton({
       timestamp: new Date().toISOString()
     });
   };
+
+  const displayLabel =
+    label ||
+    (number === "112" && copy.call
+      ? copy.call
+      : isHi
+      ? `${number} बुलाएँ`
+      : `Call ${number}`);
 
   if (variant === "floating") {
     return (
@@ -24,7 +36,7 @@ export default function EmergencyButton({
         onClick={handleClick}
         aria-label={`Call emergency helpline ${number}`}
       >
-        📞 <span>{label || `Call ${number}`}</span>
+        📞 <span>{number === "112" && copy.call ? copy.call : displayLabel}</span>
       </a>
     );
   }
@@ -36,7 +48,7 @@ export default function EmergencyButton({
       onClick={handleClick}
       aria-label={`Call emergency helpline ${number}`}
     >
-      📞 {label || `Call ${number}`}
+      📞 {displayLabel}
     </a>
   );
 }

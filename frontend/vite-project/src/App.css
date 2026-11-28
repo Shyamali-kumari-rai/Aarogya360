@@ -2745,3 +2745,357 @@ footer b {
     justify-content: center;
   }
 }
+
+
+/* ================= ESANJEEVANI FREE DOCTOR CARD ================= */
+.esanjeevani-card {
+  background: var(--card);
+  border: 1px solid #fff;
+  outline: 1.5px dashed rgba(185, 151, 91, 0.42);
+  outline-offset: -8px;
+  border-radius: 30px 30px 30px 12px;
+  padding: 28px 30px;
+  box-shadow: 0 18px 44px rgba(20, 54, 32, 0.08), 0 4px 14px rgba(185, 151, 91, 0.06);
+  max-width: 1020px;
+  margin: 0 auto;
+}
+
+.esanjeevani-grid {
+  display: grid;
+  grid-template-columns: 1.35fr 0.85fr;
+  gap: 24px;
+  align-items: stretch;
+}
+
+.esanjeevani-left-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.esanjeevani-top-badges {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.esanjeevani-icon {
+  width: 48px;
+  height: 48px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--dark);
+  color: #DDEFB2;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 8px 18px rgba(20, 54, 32, 0.16), 0 0 0 4px var(--lime3);
+}
+
+.esanjeevani-badge {
+  display: inline-flex;
+  align-items: center;
+  background: #8D833E;
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  padding: 6px 13px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.esanjeevani-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: #FFFFFF;
+  border: 1px solid rgba(20, 54, 32, 0.14);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.esanjeevani-status-pill.online {
+  color: #14532D;
+}
+
+.esanjeevani-status-pill.offline {
+  color: #9A3412;
+  background: #FFF7ED;
+  border-color: rgba(217, 119, 6, 0.3);
+}
+
+.esanjeevani-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.esanjeevani-status-pill.online .esanjeevani-status-dot {
+  background: #22C55E;
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
+}
+
+.esanjeevani-status-pill.offline .esanjeevani-status-dot {
+  background: #F59E0B;
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.22);
+}
+
+.esanjeevani-left-col h3 {
+  font-family: var(--serif-display);
+  font-size: 30px;
+  font-weight: 600;
+  color: var(--dark);
+  margin: 0 0 4px;
+  line-height: 1.12;
+}
+
+.esanjeevani-subtitle {
+  font-family: var(--serif-display);
+  font-style: italic;
+  font-size: 17px;
+  font-weight: 500;
+  color: #2E5A3C;
+  margin-bottom: 10px;
+}
+
+.esanjeevani-desc {
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.6;
+  margin: 0 0 14px;
+  max-width: 56ch;
+}
+
+.esanjeevani-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.esanjeevani-pill {
+  background: #C9D4C2;
+  color: var(--dark);
+  font-size: 12.5px;
+  font-weight: 800;
+  padding: 5px 12px;
+  border-radius: 999px;
+}
+
+.esanjeevani-steps {
+  background: transparent;
+  border: 0;
+  outline: none;
+  padding: 0;
+  margin: 0;
+}
+
+.esanjeevani-steps summary {
+  font-weight: 800;
+  font-size: 14.5px;
+  color: var(--dark);
+  padding: 4px 0;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.esanjeevani-steps ol {
+  margin: 4px 0 0;
+  padding-left: 20px;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.esanjeevani-steps li {
+  margin: 3px 0;
+}
+
+.esanjeevani-action-panel {
+  background: #E8F4C0;
+  border: 1.5px dashed rgba(185, 151, 91, 0.6);
+  border-radius: 22px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 12px;
+}
+
+.esanjeevani-preview-frame {
+  width: 100%;
+  background: #FFFFFF;
+  border: 1px solid rgba(20, 54, 32, 0.14);
+  border-radius: 14px;
+  overflow: hidden;
+  text-decoration: none;
+  color: var(--ink);
+  box-shadow: 0 10px 24px rgba(20, 54, 32, 0.1);
+  transition: transform .15s, box-shadow .15s;
+  text-align: left;
+}
+
+.esanjeevani-preview-frame:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px rgba(20, 54, 32, 0.15);
+}
+
+.eprev-bar {
+  background: #F1F5EE;
+  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid rgba(20, 54, 32, 0.08);
+}
+
+.eprev-dots {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.eprev-dots i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: block;
+}
+
+.eprev-dots i:nth-child(1) { background: #E63A2E; }
+.eprev-dots i:nth-child(2) { background: #F59E0B; }
+.eprev-dots i:nth-child(3) { background: #22C55E; }
+
+.eprev-url {
+  flex: 1;
+  background: #FFFFFF;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.eprev-body {
+  padding: 10px 12px 12px;
+  background: linear-gradient(180deg, #F7FBFF 0%, #FFFFFF 100%);
+}
+
+.eprev-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.eprev-logo {
+  font-weight: 900;
+  font-size: 12px;
+  color: #0F4C81;
+}
+
+.eprev-tag {
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #14532D;
+  background: #E6F6EC;
+  padding: 2px 6px;
+  border-radius: 999px;
+}
+
+.eprev-hero {
+  background: linear-gradient(135deg, #0F4C81 0%, #143620 100%);
+  color: #FFFFFF;
+  border-radius: 10px;
+  padding: 10px;
+}
+
+.eprev-title {
+  font-weight: 800;
+  font-size: 12.5px;
+  line-height: 1.2;
+}
+
+.eprev-sub {
+  font-size: 10.5px;
+  color: #DDEFB2;
+  margin-top: 3px;
+}
+
+.eprev-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 8px;
+}
+
+.eprev-chips span {
+  background: rgba(255, 255, 255, 0.16);
+  color: #FFFFFF;
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+.esanjeevani-btn {
+  width: 100%;
+  background: var(--dark);
+  color: #fff !important;
+  text-decoration: none;
+  border: 0;
+  border-radius: 14px;
+  padding: 15px 22px;
+  font-weight: 800;
+  font-size: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  box-shadow: 0 12px 26px rgba(20, 54, 32, 0.2);
+  transition: transform .15s, box-shadow .15s, background .15s;
+}
+
+.esanjeevani-btn:hover {
+  background: var(--dark2);
+  transform: translateY(-2px);
+  box-shadow: 0 16px 32px rgba(20, 54, 32, 0.26);
+}
+
+.esanjeevani-caption {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+@media (max-width: 768px) {
+  .esanjeevani-card {
+    padding: 22px 18px;
+  }
+  .esanjeevani-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .esanjeevani-left-col h3 {
+    font-size: 24px;
+  }
+  .esanjeevani-action-panel {
+    padding: 20px 16px;
+  }
+}

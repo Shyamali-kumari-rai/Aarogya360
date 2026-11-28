@@ -19,6 +19,20 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
 
   const [isAllGuidesOpen, setIsAllGuidesOpen] = useState(false);
   const [modalGuideSearch, setModalGuideSearch] = useState("");
+  const [isOnline, setIsOnline] = useState(() =>
+    typeof navigator !== "undefined" ? navigator.onLine : true
+  );
+
+  useEffect(() => {
+    const handleOnline = () => setIsOnline(true);
+    const handleOffline = () => setIsOnline(false);
+    window.addEventListener("online", handleOnline);
+    window.addEventListener("offline", handleOffline);
+    return () => {
+      window.removeEventListener("online", handleOnline);
+      window.removeEventListener("offline", handleOffline);
+    };
+  }, []);
 
   useEffect(() => {
     if (!isAboutFaqOpen && !isAllGuidesOpen) return;
@@ -250,9 +264,6 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
   // Speech Recognition (Voice Ask — Online + Chrome On-Device Offline)
   const [isListening, setIsListening] = useState(false);
   const [voiceStatus, setVoiceStatus] = useState(null);
-  const [isOnline, setIsOnline] = useState(() =>
-    typeof navigator !== "undefined" ? navigator.onLine !== false : true
-  );
   const [localSpeechState, setLocalSpeechState] = useState("unknown");
   const recogRef = useRef(null);
   const transcriptRef = useRef("");
@@ -270,17 +281,6 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
     }
     setIsSpeaking(false);
   };
-
-  useEffect(() => {
-    const onOnline = () => setIsOnline(true);
-    const onOffline = () => setIsOnline(false);
-    window.addEventListener("online", onOnline);
-    window.addEventListener("offline", onOffline);
-    return () => {
-      window.removeEventListener("online", onOnline);
-      window.removeEventListener("offline", onOffline);
-    };
-  }, []);
 
   useEffect(() => {
     let active = true;
@@ -1221,13 +1221,36 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
                   )}
                 </div>
               ) : noMatchQuery ? (
-                <div className="result" id="result">
-                  <h3>{isHi ? `“${noMatchQuery}” के लिए सहायता` : `Guidance for “${noMatchQuery}”`}</h3>
-                  <p style={{ color: "var(--muted)" }}>
-                    {isHi
-                      ? "सीधे गाइड से मेल नहीं मिला — नीचे AI मार्गदर्शन देखें। गंभीर स्थिति में तुरंत 112 बुलाएँ।"
-                      : "Showing Suraksha AI guidance below. If the person is in danger or serious pain, call 112 immediately."}
-                  </p>
+                <div className="result flash" id="result">
+                  <h3>
+                    {aiLoading
+                      ? isHi
+                        ? "✨ सुरक्षा AI से जवाब लाया जा रहा है..."
+                        : "✨ Asking Suraksha AI..."
+                      : aiResponse
+                      ? isHi
+                        ? `AI सहायता: "${noMatchQuery}"`
+                        : `AI Guidance for "${noMatchQuery}"`
+                      : isHi
+                      ? "सुनिश्चित नहीं — सुरक्षित रहें"
+                      : "Not sure — play it safe"}
+                  </h3>
+                  {!aiResponse && !aiLoading && (
+                    <p style={{ color: "var(--muted)" }}>
+                      {isHi
+                        ? "मैं इसे किसी गाइड से नहीं मिला पाया। अगर व्यक्ति गंभीर हालत में है, तुरंत 112 बुलाएँ या नीचे AI से विस्तृत मदद लें।"
+                        : "I could not match that to a standard offline guide. If the person is serious, call 112 now or ask our Hybrid AI for guidance."}
+                    </p>
+                  )}
+
+                  {aiLoading && (
+                    <p style={{ color: "var(--muted)", margin: "8px 0" }}>
+                      {isHi
+                        ? "ऑन-डिवाइस / क्लाउड AI से स्टेप-दर-स्टेप मदद तैयार की जा रही है…"
+                        : "Generating step-by-step first-aid guidance…"}
+                    </p>
+                  )}
+
                   <div className="result-actions">
                     <a className="btn red" href="tel:112">
                       📞 {isHi ? "112 बुलाएँ" : "Call 112"}
@@ -1249,7 +1272,7 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
                       onClick={() => handleAskAI(noMatchQuery)}
                       disabled={aiLoading}
                     >
-                      ✨ {aiLoading ? (isHi ? "सोच रहा है..." : "Thinking...") : (isHi ? "फिर से पूछें" : "Ask AI again")}
+                      ✨ {aiLoading ? (isHi ? "सोच रहा है..." : "Thinking...") : (aiResponse ? (isHi ? "फिर से पूछें" : "Ask AI again") : (isHi ? "AI से पूछें" : "Ask AI for detailed help"))}
                     </button>
                   </div>
 
@@ -1735,7 +1758,7 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
               <h3>{copy.p1t || "National Emergency"}</h3>
               <p>{copy.p1p || "Police, fire and ambulance — one number for all emergencies across India."}</p>
               <a className="btn red" href="tel:112">
-                📞 Call 112
+                📞 {isHi ? "112 पर कॉल करें" : "Call 112"}
               </a>
             </div>
             <div className="phone">
@@ -1743,7 +1766,7 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
               <h3>{copy.p2t || "Ambulance"}</h3>
               <p>{copy.p2p || "Free government ambulance service in most states."}</p>
               <a className="btn red" href="tel:108">
-                📞 Call 108
+                📞 {isHi ? "108 पर कॉल करें" : "Call 108"}
               </a>
             </div>
             <div className="phone">
@@ -1751,7 +1774,7 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
               <h3>{copy.p3t || "Medical Transport"}</h3>
               <p>{copy.p3p || "Ambulance / patient transport helpline, including pregnancy cases."}</p>
               <a className="btn red" href="tel:102">
-                📞 Call 102
+                📞 {isHi ? "102 पर कॉल करें" : "Call 102"}
               </a>
             </div>
             <div className="phone">
@@ -1759,7 +1782,7 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
               <h3>{copy.p4t || "Women Helpline"}</h3>
               <p>{copy.p4p || "Help and support for women in distress."}</p>
               <a className="btn red" href="tel:1091">
-                📞 Call 1091
+                📞 {isHi ? "1091 पर कॉल करें" : "Call 1091"}
               </a>
             </div>
             <div className="phone">
@@ -1767,7 +1790,7 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
               <h3>{copy.p5t || "Child Helpline"}</h3>
               <p>{copy.p5p || "CHILDLINE — for any child in danger or in need of care."}</p>
               <a className="btn red" href="tel:1098">
-                📞 Call 1098
+                📞 {isHi ? "1098 पर कॉल करें" : "Call 1098"}
               </a>
             </div>
             <div className="phone">
@@ -1775,8 +1798,146 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
               <h3>{copy.p6t || "Health Helpline"}</h3>
               <p>{copy.p6p || "National health helpline for medical information and guidance."}</p>
               <a className="btn red" href="tel:1075">
-                📞 Call 1075
+                📞 {isHi ? "1075 पर कॉल करें" : "Call 1075"}
               </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ================= FREE DOCTOR — ESANJEEVANI SECTION ================= */}
+      <section id="esanjeevani" style={{ paddingTop: "10px" }}>
+        <div className="wrap">
+          <div className="sec-head">
+            <h2>{copy.esanjeevaniSecTitle || "Free Doctor — eSanjeevani"}</h2>
+            <p>
+              {copy.esanjeevaniSecSub ||
+                "Suraksha covers the first minutes, offline. When you are back online, a real doctor is one tap away — completely free."}
+            </p>
+          </div>
+
+          <div className="esanjeevani-card">
+            <div className="esanjeevani-grid">
+              {/* Left Column — Info, Live Status & Trust Pills */}
+              <div className="esanjeevani-left-col">
+                <div className="esanjeevani-top-badges">
+                  <div className="esanjeevani-icon" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3" />
+                      <path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4" />
+                      <circle cx="20" cy="10" r="2" />
+                    </svg>
+                  </div>
+                  <span className="esanjeevani-badge">
+                    {copy.esanjeevaniBadge || "GOVT. OF INDIA • FREE"}
+                  </span>
+                  <span className={`esanjeevani-status-pill ${isOnline ? "online" : "offline"}`}>
+                    <span className="esanjeevani-status-dot" aria-hidden="true"></span>
+                    <span>
+                      {isOnline
+                        ? copy.esanjeevaniOnline || "Online • Ready"
+                        : copy.esanjeevaniOffline || "Offline • Needs Internet"}
+                    </span>
+                  </span>
+                </div>
+
+                <h3>{copy.esanjeevaniTitle || "Free Doctor — eSanjeevani"}</h3>
+                <div className="esanjeevani-subtitle">
+                  {copy.esanjeevaniSubtitle || "Talk to a doctor for free on video call"}
+                </div>
+                <p className="esanjeevani-desc">
+                  {copy.esanjeevaniDesc ||
+                    "Government of India's free telemedicine service. Consult a doctor online from home, at no cost."}
+                </p>
+
+                <div className="esanjeevani-pills">
+                  <span className="esanjeevani-pill">
+                    {copy.esanjeevaniPill1 || "✓ 100% Free Govt. OPD"}
+                  </span>
+                  <span className="esanjeevani-pill">
+                    {copy.esanjeevaniPill2 || "✓ Digital Prescription"}
+                  </span>
+                  <span className="esanjeevani-pill">
+                    {copy.esanjeevaniPill3 || "✓ Mobile OTP Login"}
+                  </span>
+                </div>
+
+                <details className="esanjeevani-steps" open>
+                  <summary>{copy.esanjeevaniHowTitle || "How to consult in 3 steps"}</summary>
+                  <ol>
+                    <li>{copy.esanjeevaniStep1 || "Login with mobile OTP."}</li>
+                    <li>{copy.esanjeevaniStep2 || "Choose General OPD or specialist."}</li>
+                    <li>{copy.esanjeevaniStep3 || "Join video call & get prescription."}</li>
+                  </ol>
+                </details>
+              </div>
+
+              {/* Right Column — Soft-Lime Action Panel */}
+              <div className="esanjeevani-action-panel">
+                <a
+                  className="esanjeevani-preview-frame"
+                  href="https://esanjeevani.mohfw.gov.in/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Preview of eSanjeevani official portal"
+                  onClick={(e) => {
+                    if (typeof navigator !== "undefined" && !navigator.onLine) {
+                      e.preventDefault();
+                      showToast(
+                        copy.esanjeevaniOfflineToast ||
+                          "You are offline — eSanjeevani needs internet."
+                      );
+                    }
+                  }}
+                >
+                  <div className="eprev-bar">
+                    <span className="eprev-dots" aria-hidden="true">
+                      <i></i><i></i><i></i>
+                    </span>
+                    <span className="eprev-url">🔒 esanjeevani.mohfw.gov.in</span>
+                  </div>
+                  <div className="eprev-body">
+                    <div className="eprev-top">
+                      <span className="eprev-logo">✚ eSanjeevani</span>
+                      <span className="eprev-tag">MoHFW • Govt. of India</span>
+                    </div>
+                    <div className="eprev-hero">
+                      <div className="eprev-title">
+                        {isHi ? "राष्ट्रीय टेलीमेडिसिन सेवा" : "National Telemedicine Service"}
+                      </div>
+                      <div className="eprev-sub">
+                        {isHi ? "मुफ़्त ऑनलाइन डॉक्टर OPD • वीडियो कॉल" : "Free Online Doctor OPD • Video Call"}
+                      </div>
+                      <div className="eprev-chips">
+                        <span>📱 OTP Login</span>
+                        <span>🩺 Doctor OPD</span>
+                        <span>📄 e-Rx</span>
+                      </div>
+                    </div>
+                  </div>
+                </a>
+
+                <a
+                  className="esanjeevani-btn"
+                  href="https://esanjeevani.mohfw.gov.in/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => {
+                    if (typeof navigator !== "undefined" && !navigator.onLine) {
+                      e.preventDefault();
+                      showToast(
+                        copy.esanjeevaniOfflineToast ||
+                          "You are offline — eSanjeevani needs internet."
+                      );
+                    }
+                  }}
+                >
+                  {copy.esanjeevaniCta || "Talk to a Doctor ↗"}
+                </a>
+                <p className="esanjeevani-caption">
+                  {copy.esanjeevaniCaption || "Official MoHFW portal • Opens in new tab"}
+                </p>
+              </div>
             </div>
           </div>
         </div>
