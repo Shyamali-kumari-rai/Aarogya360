@@ -542,6 +542,97 @@ header {
   animation: micPulse 1s ease-in-out infinite;
 }
 
+.voice-status {
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.45;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.voice-status-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.voice-offline-tray {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.voice-install-btn {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--dark);
+  background: #fff;
+  color: var(--dark);
+  font-weight: 800;
+  font-size: 13px;
+}
+
+.voice-offline-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.voice-quick-chip {
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(20, 54, 32, 0.16);
+  background: #fff;
+  color: var(--dark);
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.voice-quick-chip:hover {
+  background: var(--lime3);
+}
+
+.voice-status.listening {
+  background: #FFF6F5;
+  color: #8F150C;
+  border: 1.5px dashed rgba(230, 58, 46, 0.45);
+}
+
+.voice-status.info {
+  background: var(--lime3);
+  color: var(--dark);
+  border: 1px dashed rgba(20, 54, 32, 0.25);
+}
+
+.voice-status.error {
+  background: var(--amber);
+  color: var(--amber-ink);
+  border: 1.5px dashed rgba(122, 74, 0, 0.35);
+}
+
+.voice-status-close {
+  border: 0;
+  background: rgba(255, 255, 255, 0.75);
+  color: inherit;
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  flex: none;
+  font-weight: 900;
+  font-size: 13px;
+  display: grid;
+  place-items: center;
+}
+
 @keyframes micPulse {
   0%, 100% { box-shadow: 0 0 0 0 rgba(230, 58, 46, .45); }
   50% { box-shadow: 0 0 0 9px rgba(230, 58, 46, 0); }
@@ -670,6 +761,32 @@ header {
 
 .donts b {
   color: #8F150C;
+}
+
+.medbox {
+  background: #EFF8D2;
+  border: 1px dashed rgba(20, 54, 32, 0.28);
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin-top: 12px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--ink);
+  display: grid;
+  gap: 8px;
+}
+
+.medbox b {
+  color: var(--dark);
+}
+
+.medbox-meta {
+  display: grid;
+  gap: 5px;
+  padding-top: 6px;
+  border-top: 1px dashed rgba(20, 54, 32, 0.16);
+  font-size: 13.5px;
+  color: #24382B;
 }
 
 .result-actions {

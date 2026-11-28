@@ -8,7 +8,7 @@ import { SURAKSHA_SYSTEM_PROMPT } from "./prompts.js";
  * Returns { source: "CLOUD", badgeClass: "badge-cloud", badgeText: "CLOUD • GEMINI", text }
  */
 export async function askFirebaseAI(query) {
-  if (typeof navigator !== "undefined" && !navigator.onLine) {
+  if (typeof navigator !== "undefined" && navigator.onLine === false) {
     throw new Error("Network offline: Cloud AI cannot be reached");
   }
 

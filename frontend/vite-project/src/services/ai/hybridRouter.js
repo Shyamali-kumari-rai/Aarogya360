@@ -1,18 +1,33 @@
 import { askGeminiNano } from "./geminiNano.js";
 import { askFirebaseAI } from "./firebaseAI.js";
-import { findBestMatches, hasDevanagari } from "../../utils/voiceMatcher.js";
-import { SURAKSHA_GUIDES } from "../../utils/data.js";
+import { findBestMatches, hasDevanagari, scoreGuide } from "../../utils/voiceMatcher.js";
+import {
+  ALL_ASK_PROTOCOLS,
+  formatMedicineProfileText,
+  generateSymptomGuidance,
+  getMedicineProfile
+} from "../../utils/askProtocols.js";
+
+function withTimeout(promise, ms, label) {
+  let timer;
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => {
+      timer = setTimeout(() => reject(new Error(`${label} timed out`)), ms);
+    })
+  ]).finally(() => clearTimeout(timer));
+}
 
 /**
  * Hybrid AI Router:
  * Tier 1: Gemini Nano (On-Device via LanguageModel API)
  * Tier 2: Cloud AI (firebase/ai GoogleAIBackend gemini-2.5-flash)
- * Tier 3: Verified On-Device First-Aid Dataset Fallback
+ * Tier 3: Verified On-Device First-Aid Dataset + Symptom Guidance Fallback
  *
  * Always returns:
  * { source: "ON-DEVICE" | "CLOUD", badgeClass: string, badgeText: string, text: string }
  */
-export async function askSurakshaHybrid(query) {
+export async function askSurakshaHybrid(query, options = {}) {
   if (!query || !query.trim()) {
     return {
       source: "ON-DEVICE",
@@ -22,9 +37,9 @@ export async function askSurakshaHybrid(query) {
     };
   }
 
-  // Tier 1: Try Gemini Nano (On-Device)
+  // Tier 1: Try Gemini Nano (On-Device, bounded timeout)
   try {
-    const nanoRes = await askGeminiNano(query);
+    const nanoRes = await withTimeout(askGeminiNano(query), 2500, "Gemini Nano");
     if (nanoRes && nanoRes.text) {
       return nanoRes;
     }
@@ -32,11 +47,11 @@ export async function askSurakshaHybrid(query) {
     console.info("Tier 1 Gemini Nano not available on this device:", nanoErr.message);
   }
 
-  // Tier 2: Try Firebase Cloud AI (gemini-2.5-flash) if online
+  // Tier 2: Try Firebase Cloud AI (gemini-2.5-flash) only if online, with fast timeout
   const isOnline = typeof navigator === "undefined" || navigator.onLine !== false;
   if (isOnline) {
     try {
-      const cloudRes = await askFirebaseAI(query);
+      const cloudRes = await withTimeout(askFirebaseAI(query), 3500, "Firebase Cloud AI");
       if (cloudRes && cloudRes.text) {
         return cloudRes;
       }
@@ -45,17 +60,30 @@ export async function askSurakshaHybrid(query) {
     }
   }
 
-  // Tier 3: Verified Offline Rule-Based Fallback
-  const matches = findBestMatches(query, SURAKSHA_GUIDES);
-  const isHi = hasDevanagari(query);
+  // Tier 3: Verified Offline Rule-Based + Symptom Guidance Fallback
+  const matches = findBestMatches(query, ALL_ASK_PROTOCOLS);
+  const topMatch = matches.length > 0 ? matches[0] : null;
+  const topScore = topMatch ? scoreGuide(topMatch, query) : 0;
+  const isHi = options.lang === "hi" || hasDevanagari(query);
 
-  if (matches.length > 0) {
-    const top = matches[0];
+  if (topMatch && topScore >= 20) {
+    const top = topMatch;
     const title = isHi ? top.hi : top.en;
-    const steps = (isHi ? (top.hiSteps || top.stepsHi) : (top.enSteps || top.steps)) || [];
+    const profile = getMedicineProfile(top, isHi);
+    if (profile) {
+      return {
+        source: "ON-DEVICE",
+        badgeClass: "badge-ondevice",
+        badgeText: "ON-DEVICE • AI",
+        text: formatMedicineProfileText(profile, title, isHi)
+      };
+    }
 
+    const steps = (isHi ? (top.hiSteps || top.stepsHi) : (top.enSteps || top.steps)) || [];
+    const dont = isHi ? top.hiDont : top.enDont;
     const formattedSteps = steps.map((s, idx) => `${idx + 1}. ${s}`).join("\n");
-    const responseText = `${title}\n\n${formattedSteps}\n\nIn a serious emergency, call 112 immediately.`;
+    const dontLine = dont ? `\n\n✕ ${isHi ? "क्या न करें:" : "Do NOT:"} ${dont}` : "";
+    const responseText = `${title}\n\n✓ ${isHi ? "ज़रूरी क्या करें:" : "Important Do's:"}\n${formattedSteps}${dontLine}\n\nIn a serious emergency, call 112 immediately.`;
 
     return {
       source: "ON-DEVICE",
@@ -65,16 +93,11 @@ export async function askSurakshaHybrid(query) {
     };
   }
 
-  // General Emergency Fallback
-  const fallbackText = isHi
-    ? "1. व्यक्ति को सुरक्षित और शांत स्थिति में रखें।\n2. सांस और प्रतिक्रिया की जांच करें।\n3. चोट या घाव पर दबाव न डालें।\n\nIn a serious emergency, call 112 immediately."
-    : "1. Keep the patient calm and in a safe position.\n2. Check for breathing and responsiveness.\n3. Do not cause unnecessary movement or pressure.\n\nIn a serious emergency, call 112 immediately.";
-
   return {
     source: "ON-DEVICE",
     badgeClass: "badge-ondevice",
     badgeText: "ON-DEVICE • AI",
-    text: fallbackText
+    text: generateSymptomGuidance(query, isHi)
   };
 }
 
