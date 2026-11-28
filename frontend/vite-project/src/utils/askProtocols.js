@@ -1,0 +1,1409 @@
+import { GUIDES } from "./data.js";
+
+/**
+ * Problem-specific structured medicine profiles:
+ * - medicine: exact OTC/first-aid medicine for this specific condition (or hospital treatment if no home pill)
+ * - sideEffects: common side effects + who must avoid
+ * - onset: how fast it starts working + expected recovery timeline
+ * - afterDos: what to do after taking the medicine
+ * - afterDonts: what NOT to do after taking the medicine
+ */
+export const MEDICINE_PROFILES = {
+  snake: {
+    en: {
+      medicine: "NO home pill or herbal paste — Anti-Snake Venom (ASV) injection at a hospital is the only treatment.",
+      sideEffects: "Hospital ASV is given under medical supervision for allergic reactions.",
+      onset: "ASV works immediately once started in hospital; delay beyond 1–2 hours is dangerous.",
+      afterDos: ["Keep the bitten limb still and below heart level", "Reach the nearest hospital with ASV immediately"],
+      afterDonts: ["Do NOT cut the wound, suck venom, or tie a tight tourniquet", "Do NOT give alcohol or painkillers like Aspirin"]
+    },
+    hi: {
+      medicine: "घर पर कोई गोली या जड़ी-बूटी न दें — अस्पताल में एंटी-वेनम (ASV) इंजेक्शन ही एकमात्र इलाज है।",
+      sideEffects: "अस्पताल में ASV डॉक्टर की निगरानी में दिया जाता है।",
+      onset: "अस्पताल में इंजेक्शन लगते ही असर शुरू होता है; 1–2 घंटे से ज़्यादा देरी खतरनाक है।",
+      afterDos: ["काटे हुए अंग को बिल्कुल स्थिर और दिल से नीचे रखें", "तुरंत नज़दीकी अस्पताल पहुँचें"],
+      afterDonts: ["घाव को काटें नहीं, मुँह से न चूसें और कसी पट्टी न बाँधें", "शराब या Aspirin जैसी दवा न दें"]
+    }
+  },
+  burns: {
+    en: {
+      medicine: "For minor burns (after 20 min cool water): Silver Sulfadiazine 1% cream locally + Ibuprofen 400mg (after food) or Paracetamol 500mg for pain.",
+      sideEffects: "Ibuprofen can cause stomach acidity; Silver Sulfadiazine may cause mild stinging initially (avoid if sulfa-allergic).",
+      onset: "Painkiller eases pain in 30–45 min; minor superficial burns heal in 7–14 days.",
+      afterDos: ["Cover loosely with sterile non-stick gauze or cling film", "Keep hydrated and watch for pus or increasing redness"],
+      afterDonts: ["Do NOT apply toothpaste, turmeric, ghee, or ice", "Do NOT burst blisters or peel stuck clothing"]
+    },
+    hi: {
+      medicine: "हल्की जलन पर (20 मिनट ठंडे पानी के बाद): Silver Sulfadiazine 1% क्रीम लगाएँ + दर्द के लिए खाने के बाद Ibuprofen 400mg या Paracetamol 500mg।",
+      sideEffects: "Ibuprofen से पेट में जलन हो सकती है; क्रीम से हल्की चुभन हो सकती है (सल्फा एलर्जी में न लगाएँ)।",
+      onset: "दर्द की दवा 30–45 मिनट में असर दिखाती है; हल्का घाव 7–14 दिन में भरता है।",
+      afterDos: ["साफ़ बिना रेशे वाले कपड़े या क्लिंग फ़िल्म से ढीला ढकें", "पानी पिएँ और मवाद या सूजन पर नज़र रखें"],
+      afterDonts: ["टूथपेस्ट, हल्दी, घी या बर्फ़ न लगाएँ", "छाले न फोड़ें और चिपके कपड़े न खींचें"]
+    }
+  },
+  choking: {
+    en: {
+      medicine: "NO medicine — immediate 5 back blows + 5 abdominal thrusts to clear the airway.",
+      sideEffects: "Abdominal thrusts can cause temporary soreness; have a doctor check afterwards.",
+      onset: "Clearing the airway restores breathing immediately.",
+      afterDos: ["Encourage coughing if they can still breathe", "Call 112 if not cleared within seconds"],
+      afterDonts: ["Do NOT give water or food to push it down", "Do NOT sweep fingers blindly into the throat"]
+    },
+    hi: {
+      medicine: "कोई दवाई नहीं — तुरंत 5 बार पीठ पर थपकी और 5 बार पेट पर झटका देकर गला साफ़ करें।",
+      sideEffects: "झटके से पेट में हल्का दर्द रह सकता है; बाद में डॉक्टर से जाँच कराएँ।",
+      onset: "रास्ता साफ़ होते ही साँस तुरंत लौट आती है।",
+      afterDos: ["खाँस पा रहे हों तो खाँसने दें", "तुरंत न निकले तो 112 बुलाएँ"],
+      afterDonts: ["पानी या खाना देकर उतारने की कोशिश न करें", "गले में अंधाधुंध उँगली न डालें"]
+    }
+  },
+  cpr: {
+    en: {
+      medicine: "NO oral pills — start hands-only CPR (100–120 chest compressions/min) and call 112.",
+      sideEffects: "Rib soreness can occur from firm compressions — saving life comes first.",
+      onset: "CPR maintains brain blood flow immediately until ambulance/AED arrives.",
+      afterDos: ["Push 5 cm deep at centre of chest continuously", "Use an AED as soon as available"],
+      afterDonts: ["Do NOT stop to give water or pills", "Do NOT pause repeatedly to check pulse"]
+    },
+    hi: {
+      medicine: "मुँह से कोई दवाई न दें — तुरंत छाती दबाना (CPR: 100–120 बार/मिनट) शुरू करें और 112 बुलाएँ।",
+      sideEffects: "दबाव से पसलियों में हल्का दर्द हो सकता है — जान बचाना सबसे ज़रूरी है।",
+      onset: "CPR तुरंत दिमाग तक खून पहुँचाता रहता है जब तक एम्बुलेंस न आए।",
+      afterDos: ["छाती के बीच में 5 सेमी गहरा लगातार दबाते रहें", "AED मिले तो तुरंत इस्तेमाल करें"],
+      afterDonts: ["पानी या गोली देने के लिए न रुकें", "बार-बार नब्ज़ देखने के लिए न रुकें"]
+    }
+  },
+  bleeding: {
+    en: {
+      medicine: "Stop bleeding with direct pressure first; once stopped on minor wounds, apply Povidone-Iodine (Betadine) solution.",
+      sideEffects: "Povidone-Iodine can briefly sting; avoid if iodine-allergic.",
+      onset: "Firm direct pressure slows bleeding within 5–10 minutes.",
+      afterDos: ["Keep the injured limb raised above heart level", "Check if a Tetanus (TT) shot is needed if wound was dirty"],
+      afterDonts: ["Do NOT remove the first blood-soaked cloth — layer more on top", "Do NOT put turmeric, soil, or ash on the wound"]
+    },
+    hi: {
+      medicine: "पहले साफ़ कपड़े से ज़ोर से दबाकर खून रोकें; खून रुकने पर हल्के घाव पर Povidone-Iodine (Betadine) लगाएँ।",
+      sideEffects: "Betadine लगाने पर हल्की जलन हो सकती है (आयोडीन एलर्जी में न लगाएँ)।",
+      onset: "लगातार दबाव रखने से 5–10 मिनट में खून धीमा/बंद होने लगता है।",
+      afterDos: ["चोट वाले अंग को दिल से ऊपर उठाकर रखें", "गंदी चीज़ से कटा हो तो टिटनेस (TT) का टीका लगवाएँ"],
+      afterDonts: ["खून से भीगा पहला कपड़ा न हटाएँ — ऊपर और कपड़ा रखें", "घाव पर हल्दी, मिट्टी या राख न लगाएँ"]
+    }
+  },
+  fracture: {
+    en: {
+      medicine: "Ibuprofen 400mg (after food) or Paracetamol 500mg for pain while heading to hospital for X-ray.",
+      sideEffects: "Ibuprofen can cause acidity/stomach upset if taken empty stomach.",
+      onset: "Painkiller starts working in 30–45 minutes.",
+      afterDos: ["Splint and immobilize the limb above & below the break", "Apply cloth-wrapped ice for 15 minutes for swelling"],
+      afterDonts: ["Do NOT massage or try to straighten the broken bone", "Do NOT apply hot balm or tight bandages"]
+    },
+    hi: {
+      medicine: "अस्पताल ले जाते समय दर्द के लिए खाने के बाद Ibuprofen 400mg या Paracetamol 500mg दें।",
+      sideEffects: "खाली पेट Ibuprofen लेने से पेट में एसिडिटी/जलन हो सकती है।",
+      onset: "दर्द की दवा 30–45 मिनट में असर शुरू करती है।",
+      afterDos: ["टूटी हड्डी को स्प्लिंट से स्थिर रखें", "सूजन पर कपड़े में लिपटी बर्फ़ से 15 मिनट सिकाई करें"],
+      afterDonts: ["हड्डी की मालिश न करें या सीधा करने की कोशिश न करें", "गर्म बाम या बहुत कसी पट्टी न बाँधें"]
+    }
+  },
+  heat: {
+    en: {
+      medicine: "ORS (Oral Rehydration Salts) in cool clean water if fully awake (Paracetamol is NOT effective for heatstroke).",
+      sideEffects: "None at normal ORS dilution; giving fluids to a confused/unconscious person risks choking.",
+      onset: "External water cooling + fanning lowers temperature within 15–30 minutes.",
+      afterDos: ["Wet whole body & fan continuously; place wet cloths on neck/armpits", "Sip ORS slowly once alert"],
+      afterDonts: ["Do NOT give water if confused or unconscious", "Do NOT rely on fever pills instead of physical cooling"]
+    },
+    hi: {
+      medicine: "पूरे होश में हों तो ठंडे साफ़ पानी में ORS घोल दें (लू लगने में Paracetamol काम नहीं करती — शरीर ठंडा करना ज़रूरी है)।",
+      sideEffects: "सही ORS घोल सुरक्षित है; बेहोश व्यक्ति को पिलाने से गले में अटक सकता है।",
+      onset: "गीले कपड़े और पंखे से 15–30 मिनट में शरीर का तापमान घटने लगता है।",
+      afterDos: ["पूरे शरीर पर पानी डालकर पंखा करें और गर्दन-बगल में गीला कपड़ा रखें", "होश में होने पर धीरे-धीरे ORS पिलाएँ"],
+      afterDonts: ["बेहोश या भ्रमित व्यक्ति को पानी न पिलाएँ", "सिर्फ़ बुखार की गोली के भरोसे न बैठें"]
+    }
+  },
+  heart: {
+    en: {
+      medicine: "Call 112 immediately. Only if doctor/helpline allows & no allergy: chew 1 Aspirin 300mg tablet.",
+      sideEffects: "Aspirin thins blood and can irritate the stomach (avoid if ulcer/bleeding disorder/allergy).",
+      onset: "Chewed Aspirin begins acting within 15–20 minutes while ambulance arrives.",
+      afterDos: ["Sit at rest calmly and loosen tight clothes", "Start CPR immediately if unresponsive and not breathing"],
+      afterDonts: ["Do NOT walk or drive yourself to hospital", "Do NOT eat food or ignore chest pressure"]
+    },
+    hi: {
+      medicine: "तुरंत 112 बुलाएँ। सिर्फ़ डॉक्टर/हेल्पलाइन कहे और एलर्जी न हो तो: 1 Aspirin 300mg की गोली चबाकर खाएँ।",
+      sideEffects: "Aspirin खून पतला करती है और पेट में जलन कर सकती है (अल्सर/एलर्जी में न लें)।",
+      onset: "चबाकर लेने पर Aspirin 15–20 मिनट में असर शुरू करती है।",
+      afterDos: ["आराम से बैठकर शांत रहें और तंग कपड़े ढीले करें", "बेहोश होकर साँस रुके तो तुरंत CPR शुरू करें"],
+      afterDonts: ["खुद चलकर या गाड़ी चलाकर अस्पताल न जाएँ", "खाना न खाएँ और दर्द घटने का इंतज़ार न करें"]
+    }
+  },
+  shock: {
+    en: {
+      medicine: "NO home pill — turn off power first, check breathing, and go to hospital for internal ECG/burn check.",
+      sideEffects: "Internal heart rhythm effects can appear hours later even if skin looks fine.",
+      onset: "Hospital monitoring is needed immediately.",
+      afterDos: ["Cover surface burns with clean dry cloth", "Start CPR if not breathing after power is off"],
+      afterDonts: ["Do NOT touch the person while power is live", "Do NOT apply ointments before hospital check"]
+    },
+    hi: {
+      medicine: "कोई घरेलू दवाई नहीं — पहले बिजली बंद करें, साँस जाँचें और अंदरूनी जाँच (ECG) के लिए अस्पताल ले जाएँ।",
+      sideEffects: "बाहर से ठीक दिखने पर भी अंदर दिल की धड़कन पर असर घंटों बाद दिख सकता है।",
+      onset: "अस्पताल में तुरंत निगरानी ज़रूरी है।",
+      afterDos: ["जले हुए हिस्से को साफ़ सूखे कपड़े से ढकें", "बिजली कटने के बाद साँस न हो तो CPR दें"],
+      afterDonts: ["बिजली चालू रहते व्यक्ति को न छुएँ", "डॉक्टर के देखने से पहले कोई क्रीम न लगाएँ"]
+    }
+  },
+  drown: {
+    en: {
+      medicine: "NO home medicine — start rescue breaths/CPR if not breathing and take to hospital.",
+      sideEffects: "Secondary lung complications can develop 4–24 hours after near-drowning.",
+      onset: "Immediate airway/oxygen care in hospital is essential.",
+      afterDos: ["Keep warm with dry blankets on their side if breathing", "Observe in hospital even if awake"],
+      afterDonts: ["Do NOT hang upside down or press stomach to drain water", "Do NOT give food/water immediately"]
+    },
+    hi: {
+      medicine: "कोई घरेलू दवाई नहीं — साँस न आए तो CPR दें और तुरंत अस्पताल ले जाएँ।",
+      sideEffects: "डूबने के 4–24 घंटे बाद भी फेफड़ों में पानी की दिक्कत आ सकती है।",
+      onset: "अस्पताल में तुरंत ऑक्सीजन और निगरानी ज़रूरी है।",
+      afterDos: ["साँस चल रही हो तो करवट पर लिटाकर सूखे कंबल से गर्म रखें", "होश में आने पर भी अस्पताल ज़रूर ले जाएँ"],
+      afterDonts: ["उल्टा लटकाकर पेट से पानी निकालने की कोशिश न करें", "तुरंत कुछ खाने-पीने को न दें"]
+    }
+  },
+  seizure: {
+    en: {
+      medicine: "NO oral pills during a fit — once fully awake, continue only the patient's regular prescribed anti-epileptic medicine.",
+      sideEffects: "Giving pills during a fit can cause choking.",
+      onset: "Most seizures stop naturally in 1–3 minutes; if >5 min, hospital emergency IV medicine is needed.",
+      afterDos: ["Turn onto side once shaking stops and cushion head", "Let them rest quietly until confusion clears"],
+      afterDonts: ["Do NOT put spoon, fingers, or water in mouth", "Do NOT hold limbs down forcefully"]
+    },
+    hi: {
+      medicine: "दौरे के समय कोई गोली न दें — पूरा होश आने पर ही डॉक्टर द्वारा दी गई नियमित मिर्गी की दवा जारी रखें।",
+      sideEffects: "दौरे में गोली या पानी देने से दम घुट सकता है।",
+      onset: "ज़्यादातर दौरे 1–3 मिनट में रुकते हैं; 5 मिनट से ज़्यादा चलें तो अस्पताल में इंजेक्शन ज़रूरी है।",
+      afterDos: ["काँपना रुकते ही करवट पर लिटाएँ और सिर के नीचे नरम कपड़ा रखें", "पूरी तरह होश आने तक आराम करने दें"],
+      afterDonts: ["मुँह में चम्मच, उँगली या पानी न डालें", "हाथ-पैर ज़बरदस्ती दबाकर न रोकें"]
+    }
+  },
+  poison: {
+    en: {
+      medicine: "NO home antidote — keep the poison container/packet and rush to hospital for specific antidote/activated charcoal.",
+      sideEffects: "Home remedies or forced vomiting can burn the food pipe twice.",
+      onset: "Immediate hospital care is critical; some poisons act 6–24 hours later.",
+      afterDos: ["Bring the exact poison bottle/packet to doctors", "Place on side if unconscious and breathing"],
+      afterDonts: ["Do NOT induce vomiting unless hospital/helpline tells you", "Do NOT give milk, salt water, or lemon"]
+    },
+    hi: {
+      medicine: "घर पर कोई तोड़ या दवाई न दें — ज़हर का पैकेट/डिब्बा लेकर तुरंत अस्पताल जाएँ।",
+      sideEffects: "ज़बरदस्ती उल्टी कराने से गले और पेट में दोबारा जलन हो सकती है।",
+      onset: "तुरंत अस्पताल इलाज ज़रूरी है; कुछ ज़हर 6–24 घंटे बाद असर दिखाते हैं।",
+      afterDos: ["ज़हर की शीशी या पैकेट डॉक्टर को दिखाने साथ ले जाएँ", "बेहोश हों पर साँस चले तो करवट पर लिटाएँ"],
+      afterDonts: ["बिना डॉक्टर कहे उल्टी न करवाएँ", "दूध, नमक-पानी या घरेलू नुस्खे न दें"]
+    }
+  },
+  mirgi: {
+    en: {
+      medicine: "NO oral medicine during seizure; continue regular prescribed anti-seizure medicine only after full consciousness.",
+      sideEffects: "Oral pills during a seizure risk airway blockage.",
+      onset: "Usually subsides in 1–3 minutes; call 112 if >5 minutes.",
+      afterDos: ["Keep on left side with soft cushion under head", "Note exact start time of the fit"],
+      afterDonts: ["Do NOT smell shoes/onion or put water in mouth", "Do NOT restrain movements"]
+    },
+    hi: {
+      medicine: "दौरे में कोई दवाई न दें; पूरा होश आने के बाद ही नियमित निर्धारित दवा दें।",
+      sideEffects: "दौरे के बीच मुँह में दवा डालने से साँस अटक सकती है।",
+      onset: "आमतौर पर 1–3 मिनट में रुकता है; 5 मिनट से ज़्यादा हो तो 112 बुलाएँ।",
+      afterDos: ["सिर के नीचे तकिया रखकर करवट पर लिटाएँ", "दौरे का समय नोट करें"],
+      afterDonts: ["जूता न सुँघाएँ और मुँह में पानी न डालें", "मरीज़ को ज़बरदस्ती न पकड़ें"]
+    }
+  },
+  asthma: {
+    en: {
+      medicine: "Patient's prescribed Salbutamol / Levosalbutamol rescue inhaler (1–2 puffs, ideally with a spacer).",
+      sideEffects: "Temporary mild hand tremor or slightly faster heartbeat for 15–30 minutes.",
+      onset: "Rescue inhaler opens airways within 5–10 minutes (lasts 4–6 hours).",
+      afterDos: ["Sit upright leaning slightly forward and breathe slowly", "Rinse mouth after steroid inhalers; call 112 if no relief after 2 puffs"],
+      afterDonts: ["Do NOT lie flat on the back", "Do NOT exceed prescribed puff frequency without medical advice"]
+    },
+    hi: {
+      medicine: "मरीज़ का डॉक्टर द्वारा दिया गया Salbutamol / Levosalbutamol रेस्क्यू इनहेलर (1–2 पफ़, हो सके तो स्पेसर से)।",
+      sideEffects: "15–30 मिनट के लिए हाथों में हल्की कंपकंपी या दिल की धड़कन थोड़ी तेज़ लग सकती है।",
+      onset: "इनहेलर 5–10 मिनट में साँस की नली खोलना शुरू कर देता है (असर 4–6 घंटे)।",
+      afterDos: ["सीधे बैठें और धीरे-धीरे लंबी साँस लें", "2 पफ़ के बाद भी आराम न मिले तो तुरंत 112 बुलाएँ"],
+      afterDonts: ["मरीज़ को सीधा पीठ के बल न लिटाएँ", "बिना सलाह के बार-बार ज़्यादा पफ़ न लें"]
+    }
+  },
+  lowsugar: {
+    en: {
+      medicine: "If awake: 15–20g fast glucose (3–4 tsp sugar in water, Glucose-D, or half glass fruit juice).",
+      sideEffects: "Blood sugar may spike temporarily later — recheck after 15 min.",
+      onset: "Symptoms (sweating/shaking) start improving in 10–15 minutes.",
+      afterDos: ["Recheck sugar/symptoms after 15 minutes; eat a light meal/roti once stable", "If unconscious, call 112 for IV Dextrose"],
+      afterDonts: ["Do NOT take Insulin during low sugar", "Do NOT pour juice/water into an unconscious person's mouth"]
+    },
+    hi: {
+      medicine: "होश में हों तो: 15–20 ग्राम तुरंत मीठा (पानी में 3–4 चम्मच चीनी/ग्लूकोज़ पाउडर या आधा गिलास जूस)।",
+      sideEffects: "बाद में शुगर थोड़ी बढ़ सकती है — 15 मिनट बाद दोबारा जाँच करें।",
+      onset: "पसीना और काँपना 10–15 मिनट में ठीक होने लगता है।",
+      afterDos: ["15 मिनट बाद फिर जाँचें और ठीक होने पर रोटी/बिस्किट जैसा हल्का खाना खाएँ", "बेहोश हों तो IV ग्लूकोज़ के लिए तुरंत 112 बुलाएँ"],
+      afterDonts: ["लो शुगर में इंसुलिन बिल्कुल न लें", "बेहोश व्यक्ति के मुँह में पानी/जूस न डालें"]
+    }
+  },
+  zeher: {
+    en: {
+      medicine: "NO home medicine — rush to hospital with the poison container for medical antidote.",
+      sideEffects: "Home remedies worsen chemical injury.",
+      onset: "Immediate hospital emergency care required.",
+      afterDos: ["Carry the exact bottle/wrapper to the doctor", "Keep person on side if drowsy"],
+      afterDonts: ["Do NOT force vomiting or give milk/oil", "Do NOT wait for symptoms to worsen"]
+    },
+    hi: {
+      medicine: "घर पर कोई दवाई न दें — ज़हर का पैकेट साथ लेकर तुरंत अस्पताल जाएँ।",
+      sideEffects: "घरेलू नुस्खे जले हुए पेट/गले को और नुकसान पहुँचाते हैं।",
+      onset: "तुरंत अस्पताल का इलाज ज़रूरी है।",
+      afterDos: ["ज़हर की शीशी/पैकेट साथ ले जाएँ", "सुस्ती हो तो करवट पर लिटाएँ"],
+      afterDonts: ["उल्टी न करवाएँ और दूध/तेल न पिलाएँ", "लक्षण बढ़ने का इंतज़ार न करें"]
+    }
+  },
+  eye: {
+    en: {
+      medicine: "Clean water or sterile Normal Saline (0.9%) wash for 15 min; preservative-free Lubricating Eye Drops (Carboxymethylcellulose) for mild irritation.",
+      sideEffects: "Brief watering; NEVER use steroid/antibiotic drops without an eye doctor.",
+      onset: "Flush relieves dust irritation within 5–10 minutes.",
+      afterDos: ["Blink gently under clean water flow", "Cover lightly with clean cloth and see an eye doctor if pain persists"],
+      afterDonts: ["Do NOT rub the eye", "Do NOT put rosewater, honey, or unprescribed steroid drops"]
+    },
+    hi: {
+      medicine: "15 मिनट तक साफ़ पानी या स्टराइल सेलाइन से धोएँ; हल्की जलन में लुब्रिकेटिंग ड्रॉप (Carboxymethylcellulose) डाल सकते हैं।",
+      sideEffects: "हल्का पानी आ सकता है; बिना डॉक्टर के स्टेरॉयड आई-ड्रॉप खतरनाक हैं।",
+      onset: "धोने के 5–10 मिनट में धूल/जलन से राहत मिलने लगती है।",
+      afterDos: ["साफ़ पानी में धीरे-धीरे पलकें झपकाएँ", "दर्द बना रहे तो साफ़ कपड़ा ढककर नेत्र डॉक्टर के पास जाएँ"],
+      afterDonts: ["आँख को बिल्कुल न रगड़ें", "गुलाबजल, शहद या बिना सलाह के ड्रॉप न डालें"]
+    }
+  },
+  "dog-bite": {
+    en: {
+      medicine: "Wash 15 min with soap + water, apply Povidone-Iodine (Betadine), and get Anti-Rabies Vaccine (ARV) at hospital the same day (+ Rabies Immunoglobulin if deep).",
+      sideEffects: "ARV may cause mild injection-site soreness or low fever for 1 day.",
+      onset: "Immediate soap washing removes most virus; ARV builds protection across Day 0, 3, 7, 14/28 doses.",
+      afterDos: ["Complete ALL scheduled Anti-Rabies vaccine doses", "Ask doctor about a Tetanus (TT) booster"],
+      afterDonts: ["Do NOT apply chilli, turmeric, lime, or oil on the bite", "Do NOT stitch/close a fresh bite tightly or skip vaccine even for pet dogs"]
+    },
+    hi: {
+      medicine: "15 मिनट साबुन-पानी से धोकर Povidone-Iodine (Betadine) लगाएँ और उसी दिन अस्पताल में एंटी-रेबीज़ टीका (ARV) लगवाएँ।",
+      sideEffects: "टीके की जगह पर 1 दिन हल्का दर्द या हल्का बुखार आ सकता है।",
+      onset: "तुरंत साबुन से धोने से वायरस हटता है; ARV का पूरा कोर्स (Day 0, 3, 7, 14/28) सुरक्षा देता है।",
+      afterDos: ["एंटी-रेबीज़ टीके की सभी तारीख़ें पूरी करें", "डॉक्टर से टिटनेस (TT) टीके के बारे में पूछें"],
+      afterDonts: ["घाव पर मिर्च, हल्दी, चूना या तेल न लगाएँ", "पालतू कुत्ता हो तब भी टीका न छोड़ें और घाव को बंद न सिलवाएँ"]
+    }
+  },
+  nosebleed: {
+    en: {
+      medicine: "Usually no pill needed — pinch soft nose 10–15 min. If dry nasal lining recurs, doctor may advise saline nasal spray.",
+      sideEffects: "Swallowed blood can cause nausea/vomiting.",
+      onset: "Steady pinching stops most nosebleeds within 10–15 minutes.",
+      afterDos: ["Lean forward, breathe through mouth, cold cloth on nose bridge", "Rest quietly for 1–2 hours after bleeding stops"],
+      afterDonts: ["Do NOT tilt head back or lie flat", "Do NOT blow, pick, or stuff cotton inside the nose for 12 hours"]
+    },
+    hi: {
+      medicine: "आमतौर पर गोली की ज़रूरत नहीं — 10–15 मिनट नाक दबाएँ। सूखेपन से बार-बार हो तो डॉक्टर सेलाइन नेज़ल स्प्रे बताते हैं।",
+      sideEffects: "खून गले में जाने से उल्टी आ सकती है।",
+      onset: "लगातार दबाने से 10–15 मिनट में खून रुक जाता है।",
+      afterDos: ["आगे झुकें, मुँह से साँस लें और नाक पर ठंडा कपड़ा रखें", "खून रुकने के बाद 1–2 घंटे आराम करें"],
+      afterDonts: ["सिर पीछे न झुकाएँ और सीधा न लेटें", "12 घंटे तक नाक ज़ोर से न छिड़कें और अंदर रुई न ठूँसें"]
+    }
+  },
+  fainting: {
+    en: {
+      medicine: "Once fully awake: ORS or Glucose water. No pills unless underlying condition is diagnosed.",
+      sideEffects: "Giving water before full consciousness can cause choking.",
+      onset: "Raising legs restores brain blood flow within 1–2 minutes.",
+      afterDos: ["Keep lying down 10–15 min after waking before sitting up slowly", "Check blood sugar/BP if it happens again"],
+      afterDonts: ["Do NOT make them stand up immediately", "Do NOT splash cold water aggressively or crowd around"]
+    },
+    hi: {
+      medicine: "पूरा होश आने पर: ORS या ग्लूकोज़ पानी। बिना जाँच के कोई गोली न दें।",
+      sideEffects: "आधे होश में पानी पिलाने से साँस की नली में जा सकता है।",
+      onset: "पैर ऊपर उठाने से 1–2 मिनट में दिमाग में खून का बहाव ठीक होने लगता है।",
+      afterDos: ["होश आने पर 10–15 मिनट लेटे रहें, फिर धीरे से बैठें", "दोबारा हो तो शुगर और बीपी जाँच कराएँ"],
+      afterDonts: ["तुरंत खड़ा न करें", "चेहरे पर ज़ोर से पानी न मारें और भीड़ न लगाएँ"]
+    }
+  },
+  headache: {
+    en: {
+      medicine: "Tension headache: Paracetamol 500mg or Ibuprofen 400mg (after food). Severe migraine: doctor-prescribed Naproxen or Sumatriptan.",
+      sideEffects: "Ibuprofen/Naproxen can cause stomach acidity or ulcer irritation if taken empty stomach.",
+      onset: "Starts working in 30–45 minutes; usually settles in 2–4 hours.",
+      afterDos: ["Drink 1–2 glasses of water and rest in a dark, quiet room", "Place a cool damp cloth on forehead"],
+      afterDonts: ["Do NOT take painkillers >2–3 days/week (causes rebound headaches)", "Do NOT take Ibuprofen on an empty stomach"]
+    },
+    hi: {
+      medicine: "सामान्य सिर दर्द: Paracetamol 500mg या खाने के बाद Ibuprofen 400mg। तेज माइग्रेन में: डॉक्टर की सलाह से Naproxen या Sumatriptan।",
+      sideEffects: "खाली पेट Ibuprofen/Naproxen लेने से पेट में एसिडिटी और जलन हो सकती है।",
+      onset: "30–45 मिनट में असर शुरू होता है; 2–4 घंटे में आराम मिल जाता है।",
+      afterDos: ["1–2 गिलास पानी पिएँ और कम रोशनी वाले शांत कमरे में आराम करें", "माथे पर ठंडी गीली पट्टी रखें"],
+      afterDonts: ["हफ्ते में 2–3 दिन से ज़्यादा दर्द की गोली न लें", "खाली पेट Ibuprofen बिल्कुल न खाएँ"]
+    }
+  },
+  fever: {
+    en: {
+      medicine: "Paracetamol 500mg/650mg (every 6 hrs if needed, max 4 doses/24h; weight-based syrup for kids) + ORS fluids.",
+      sideEffects: "Generally safe; taking too much or combining multiple cold/fever pills can harm the liver.",
+      onset: "Starts lowering fever in 30–45 minutes (effect lasts 4–6 hours); viral fever clears in 2–4 days.",
+      afterDos: ["Sponge forehead/armpits with lukewarm water", "Drink plenty of ORS, coconut water, and rest"],
+      afterDonts: ["Do NOT repeat Paracetamol sooner than 4–6 hours or mix two Paracetamol brands", "Do NOT give Aspirin to children/teens"]
+    },
+    hi: {
+      medicine: "Paracetamol 500mg/650mg (ज़रूरत पर 6 घंटे बाद, 24 घंटे में अधिकतम 4 बार; बच्चों को वजन अनुसार सिरप) + ORS घोल।",
+      sideEffects: "सही मात्रा में सुरक्षित; ज़्यादा खुराक या दो बुखार की दवाएँ मिलाने से लिवर को नुकसान हो सकता है।",
+      onset: "30–45 मिनट में बुखार उतरना शुरू होता है (असर 4–6 घंटे); वायरल बुखार 2–4 दिन में ठीक होता है।",
+      afterDos: ["माथे व बगल पर गुनगुने पानी की पट्टी करें", "खूब पानी, ORS और नारियल पानी पिएँ"],
+      afterDonts: ["4–6 घंटे से पहले दूसरी गोली न दें और दो दवाएँ न मिलाएँ", "बच्चों को Aspirin न दें"]
+    }
+  },
+  "stomach-pain": {
+    en: {
+      medicine: "Acidity/Gas: Antacid liquid/chewable (Aluminium-Magnesium Hydroxide + Simethicone, e.g. Digene) + Pantoprazole 40mg before breakfast (pharmacist/doctor advised). Cramping: Dicyclomine only if advised.",
+      sideEffects: "Antacids may cause mild chalky taste or loose/hard stool; take 2 hrs apart from other pills.",
+      onset: "Antacid relieves burning/gas in 10–15 min; Pantoprazole takes 1–2 hrs (full relief in 1–3 days).",
+      afterDos: ["Stay upright for 30 min and sip lukewarm water", "Eat small, light non-spicy meals (curd rice, khichdi)"],
+      afterDonts: ["Do NOT take Ibuprofen/Diclofenac/Aspirin (worsens ulcers & burning)", "Do NOT lie flat right after eating or drink tea/coffee"]
+    },
+    hi: {
+      medicine: "गैस/एसिडिटी: एंटासिड सिरप/गोली (जैसे Digene — Aluminium-Magnesium + Simethicone) + डॉक्टर/फार्मासिस्ट की सलाह से खाली पेट Pantoprazole 40mg। मरोड़ में डॉक्टर सलाह पर Dicyclomine।",
+      sideEffects: "एंटासिड से हल्का कब्ज़ या पतला मल हो सकता है; इसे अन्य दवाओं से 2 घंटे के अंतर पर लें।",
+      onset: "एंटासिड 10–15 मिनट में जलन/गैस शांत करता है; Pantoprazole 1–2 घंटे में असर शुरू करता है।",
+      afterDos: ["दवा के बाद 30 मिनट सीधे बैठें और गुनगुना पानी पिएँ", "हल्का बिना मिर्च-मसाले का खाना (दही, खिचड़ी) खाएँ"],
+      afterDonts: ["Ibuprofen/Diclofenac जैसी दर्द की गोली न लें", "खाते ही सीधा न लेटें और चाय/कॉफ़ी न पिएँ"]
+    }
+  },
+  "food-poisoning": {
+    en: {
+      medicine: "ORS (Electral) + Zinc 20mg daily (for diarrhea, 10–14 days as advised); Racecadotril or Ondansetron only if doctor advises for severe vomiting/diarrhea.",
+      sideEffects: "Zinc on an empty stomach can cause mild nausea; ORS is safe when mixed in exact water.",
+      onset: "ORS improves weakness within 30–60 min; most food poisoning settles in 24–48 hours.",
+      afterDos: ["Sip ORS every 5–10 min (wait 20 min after vomiting)", "Eat banana, rice water, curd, khichdi once settled"],
+      afterDonts: ["Do NOT take random antibiotics without a doctor", "Do NOT drink milk/fizzy sodas or gulp large glasses at once"]
+    },
+    hi: {
+      medicine: "ORS घोल (Electral) + दस्त में Zinc 20mg (डॉक्टर/आशा की सलाह से); तेज़ उल्टी न रुके तो डॉक्टर की सलाह से Ondansetron।",
+      sideEffects: "खाली पेट Zinc लेने से हल्का जी मिचला सकता है; सही पानी में घुला ORS पूरी तरह सुरक्षित है।",
+      onset: "ORS 30–60 मिनट में कमज़ोरी घटाता है; ज़्यादातर फ़ूड पॉइज़निंग 24–48 घंटे में ठीक हो जाती है।",
+      afterDos: ["हर 5–10 मिनट में छोटे घूँट ORS पिएँ (उल्टी के 20 मिनट बाद)", "आराम होने पर केला, माँड़, दही, खिचड़ी खाएँ"],
+      afterDonts: ["बिना डॉक्टर पूछे एंटीबायोटिक न लें", "कोल्ड ड्रिंक, भारी खाना या एक साथ ज़्यादा पानी न पिएँ"]
+    }
+  },
+  "limb-pain": {
+    en: {
+      medicine: "Topical Diclofenac gel on unbroken skin + Ibuprofen 400mg after food (or Paracetamol 500mg if acidity-prone).",
+      sideEffects: "Oral Ibuprofen can irritate stomach; topical gel can cause mild skin redness if covered tightly.",
+      onset: "Pain eases in 30–60 min; mild sprains recover in 5–10 days with R.I.C.E.",
+      afterDos: ["Rest limb, Ice 15 min every 3 hrs, light crepe bandage, Elevate on pillow", "See doctor if unable to bear weight"],
+      afterDonts: ["Do NOT massage or apply hot balm/heat in first 48 hours", "Do NOT wrap bandage tight enough to numb toes/fingers"]
+    },
+    hi: {
+      medicine: "बिना कटी त्वचा पर Diclofenac जेल + खाने के बाद Ibuprofen 400mg (गैस की समस्या हो तो Paracetamol 500mg)।",
+      sideEffects: "Ibuprofen से पेट में जलन हो सकती है; जेल को कसी पट्टी से ढकने पर हल्की लाली आ सकती है।",
+      onset: "30–60 मिनट में दर्द घटता है; हल्की मोच R.I.C.E. से 5–10 दिन में ठीक होती है।",
+      afterDos: ["आराम करें, पहले 48 घंटे बर्फ़ से सिकाई, हल्की क्रेप पट्टी और अंग को तकिये पर ऊपर रखें", "खड़ा न हुआ जाए तो एक्स-रे कराएँ"],
+      afterDonts: ["ताज़ी मोच की मालिश या गर्म सिकाई पहले 48 घंटे न करें", "पट्टी इतनी न कसें कि उँगलियाँ सुन्न पड़ें"]
+    }
+  },
+  "cold-cough": {
+    en: {
+      medicine: "Runny nose/sneezing: Cetirizine 10mg (bedtime) or Fexofenadine 120mg (non-drowsy). Dry cough: Dextromethorphan syrup; Wet mucus cough: Ambroxol/Guaifenesin syrup (pharmacist/doctor advised).",
+      sideEffects: "Cetirizine & cough syrups often cause drowsiness and dry mouth.",
+      onset: "Relieves sneezing/cough in 30–60 min; viral cold clears naturally in 5–7 days.",
+      afterDos: ["Warm salt-water gargles 3x/day and gentle steam inhalation", "Drink warm water, ginger-tulsi tea"],
+      afterDonts: ["Do NOT drive or operate machines after taking Cetirizine/sedating syrup", "Do NOT give OTC cough syrup to kids under 4 or honey under 1 year"]
+    },
+    hi: {
+      medicine: "बहती नाक/छींक: रात को Cetirizine 10mg या दिन में Fexofenadine 120mg। सूखी खाँसी: Dextromethorphan सिरप; बलगम वाली खाँसी: Ambroxol/Guaifenesin सिरप (डॉक्टर/फार्मासिस्ट से पूछकर)।",
+      sideEffects: "Cetirizine और खाँसी के सिरप से नींद/सुस्ती और मुँह सूखना हो सकता है।",
+      onset: "30–60 मिनट में छींक/खाँसी में आराम आता है; वायरल जुकाम 5–7 दिन में ठीक होता है।",
+      afterDos: ["दिन में 3 बार गुनगुने नमक-पानी से गरारे और भाप लें", "गुनगुना पानी या अदरक-तुलसी पिएँ"],
+      afterDonts: ["Cetirizine लेकर गाड़ी या मशीन न चलाएँ", "4 साल से छोटे बच्चों को बिना डॉक्टर खाँसी का सिरप न दें"]
+    }
+  },
+  toothache: {
+    en: {
+      medicine: "Ibuprofen 400mg after food (or Paracetamol 500mg if gastric ulcer); dentist may prescribe antibiotics only if abscess/swelling is present.",
+      sideEffects: "Ibuprofen can cause stomach acidity if taken empty stomach.",
+      onset: "Eases pain in 30–45 min for 4–6 hours (temporary until dental treatment).",
+      afterDos: ["Rinse gently with warm salt water and apply cold pack on outer cheek", "Visit a dentist promptly"],
+      afterDonts: ["Do NOT put aspirin tablet directly on the gum (causes chemical burn)", "Do NOT chew hard/hot/sweet foods on that side"]
+    },
+    hi: {
+      medicine: "खाने के बाद Ibuprofen 400mg (या एसिडिटी हो तो Paracetamol 500mg); सूजन/मवाद हो तो डेंटिस्ट एंटीबायोटिक देते हैं।",
+      sideEffects: "खाली पेट Ibuprofen से पेट में जलन हो सकती है।",
+      onset: "30–45 मिनट में दर्द घटता है (असर 4–6 घंटे — पक्के इलाज के लिए डेंटिस्ट ज़रूरी है)।",
+      afterDos: ["गुनगुने नमक-पानी से कुल्ला करें और गाल के बाहर ठंडी सिकाई करें", "जल्द डेंटिस्ट को दिखाएँ"],
+      afterDonts: ["मसूड़े पर सीधे एस्पिरिन की गोली न रखें (छाला/जलन होती है)", "दर्द वाली तरफ़ से बहुत गर्म, ठंडा या मीठा न खाएँ"]
+    }
+  },
+  "back-neck-pain": {
+    en: {
+      medicine: "Topical Diclofenac gel + Ibuprofen 400mg after food (or Paracetamol if gastric issue); muscle relaxants only if doctor-prescribed.",
+      sideEffects: "Oral NSAIDs cause acidity; muscle relaxants cause drowsiness.",
+      onset: "Pain eases in 30–60 min; muscle strain improves in 3–7 days.",
+      afterDos: ["Ice pack first 48h then warm compress, gentle walking, upright sitting", "See doctor if pain radiates to legs or causes numbness"],
+      afterDonts: ["Do NOT lift heavy loads or twist suddenly", "Do NOT take painkillers empty stomach"]
+    },
+    hi: {
+      medicine: "Diclofenac जेल लगाएँ + खाने के बाद Ibuprofen 400mg (या Paracetamol); मसल रिलैक्सेंट सिर्फ़ डॉक्टर के लिखने पर।",
+      sideEffects: "दर्द की गोली से एसिडिटी और मसल रिलैक्सेंट से नींद आ सकती है।",
+      onset: "30–60 मिनट में आराम शुरू होता है; खिंचाव 3–7 दिन में ठीक होता है।",
+      afterDos: ["पहले 48 घंटे ठंडी, फिर हल्की गर्म सिकाई और हल्का टहलना", "दर्द पैर तक जाए या सुन्नपन हो तो डॉक्टर को दिखाएँ"],
+      afterDonts: ["भारी सामान न उठाएँ और अचानक न झुकें", "खाली पेट दर्द की गोली न खाएँ"]
+    }
+  },
+  "minor-cut": {
+    en: {
+      medicine: "Wash with clean water, apply Povidone-Iodine (Betadine) or Mupirocin ointment (if minor infection risk) + clean bandage.",
+      sideEffects: "Mild stinging on application; stop if rash develops.",
+      onset: "Protects from infection immediately; small cuts heal in 4–7 days.",
+      afterDos: ["Keep dressing clean and dry; change daily", "Get a Tetanus (TT) shot if caused by dirty/rusty metal"],
+      afterDonts: ["Do NOT put turmeric, cow dung, mud, or toothpaste inside the cut", "Do NOT pick scabs"]
+    },
+    hi: {
+      medicine: "साफ़ पानी से धोकर Povidone-Iodine (Betadine) या Mupirocin मलहम लगाएँ और साफ़ पट्टी बाँधें।",
+      sideEffects: "लगाने पर हल्की जलन हो सकती है; दाने आएँ तो बंद करें।",
+      onset: "तुरंत इन्फेक्शन से बचाता है; हल्का घाव 4–7 दिन में भर जाता है।",
+      afterDos: ["पट्टी साफ़ और सूखी रखें, रोज़ बदलें", "जंग लगे या गंदे लोहे से कटा हो तो टिटनेस (TT) लगवाएँ"],
+      afterDonts: ["घाव में हल्दी, गोबर, मिट्टी या टूथपेस्ट न भरें", "खुरंट को न उखाड़ें"]
+    }
+  },
+  "insect-sting": {
+    en: {
+      medicine: "Bee/Wasp: Calamine lotion locally + Cetirizine 10mg (or Fexofenadine 120mg) for itching/swelling. Scorpion sting: Hospital care urgently.",
+      sideEffects: "Cetirizine can cause drowsiness; watch closely for severe allergy.",
+      onset: "Calamine soothes in 10–15 min; antihistamine reduces swelling in 30–60 min.",
+      afterDos: ["Scrape out bee stinger sideways, wash with soap/water, ice 15 min", "Call 112 immediately if lips/throat swell"],
+      afterDonts: ["Do NOT squeeze stinger with tweezers", "Do NOT delay hospital for scorpion sting (especially in children)"]
+    },
+    hi: {
+      medicine: "मधुमक्खी/ततैया: Calamine लोशन लगाएँ + खुजली/सूजन पर Cetirizine 10mg (या Fexofenadine 120mg)। बिच्छू के डंक पर: तुरंत अस्पताल जाएँ।",
+      sideEffects: "Cetirizine से नींद आ सकती है; गंभीर एलर्जी के लक्षणों पर नज़र रखें।",
+      onset: "Calamine 10–15 मिनट में और Cetirizine 30–60 मिनट में आराम देती है।",
+      afterDos: ["डंक को नाखून/कार्ड से खुरचकर निकालें, साबुन-पानी से धोकर बर्फ़ लगाएँ", "होंठ/गला सूजे तो तुरंत 112 बुलाएँ"],
+      afterDonts: ["चिमटी से डंक को दबाकर न निकालें", "बच्चे को बिच्छू डंक में अस्पताल जाने में देरी न करें"]
+    }
+  },
+  dehydration: {
+    en: {
+      medicine: "ORS (Oral Rehydration Salts — 1 packet in 1L clean water, or 6 tsp sugar + 1/2 tsp salt in 1L water).",
+      sideEffects: "None when mixed in exact water amount; too-concentrated salt/sugar worsens diarrhea.",
+      onset: "Restores energy and hydration within 30–60 minutes.",
+      afterDos: ["Take small sips every 5–10 minutes and rest in shade", "Drink coconut water or chaach"],
+      afterDonts: ["Do NOT drink cola/energy drinks or strong tea/coffee", "Do NOT wait if urine stops or confusion starts"]
+    },
+    hi: {
+      medicine: "ORS घोल (1 लीटर साफ़ पानी में 1 पैकेट, या 1 लीटर पानी में 6 चम्मच चीनी + आधा चम्मच नमक)।",
+      sideEffects: "सही पानी में घोलने पर कोई साइड इफेक्ट नहीं; गाढ़ा घोल नुकसान कर सकता है।",
+      onset: "30–60 मिनट में कमज़ोरी और प्यास में सुधार दिखने लगता है।",
+      afterDos: ["छाँव में बैठकर हर 5–10 मिनट में छोटे घूँट पिएँ", "नारियल पानी या छाछ भी लें"],
+      afterDonts: ["कोल्ड ड्रिंक या ज़्यादा चाय-कॉफ़ी न पिएँ", "पेशाब बंद होने या चक्कर बढ़ने पर इंतज़ार न करें"]
+    }
+  },
+  allergy: {
+    en: {
+      medicine: "Mild hives/itch: Fexofenadine 120mg (non-drowsy) or Cetirizine 10mg + Calamine lotion. Severe (lip/throat swelling): EpiPen + call 112.",
+      sideEffects: "Cetirizine causes sleepiness and dry mouth; Fexofenadine is less sedating.",
+      onset: "Oral antihistamine reduces itching/hives in 30–60 min; fades in 12–24 hrs.",
+      afterDos: ["Stop the trigger medicine/food immediately and wash skin with cool water", "Watch breathing closely for 2 hours"],
+      afterDonts: ["Do NOT drive after Cetirizine", "Do NOT wait if lips, tongue, or throat swell — call 112 at once"]
+    },
+    hi: {
+      medicine: "हल्की खुजली/चकत्ते: Fexofenadine 120mg (बिना नींद वाली) या Cetirizine 10mg + Calamine लोशन। होंठ/गला सूजे तो: EpiPen व तुरंत 112।",
+      sideEffects: "Cetirizine से सुस्ती व मुँह सूखना हो सकता है; Fexofenadine में नींद कम आती है।",
+      onset: "30–60 मिनट में खुजली शांत होने लगती है; हल्के दाने 12–24 घंटे में बैठ जाते हैं।",
+      afterDos: ["संदिग्ध दवा या खाना तुरंत बंद करें और ठंडे पानी से धोएँ", "2 घंटे तक साँस पर नज़र रखें"],
+      afterDonts: ["Cetirizine लेकर ड्राइविंग न करें", "होंठ, जीभ या गले में सूजन हो तो बिल्कुल इंतज़ार न करें"]
+    }
+  },
+  "pregnancy-emergency": {
+    en: {
+      medicine: "NO self-medication — take only doctor-prescribed pregnancy medicines (Iron/Folic acid) and call 102 / 112.",
+      sideEffects: "Unprescribed painkillers (like Ibuprofen) can harm pregnancy.",
+      onset: "Hospital care is required immediately for bleeding, severe pain, or labour.",
+      afterDos: ["Lie comfortably on your left side and stay calm", "Keep antenatal medical card ready for hospital"],
+      afterDonts: ["Do NOT take unprescribed painkillers or herbal remedies", "Do NOT walk or strain if bleeding"]
+    },
+    hi: {
+      medicine: "खुद से कोई दवाई न लें — केवल डॉक्टर की दी हुई दवा जारी रखें और तुरंत 102 / 112 बुलाएँ।",
+      sideEffects: "बिना सलाह की दर्द की दवा (जैसे Ibuprofen) गर्भावस्था में नुकसान कर सकती है।",
+      onset: "रक्तस्राव, तेज़ दर्द या प्रसव पीड़ा में तुरंत अस्पताल पहुँचना ज़रूरी है।",
+      afterDos: ["बाईं करवट (left side) आराम से लेटें", "अस्पताल के लिए जांच कार्ड साथ रखें"],
+      afterDonts: ["बिना डॉक्टर पूछे दर्द की गोली या काढ़ा न लें", "रक्तस्राव होने पर चलें या ज़ोर न लगाएँ"]
+    }
+  },
+  "blood-pressure": {
+    en: {
+      medicine: "Continue ONLY your regular doctor-prescribed BP medicine (do NOT take extra unprescribed pills); for low BP with dizziness, sip ORS.",
+      sideEffects: "Doubling BP pills can drop pressure dangerously low.",
+      onset: "Low BP improves with ORS/lying flat in 15–30 min; high BP with FAST stroke signs needs 112 immediately.",
+      afterDos: ["Rest calmly and check FAST signs (Face, Arm, Speech)", "Call 112 if chest pain, slurred speech, or one-sided weakness"],
+      afterDonts: ["Do NOT take extra BP tablets on your own", "Do NOT force water/pills if speech is slurred or drowsy"]
+    },
+    hi: {
+      medicine: "सिर्फ़ अपनी नियमित डॉक्टर द्वारा दी गई बीपी की दवा लें (अपने मन से अतिरिक्त गोली न लें); लो बीपी में होश होने पर ORS पिएँ।",
+      sideEffects: "डबल गोली लेने से बीपी अचानक बहुत नीचे गिर सकता है।",
+      onset: "लो बीपी 15–30 मिनट में ORS/लेटने से सुधरता है; हाई बीपी में स्ट्रोक लक्षण हों तो तुरंत 112 बुलाएँ।",
+      afterDos: ["शांत बैठकर FAST लक्षण (चेहरा, हाथ, बोलना) जाँचें", "सीने में दर्द या कमज़ोरी हो तो 112 बुलाएँ"],
+      afterDonts: ["अपने मन से बीपी की अतिरिक्त गोली न खाएँ", "बोलने में लड़खड़ाहट या सुस्ती में पानी/गोली न दें"]
+    }
+  },
+  "body-pain": {
+    en: {
+      medicine: "Paracetamol 500mg/650mg after food (avoid Ibuprofen/Diclofenac if dengue is possible) + ORS fluids.",
+      sideEffects: "Generally mild; excess Paracetamol stresses liver.",
+      onset: "Starts relieving ache in 30–45 minutes; viral body ache settles in 2–4 days.",
+      afterDos: ["Sleep/rest well and drink 2.5–3L water/ORS", "Get blood test if fever/ache lasts >48 hrs"],
+      afterDonts: ["Do NOT exceed 4 doses in 24 hours", "Do NOT take heavy NSAIDs if dengue is suspected"]
+    },
+    hi: {
+      medicine: "हल्के खाने के बाद Paracetamol 500mg/650mg (डेंगू के शक में Ibuprofen/Diclofenac न लें) + ORS।",
+      sideEffects: "सामान्य खुराक में सुरक्षित; अधिक मात्रा लिवर पर असर डाल सकती है।",
+      onset: "30–45 मिनट में दर्द घटता है; वायरल बदन दर्द 2–4 दिन में ठीक होता है।",
+      afterDos: ["पूरी नींद/आराम लें और पानी व ORS पिएँ", "48 घंटे से ज़्यादा बुखार/दर्द रहे तो जाँच कराएँ"],
+      afterDonts: ["24 घंटे में 4 से ज़्यादा गोली न लें", "डेंगू के शक में तेज़ दर्द की गोली न खाएँ"]
+    }
+  },
+  "ear-pain": {
+    en: {
+      medicine: "Oral Ibuprofen 400mg (after food) or Paracetamol 500mg for pain; ear drops ONLY after ENT/doctor checks eardrum.",
+      sideEffects: "Putting wrong ear drops can worsen a perforated eardrum; Ibuprofen can cause acidity.",
+      onset: "Oral painkiller eases pain in 30–45 min; ear infection needs 3–5 days doctor treatment.",
+      afterDos: ["Sit upright and hold a warm dry cloth outside the ear for 10–15 min", "See a doctor if fluid/pus or fever appears"],
+      afterDonts: ["Do NOT pour hot oil, garlic juice, or random drops in the ear", "Do NOT poke cotton earbuds inside"]
+    },
+    hi: {
+      medicine: "दर्द के लिए खाने के बाद Ibuprofen 400mg या Paracetamol 500mg; कान की ड्रॉप केवल डॉक्टर के पर्दा जाँचने के बाद।",
+      sideEffects: "पर्दे में छेद होने पर गलत ड्रॉप नुकसान करती है; Ibuprofen से एसिडिटी हो सकती है।",
+      onset: "दवा 30–45 मिनट में दर्द कम करती है; इन्फेक्शन ठीक होने में डॉक्टर इलाज से 3–5 दिन लगते हैं।",
+      afterDos: ["सीधे बैठकर कान के बाहर हल्का गुनगुना सूखा कपड़ा 10–15 मिनट रखें", "मवाद/पानी या बुखार हो तो डॉक्टर को दिखाएँ"],
+      afterDonts: ["कान में गरम तेल, लहसुन या बिना सलाह की ड्रॉप न डालें", "कान के अंदर ईयरबड न डालें"]
+    }
+  },
+  "period-pain": {
+    en: {
+      medicine: "Mefenamic Acid 250–500mg (or Mefenamic Acid + Dicyclomine, e.g. Meftal-Spas, doctor/pharmacist advised) after food.",
+      sideEffects: "Can cause mild stomach upset, nausea, or dry mouth.",
+      onset: "Starts easing cramps in 30–45 minutes; cramps usually settle within 1–2 days.",
+      afterDos: ["Use a warm water bag on lower belly for 15–20 min", "Drink warm water and rest"],
+      afterDonts: ["Do NOT take on an empty stomach", "Do NOT ignore very heavy bleeding or fainting"]
+    },
+    hi: {
+      medicine: "खाने के बाद Mefenamic Acid (या डॉक्टर/फार्मासिस्ट की सलाह से Mefenamic Acid + Dicyclomine, जैसे Meftal-Spas)।",
+      sideEffects: "हल्की मतली, पेट में जलन या मुँह सूखना हो सकता है।",
+      onset: "30–45 मिनट में ऐंठन कम होती है; 1–2 दिन में आराम आ जाता है।",
+      afterDos: ["पेट के निचले हिस्से पर गर्म पानी की बोतल से 15–20 मिनट सिकाई करें", "गुनगुना पानी पिएँ और आराम करें"],
+      afterDonts: ["खाली पेट गोली न लें", "अत्यधिक रक्तस्राव या बेहोशी को नज़रअंदाज़ न करें"]
+    }
+  },
+  constipation: {
+    en: {
+      medicine: "Isabgol (Psyllium husk 1–2 tsp in a full glass of warm water at bedtime); for stubborn constipation, Lactulose syrup (pharmacist/doctor advised).",
+      sideEffects: "Mild gas/bloating initially; taking Isabgol without enough water can worsen blockage.",
+      onset: "Isabgol works in 12–24 hours; Lactulose works in 24–48 hours.",
+      afterDos: ["Drink an extra full glass of water right after Isabgol", "Walk 15–20 min and eat papaya/oats/greens"],
+      afterDonts: ["Do NOT swallow Isabgol dry without plenty of water", "Do NOT strain heavily or overuse harsh laxatives daily"]
+    },
+    hi: {
+      medicine: "रात को 1 गिलास गुनगुने पानी में 1–2 चम्मच ईसबगोल (Isabgol); ज़्यादा कब्ज़ में डॉक्टर/फार्मासिस्ट की सलाह से Lactulose सिरप।",
+      sideEffects: "शुरुआत में हल्की गैस लग सकती है; कम पानी के साथ ईसबगोल लेने से पेट और रुक सकता है।",
+      onset: "ईसबगोल 12–24 घंटे में और Lactulose 24–48 घंटे में असर दिखाता है।",
+      afterDos: ["ईसबगोल के तुरंत बाद 1 गिलास सादा पानी और पिएँ", "15–20 मिनट टहलें और पपीता/सब्ज़ी खाएँ"],
+      afterDonts: ["सूखा ईसबगोल कम पानी के साथ न लें", "शौच में ज़्यादा ज़ोर न लगाएँ"]
+    }
+  },
+  "mouth-ulcer": {
+    en: {
+      medicine: "Choline Salicylate + Lidocaine mouth gel (e.g. Orasore/Zytee, pharmacist advised) + Vitamin B-Complex (B12/Folic acid).",
+      sideEffects: "Mild 2–3 minute tingling/numbness on tongue after applying gel.",
+      onset: "Gel numbs pain within 2–5 minutes; ulcer heals in 5–10 days.",
+      afterDos: ["Wait 15–20 min after applying gel before eating/drinking", "Rinse gently with warm salt water 3x/day"],
+      afterDonts: ["Do NOT swallow large amounts of gel", "Do NOT eat spicy, sour, or hard crispy food"]
+    },
+    hi: {
+      medicine: "फार्मासिस्ट की सलाह से Choline Salicylate + Lidocaine माउथ जेल (जैसे Orasore/Zytee) + Vitamin B-Complex।",
+      sideEffects: "जेल लगाने पर 2–3 मिनट जीभ पर हल्की झनझनाहट/सुन्नपन लग सकता है।",
+      onset: "जेल 2–5 मिनट में दर्द शांत करता है; छाला 5–10 दिन में भर जाता है।",
+      afterDos: ["जेल लगाने के 15–20 मिनट बाद ही कुछ खाएँ-पिएँ", "दिन में 3 बार गुनगुने नमक-पानी से कुल्ला करें"],
+      afterDonts: ["जेल को निगलें नहीं", "तीखा, खट्टा या कड़क खाना न खाएँ"]
+    }
+  },
+  "skin-rash": {
+    en: {
+      medicine: "Fungal Ringworm (Daad): Clotrimazole 1% or Terbinafine cream (2x daily for 2–4 weeks). Heat rash/allergy itch: Calamine lotion + Cetirizine 10mg.",
+      sideEffects: "Cetirizine causes drowsiness; mild tingling on broken skin.",
+      onset: "Itching calms in 30–60 min; fungal daad takes 2–4 weeks of continuous cream to cure fully.",
+      afterDos: ["Keep area cool, clean, and dry; wear loose cotton", "Wash towels/clothes separately in hot water"],
+      afterDonts: ["Do NOT apply steroid creams (Betnovate/Panderm/Quadriderm) on daad — it worsens fungus", "Do NOT stop antifungal cream early"]
+    },
+    hi: {
+      medicine: "दाद (गोल चकत्ते): Clotrimazole 1% या Terbinafine क्रीम (दिन में 2 बार, 2–4 हफ्ते)। घमौरी/एलर्जी खुजली: Calamine लोशन + Cetirizine 10mg।",
+      sideEffects: "Cetirizine से नींद आती है; कटी त्वचा पर हल्की जलन हो सकती है।",
+      onset: "खुजली 30–60 मिनट में शांत होती है; दाद जड़ से ठीक होने में 2–4 हफ्ते लगते हैं।",
+      afterDos: ["जगह को साफ़, सूखा रखें और ढीले सूती कपड़े पहनें", "तौलिया और कपड़े गर्म पानी से अलग धोएँ"],
+      afterDonts: ["दाद पर Betnovate/Panderm/Quadriderm जैसी स्टेरॉयड क्रीम बिल्कुल न लगाएँ", "आराम दिखते ही क्रीम बीच में बंद न करें"]
+    }
+  },
+  "dengue-malaria": {
+    en: {
+      medicine: "Paracetamol 500–650mg ONLY for fever/pain + continuous ORS. Malaria/Typhoid require doctor-prescribed treatment after blood test.",
+      sideEffects: "Excess Paracetamol harms the liver; NSAIDs risk severe bleeding in dengue.",
+      onset: "Fever drops in 30–45 min; full recovery takes 5–10 days under doctor monitoring.",
+      afterDos: ["Get CBC / Dengue NS1 / Malaria blood test if fever lasts >48 hrs", "Drink ORS, coconut water continuously"],
+      afterDonts: ["NEVER take Ibuprofen, Aspirin, or Diclofenac if dengue is possible", "Do NOT ignore gum/nose bleeding or severe belly pain"]
+    },
+    hi: {
+      medicine: "बुखार/दर्द के लिए केवल Paracetamol 500–650mg + लगातार ORS। मलेरिया/टाइफाइड के लिए खून की जाँच के बाद डॉक्टर की दवा ज़रूरी है।",
+      sideEffects: "ज़्यादा Paracetamol लिवर को नुकसान कर सकती है; डेंगू में NSAIDs से खून बहने का खतरा रहता है।",
+      onset: "30–45 मिनट में बुखार घटता है; पूरी तरह ठीक होने में 5–10 दिन लगते हैं।",
+      afterDos: ["48 घंटे से ज़्यादा बुखार हो तो CBC / Dengue / Malaria जाँच कराएँ", "ORS और नारियल पानी लगातार पिएँ"],
+      afterDonts: ["डेंगू के शक में Ibuprofen, Aspirin या Diclofenac बिल्कुल न लें", "मसूड़ों/नाक से खून या तेज़ पेट दर्द को नज़रअंदाज़ न करें"]
+    }
+  },
+  uti: {
+    en: {
+      medicine: "Urinary Alkalizer syrup (Disodium Hydrogen Citrate, e.g. Citralka, 2 tsp diluted in full glass water) for burning + doctor-prescribed antibiotic after urine test.",
+      sideEffects: "Undiluted syrup causes stomach upset; mild frequent urination as you hydrate.",
+      onset: "Alkalizer eases burning within 30–60 min; infection clears in 3–7 days with full antibiotic course.",
+      afterDos: ["Dilute syrup in a full glass of water and drink 3L water/day", "Complete full prescribed course"],
+      afterDonts: ["Do NOT take alkalizer undiluted or self-start random antibiotics", "Do NOT hold urine for long hours"]
+    },
+    hi: {
+      medicine: "जलन कम करने के लिए Urinary Alkalizer सिरप (Disodium Hydrogen Citrate जैसे Citralka — 2 चम्मच 1 गिलास पानी में) + पेशाब जाँच के बाद डॉक्टर की एंटीबायोटिक।",
+      sideEffects: "बिना पानी मिलाए पीने से पेट खराब हो सकता है।",
+      onset: "Alkalizer 30–60 मिनट में जलन कम करता है; डॉक्टर की दवा से इन्फेक्शन 3–7 दिन में ठीक होता है।",
+      afterDos: ["सिरप को पूरे गिलास पानी में मिलाकर पिएँ और दिन में 3 लीटर पानी लें", "दवा का कोर्स पूरा करें"],
+      afterDonts: ["बिना पानी मिलाए सिरप न पिएँ और बिना जाँच एंटीबायोटिक न लें", "पेशाब ज़्यादा देर न रोकें"]
+    }
+  }
+};
+
+export function getMedicineProfile(guide, isHi = false) {
+  if (!guide) return null;
+  const entry = MEDICINE_PROFILES[guide.id];
+  if (!entry) return null;
+  return isHi ? entry.hi : entry.en;
+}
+
+export function getProtocolMedicine(guide, isHi = false) {
+  const prof = getMedicineProfile(guide, isHi);
+  return prof ? prof.medicine : "";
+}
+
+export function formatMedicineProfileText(profile, title, isHi = false) {
+  if (!profile) return "";
+  const dos = (profile.afterDos || []).map((d, i) => `${i + 1}. ${d}`).join("\n");
+  const donts = (profile.afterDonts || []).map((d) => `• ${d}`).join("\n");
+  return isHi
+    ? `${title}\n\n💊 सही दवाई / इलाज:\n${profile.medicine}\n\n⚠️ संभावित साइड इफेक्ट्स:\n${profile.sideEffects}\n\n⏱️ असर और ठीक होने का समय:\n${profile.onset}\n\n✓ दवाई लेने के बाद क्या करें:\n${dos}\n\n✕ दवाई लेने के बाद क्या न करें:\n${donts}\n\nIn a serious emergency, call 112 immediately.`
+    : `${title}\n\n💊 Recommended Medicine / Treatment:\n${profile.medicine}\n\n⚠️ Side Effects & Precautions:\n${profile.sideEffects}\n\n⏱️ Onset & Recovery Time:\n${profile.onset}\n\n✓ What to Do After Medicine:\n${dos}\n\n✕ What NOT to Do After Medicine:\n${donts}\n\nIn a serious emergency, call 112 immediately.`;
+}
+
+export const EXTRA_PROTOCOLS = [
+  {
+    id: "dog-bite",
+    sev: "high",
+    en: "Dog / Animal Bite",
+    hi: "कुत्ते या जानवर का काटना",
+    cat: "bite",
+    kw: [
+      "dog", "dog bite", "puppy", "cat bite", "monkey", "animal bite", "rabies",
+      "kutta", "kutte", "kutta kaat", "kutte ne kaata", "bandar",
+      "कुत्ता", "कुत्ते", "कुत्ते ने काटा", "बंदर", "रेबीज", "डॉग बाइट"
+    ],
+    phrases: [
+      "dog bit me", "dog bite", "kutte ne kaat liya", "kutta kaat gaya",
+      "कुत्ते ने काट लिया", "बंदर ने काट लिया"
+    ],
+    enD: "A dog, cat, monkey, or stray animal bit someone. Immediate washing and a rabies vaccine are essential.",
+    hiD: "कुत्ते, बिल्ली, बंदर या किसी जानवर ने काटा है। तुरंत धोना और रेबीज़ का टीका बेहद ज़रूरी है।",
+    enSteps: [
+      "Wash the wound immediately under clean running water with soap for at least 15 minutes.",
+      "Apply an antiseptic like Povidone-Iodine (Betadine) and cover loosely with sterile gauze.",
+      "Visit a doctor or government hospital the same day for Anti-Rabies Vaccine."
+    ],
+    hiSteps: [
+      "घाव को तुरंत साबुन और साफ़ बहते पानी से कम से कम 15 मिनट तक अच्छी तरह धोएँ।",
+      "Povidone-Iodine (Betadine) लगाएँ और हल्की साफ़ पट्टी रखें।",
+      "उसी दिन डॉक्टर या सरकारी अस्पताल जाकर एंटी-रेबीज़ टीका ज़रूर लगवाएँ।"
+    ],
+    enDont: "Do NOT apply chilli powder, turmeric, lime, or oil, and do NOT skip the vaccine even for pet dogs.",
+    hiDont: "घाव पर मिर्च, हल्दी, चूना या तेल न लगाएँ, और पालतू कुत्ता हो तब भी टीका न छोड़ें।"
+  },
+  {
+    id: "nosebleed",
+    sev: "med",
+    en: "Nosebleed (Nakseer)",
+    hi: "नाक से खून (नकसीर)",
+    cat: "wound",
+    kw: [
+      "nose", "nosebleed", "nose bleed", "bleeding nose", "nak", "naak", "nakseer",
+      "naak se khoon", "नाक", "नकसीर", "नाक से खून", "नोज़ ब्लीड"
+    ],
+    phrases: ["naak se khoon aa raha hai", "nose is bleeding", "nakseer phoot gayi", "नाक से खून आ रहा है"],
+    enD: "Blood dripping from one or both nostrils.",
+    hiD: "एक या दोनों नथुनों से खून आना।",
+    enSteps: [
+      "Sit upright and lean slightly forward.",
+      "Pinch the soft part of the nose firmly for 10–15 minutes while breathing through the mouth.",
+      "Go to hospital if bleeding lasts over 20 minutes or follows a head injury."
+    ],
+    hiSteps: [
+      "सीधे बैठें और हल्का सा आगे झुकें।",
+      "नाक के नरम हिस्से को 10–15 मिनट तक दबाकर रखें और मुँह से साँस लें।",
+      "20 मिनट में न रुके या सिर की चोट के बाद हो तो अस्पताल जाएँ।"
+    ],
+    enDont: "Do NOT tilt the head back, lie flat, or stuff cotton inside the nose.",
+    hiDont: "सिर पीछे न झुकाएँ, सीधा न लेटें और नाक के अंदर रुई न ठूँसें।"
+  },
+  {
+    id: "fainting",
+    sev: "med",
+    en: "Fainting / Sudden Dizziness",
+    hi: "बेहोशी / अचानक चक्कर आना",
+    cat: "heart",
+    kw: [
+      "faint", "fainting", "fainted", "dizzy", "dizziness", "lightheaded", "vertigo",
+      "behosh", "behoshi", "chakkar", "गश", "बेहोशी", "चक्कर", "फेंट"
+    ],
+    phrases: ["chakkar aa raha hai", "behosh ho gaya", "feeling dizzy", "चक्कर आ रहा है", "बेहोश हो गया"],
+    enD: "Sudden dizziness or brief fainting.",
+    hiD: "अचानक चक्कर आना या कुछ सेकंड के लिए बेहोश होना।",
+    enSteps: [
+      "Check breathing; if breathing, lay flat and raise legs 30 cm.",
+      "Loosen tight clothing and ensure fresh air.",
+      "Call 112 if not awake within 1 minute."
+    ],
+    hiSteps: [
+      "साँस जाँचें; साँस चल रही हो तो सीधा लिटाएँ और पैर 30 सेमी ऊपर रखें।",
+      "तंग कपड़े ढीले करें और ताज़ी हवा आने दें।",
+      "1 मिनट में होश न आए तो 112 बुलाएँ।"
+    ],
+    enDont: "Do NOT stand them up immediately or give water before full consciousness.",
+    hiDont: "तुरंत खड़ा न करें और पूरा होश आए बिना पानी न पिलाएँ।"
+  },
+  {
+    id: "headache",
+    sev: "med",
+    en: "Headache / Migraine",
+    hi: "सिर दर्द / माइग्रेन",
+    cat: "neuro",
+    kw: [
+      "headache", "head pain", "migraine", "sar dard", "sir dard", "sar", "sir",
+      "सिर दर्द", "सर दर्द", "माइग्रेन", "सिर में दर्द", "हेडेक"
+    ],
+    phrases: ["sar dard ho raha hai", "sir me dard hai", "head is hurting", "सिर दर्द हो रहा है", "सर में दर्द है"],
+    enD: "Throbbing or tension headache.",
+    hiD: "सिर में दर्द या माइग्रेन।",
+    enSteps: [
+      "Rest in a dark, quiet room and drink 1–2 glasses of water.",
+      "Place a cool damp cloth on the forehead for 15 minutes.",
+      "Call 112 if headache is sudden/explosive or comes with fever, stiff neck, or blurred vision."
+    ],
+    hiSteps: [
+      "शांत, कम रोशनी वाले कमरे में आराम करें और 1–2 गिलास पानी पिएँ।",
+      "माथे पर 15 मिनट ठंडी गीली पट्टी रखें।",
+      "अचानक भयंकर दर्द, बुखार, गर्दन अकड़ना या धुंधला दिखना हो तो 112 बुलाएँ।"
+    ],
+    enDont: "Do NOT take painkillers on an empty stomach or >2–3 days/week.",
+    hiDont: "खाली पेट दर्द की गोली न लें और हफ्ते में 2–3 दिन से ज़्यादा न खाएँ।"
+  },
+  {
+    id: "fever",
+    sev: "med",
+    en: "Fever (Bukhar)",
+    hi: "बुखार",
+    cat: "daily",
+    kw: [
+      "fever", "high fever", "temperature", "chills", "bukhar", "bukhaar", "tap",
+      "बुखार", "तेज बुखार", "कंपकंपी", "फीवर"
+    ],
+    phrases: ["tez bukhar hai", "bukhar aa gaya", "high temperature", "बुखार हो गया है"],
+    enD: "Elevated body temperature with chills or weakness.",
+    hiD: "शरीर का तापमान बढ़ना और कमज़ोरी।",
+    enSteps: [
+      "Rest in light cotton clothes and drink plenty of ORS/water.",
+      "Sponge forehead and armpits with lukewarm tap water.",
+      "See a doctor if fever >103°F, lasts >3 days, or in a baby <3 months."
+    ],
+    hiSteps: [
+      "हल्के सूती कपड़ों में आराम करें और खूब पानी व ORS पिएँ।",
+      "माथे और बगल पर गुनगुने पानी की पट्टी रखें।",
+      "103°F से ऊपर हो, 3 दिन से ज़्यादा रहे या छोटे शिशु को हो तो डॉक्टर को दिखाएँ।"
+    ],
+    enDont: "Do NOT use ice-cold water sponging or give Aspirin to children.",
+    hiDont: "बर्फ़ के ठंडे पानी से पट्टी न करें और बच्चों को Aspirin न दें।"
+  },
+  {
+    id: "stomach-pain",
+    sev: "med",
+    en: "Stomach Pain, Gas & Acidity",
+    hi: "पेट दर्द, गैस और एसिडिटी",
+    cat: "daily",
+    kw: [
+      "stomach", "stomach pain", "tummy", "belly", "abdomen", "gas", "acidity", "indigestion",
+      "stomach cramp", "abdominal cramp", "pet", "pait", "pet dard", "pet me dard", "pet me jalan", "seene me jalan",
+      "पेट", "पेट दर्द", "गैस", "एसिडिटी", "जलन", "मरोड़"
+    ],
+    phrases: ["pet me dard hai", "pet dard ho raha hai", "gas ban rahi hai", "stomach ache", "पेट में दर्द है"],
+    enD: "Cramping, bloating, or burning acidity.",
+    hiD: "पेट में मरोड़, गैस या एसिडिटी।",
+    enSteps: [
+      "Sit upright and sip lukewarm water slowly.",
+      "Eat light non-spicy meals (curd, khichdi) and avoid lying flat right after eating.",
+      "Go to hospital if pain is severe, lower-right sided, or comes with fever/vomiting."
+    ],
+    hiSteps: [
+      "सीधे बैठें और धीरे-धीरे गुनगुना पानी पिएँ।",
+      "हल्का बिना मिर्च-मसाले का खाना लें और खाते ही सीधा न लेटें।",
+      "दर्द बहुत तेज़ हो, निचले दाएँ हिस्से में हो या बुखार/उल्टी हो तो अस्पताल जाएँ।"
+    ],
+    enDont: "Do NOT take Ibuprofen/Diclofenac on an aching stomach.",
+    hiDont: "पेट दर्द में Ibuprofen/Diclofenac जैसी दर्द की गोली न लें।"
+  },
+  {
+    id: "food-poisoning",
+    sev: "med",
+    en: "Food Poisoning / Vomiting & Diarrhea",
+    hi: "फ़ूड पॉइज़निंग / उल्टी और दस्त",
+    cat: "daily",
+    kw: [
+      "food poisoning", "vomit", "vomiting", "diarrhea", "diarrhoea", "loose motion", "dysentery",
+      "ulti", "dast", "paachis", "उल्टी", "दस्त", "पेचिश", "फ़ूड पॉइज़निंग"
+    ],
+    phrases: ["ulti aur dast", "loose motions", "food poisoning", "उल्टी दस्त हो रहे हैं"],
+    enD: "Vomiting or loose motions after contaminated food/water.",
+    hiD: "खराब खाने-पानी के बाद उल्टी या पतले दस्त।",
+    enSteps: [
+      "Sip ORS slowly every 5–10 minutes to prevent dehydration.",
+      "Eat light bland food (banana, khichdi, curd) once vomiting settles.",
+      "See a doctor urgently if blood in stool, high fever, or unable to keep liquids down."
+    ],
+    hiSteps: [
+      "पानी की कमी रोकने के लिए हर 5–10 मिनट में छोटे घूँट ORS पिएँ।",
+      "उल्टी शांत होने पर केला, खिचड़ी, दही खाएँ।",
+      "दस्त में खून, तेज़ बुखार या पानी भी न रुके तो तुरंत अस्पताल जाएँ।"
+    ],
+    enDont: "Do NOT take random antibiotics or fizzy cold drinks.",
+    hiDont: "बिना सलाह की एंटीबायोटिक या कोल्ड ड्रिंक न लें।"
+  },
+  {
+    id: "limb-pain",
+    sev: "med",
+    en: "Sprain, Strain & Joint Pain",
+    hi: "मोच / हाथ-पैर या जोड़ में दर्द",
+    cat: "bone",
+    kw: [
+      "sprain", "strain", "twist", "ankle", "wrist", "knee", "muscle", "muscle cramp",
+      "leg pain", "leg cramp", "arm pain", "joint pain",
+      "moch", "pair me dard", "haath me dard", "मोच", "कलाई", "टखना", "सूजन", "स्प्रेन"
+    ],
+    phrases: ["pair me moch", "haath me dard", "twisted ankle", "मोच आ गई", "पैर मुड़ गया"],
+    enD: "Twisted joint or muscle strain with swelling.",
+    hiD: "पैर/हाथ मुड़ना (मोच) या मांसपेशी खिंचना।",
+    enSteps: [
+      "Rest the joint and apply cloth-wrapped ice for 15–20 minutes.",
+      "Wrap lightly with a crepe bandage and elevate on a pillow.",
+      "See a doctor if you cannot bear weight or bone looks crooked."
+    ],
+    hiSteps: [
+      "जोड़ को आराम दें और कपड़े में लिपटी बर्फ़ से 15–20 मिनट सिकाई करें।",
+      "हल्की क्रेप पट्टी बाँधें और तकिये पर ऊपर रखें।",
+      "वज़न न रखा जाए या हड्डी टेढ़ी दिखे तो डॉक्टर को दिखाएँ।"
+    ],
+    enDont: "Do NOT massage or apply heat in the first 48 hours.",
+    hiDont: "ताज़ी मोच की मालिश या गर्म सिकाई पहले 48 घंटे न करें।"
+  },
+  {
+    id: "cold-cough",
+    sev: "med",
+    en: "Cold, Cough & Sore Throat",
+    hi: "सर्दी, खाँसी और गले में खराश",
+    cat: "daily",
+    kw: [
+      "cold", "cough", "dry cough", "wet cough", "sore throat", "runny nose", "sneeze", "congestion",
+      "sardi", "khansi", "zukam", "jukam", "gale me kharash", "सर्दी", "जुकाम", "खांसी", "खाँसी", "खराश"
+    ],
+    phrases: ["sardi khansi", "gale me dard", "cough and cold", "सर्दी जुकाम हो गया"],
+    enD: "Runny nose, throat irritation, or cough.",
+    hiD: "नाक बहना, खाँसी या गले में खराश।",
+    enSteps: [
+      "Gargle with warm salt water 3 times a day and inhale gentle steam.",
+      "Drink warm fluids and rest your voice.",
+      "See a doctor if trouble breathing, chest pain, or fever >3 days."
+    ],
+    hiSteps: [
+      "दिन में 3 बार गुनगुने नमक-पानी से गरारे करें और भाप लें।",
+      "गुनगुना पानी पिएँ और गले को आराम दें।",
+      "साँस में दिक्कत, सीने में दर्द या 3 दिन से ज़्यादा बुखार हो तो डॉक्टर को दिखाएँ।"
+    ],
+    enDont: "Do NOT give OTC cough syrup to children under 4 or honey under 1 year.",
+    hiDont: "4 साल से छोटे बच्चे को बिना डॉक्टर खाँसी का सिरप और 1 साल से कम को शहद न दें।"
+  },
+  {
+    id: "toothache",
+    sev: "med",
+    en: "Toothache",
+    hi: "दाँत दर्द",
+    cat: "daily",
+    kw: ["tooth", "toothache", "tooth pain", "dental", "gum", "daant", "dant", "daant dard", "दांत", "दाँत", "दांत दर्द", "मसूड़े"],
+    phrases: ["daant me dard hai", "tooth hurts", "दांत में दर्द है"],
+    enD: "Sharp or throbbing tooth or gum pain.",
+    hiD: "दाँत या मसूड़ों में तेज़ दर्द।",
+    enSteps: [
+      "Rinse gently with warm salt water.",
+      "Apply a cold compress on the outer cheek for 15 minutes.",
+      "See a dentist promptly — urgent if facial swelling or fever occurs."
+    ],
+    hiSteps: [
+      "गुनगुने नमक के पानी से धीरे-धीरे कुल्ला करें।",
+      "गाल के बाहर से 15 मिनट ठंडी सिकाई करें।",
+      "जल्द डेंटिस्ट को दिखाएँ — चेहरे पर सूजन या बुखार हो तो तुरंत जाएँ।"
+    ],
+    enDont: "Do NOT place aspirin tablets directly on the gum.",
+    hiDont: "मसूड़े पर सीधे एस्पिरिन की गोली न रखें।"
+  },
+  {
+    id: "back-neck-pain",
+    sev: "med",
+    en: "Back & Neck Pain",
+    hi: "कमर और गर्दन दर्द",
+    cat: "bone",
+    kw: ["back pain", "neck pain", "spine", "lower back", "stiff neck", "kamar", "kamar dard", "peeth", "gardan", "कमर", "पीठ", "गर्दन", "कमर दर्द"],
+    phrases: ["kamar me dard hai", "back is hurting", "gardan akad gayi", "कमर में दर्द है"],
+    enD: "Muscle strain or stiffness in back or neck.",
+    hiD: "कमर, पीठ या गर्दन में खिंचाव या दर्द।",
+    enSteps: [
+      "Avoid heavy lifting and keep gentle upright posture.",
+      "Cold pack first 48 hrs after strain, then warm compress.",
+      "See a doctor urgently if pain followed a fall or causes leg numbness."
+    ],
+    hiSteps: [
+      "भारी सामान न उठाएँ और सीधे बैठें।",
+      "पहले 48 घंटे ठंडी सिकाई, फिर हल्की गर्म सिकाई करें।",
+      "गिरने के बाद हो या पैरों में सुन्नपन हो तो तुरंत डॉक्टर को दिखाएँ।"
+    ],
+    enDont: "Do NOT move someone after a serious fall with neck/back pain (call 112).",
+    hiDont: "गिरने के बाद गर्दन/पीठ में दर्द हो तो व्यक्ति को न हिलाएँ (112 बुलाएँ)।"
+  },
+  {
+    id: "minor-cut",
+    sev: "med",
+    en: "Minor Cut & Scrape",
+    hi: "हल्का कटना या छिलना",
+    cat: "wound",
+    kw: ["minor cut", "scrape", "scratch", "graze", "bruise", "small cut", "chhilna", "kharonch", "ungli kat", "हल्का कटना", "छिलना", "खरोंच"],
+    phrases: ["ungli kat gayi", "chhil gaya", "small cut on finger", "उंगली कट गई"],
+    enD: "Shallow cut or grazed skin without heavy bleeding.",
+    hiD: "हल्का कटना या छिलना।",
+    enSteps: [
+      "Wash hands and rinse the cut under clean running water.",
+      "Apply Povidone-Iodine (Betadine) and cover with a clean bandage.",
+      "Get a Tetanus shot if caused by dirty or rusty metal."
+    ],
+    hiSteps: [
+      "हाथ धोकर घाव को साफ़ बहते पानी से धोएँ।",
+      "Povidone-Iodine (Betadine) लगाकर साफ़ पट्टी बाँधें।",
+      "जंग लगे या गंदे लोहे से कटा हो तो टिटनेस का टीका लगवाएँ।"
+    ],
+    enDont: "Do NOT put soil, ash, cow dung, or turmeric inside the wound.",
+    hiDont: "घाव में मिट्टी, राख, गोबर या हल्दी न भरें।"
+  },
+  {
+    id: "insect-sting",
+    sev: "high",
+    en: "Bee, Wasp or Scorpion Sting",
+    hi: "मधुमक्खी, ततैया या बिच्छू का डंक",
+    cat: "bite",
+    kw: ["bee", "wasp", "hornet", "insect", "sting", "scorpion", "ant bite", "insect bite", "madhumakkhi", "tataiya", "bichhu", "bichhoo", "dank", "keeda", "मधुमक्खी", "ततैया", "बिच्छू", "डंक", "कीड़ा"],
+    phrases: ["bee sting", "madhumakkhi ne kaat liya", "bichhu ne dank mara", "scorpion sting", "मधुमक्खी ने डंक मारा", "बिच्छू ने काट लिया"],
+    enD: "Pain or swelling from bee, wasp, or scorpion sting.",
+    hiD: "मधुमक्खी, ततैया या बिच्छू का डंक।",
+    enSteps: [
+      "Scrape out bee stinger sideways (do not squeeze), wash with soap/water, and apply ice 15 min.",
+      "For scorpion sting (especially in children): go to hospital immediately.",
+      "Call 112 if lips/tongue swell or breathing becomes hard."
+    ],
+    hiSteps: [
+      "डंक को नाखून/कार्ड से खुरचकर निकालें (दबाएँ नहीं), साबुन-पानी से धोकर बर्फ़ लगाएँ।",
+      "बिच्छू के डंक (खासकर बच्चों में) होने पर तुरंत अस्पताल ले जाएँ।",
+      "होंठ/जीभ सूजे या साँस में दिक्कत हो तो 112 बुलाएँ।"
+    ],
+    enDont: "Do NOT squeeze a bee stinger or delay hospital for a scorpion sting.",
+    hiDont: "डंक को दबाकर न निकालें और बिच्छू डंक में अस्पताल जाने में देरी न करें।"
+  },
+  {
+    id: "dehydration",
+    sev: "med",
+    en: "Weakness & Dehydration",
+    hi: "कमज़ोरी और पानी की कमी",
+    cat: "daily",
+    kw: ["weak", "weakness", "dehydration", "thirst", "dry mouth", "tired", "fatigue", "kamzori", "thakan", "pani ki kami", "ors", "कमज़ोरी", "कमजोरी", "थकान", "पानी की कमी"],
+    phrases: ["bahut kamzori lag rahi hai", "feeling very weak", "dehydrated", "बहुत कमजोरी है"],
+    enD: "Fluid and salt loss causing weakness or dry mouth.",
+    hiD: "पानी-नमक की कमी से कमज़ोरी।",
+    enSteps: [
+      "Rest in shade and sip ORS slowly every 5–10 minutes.",
+      "Coconut water or chaach also help restore salts.",
+      "See a doctor if unable to keep fluids down or very little urine."
+    ],
+    hiSteps: [
+      "छाँव में आराम करें और हर 5–10 मिनट में ORS के घूँट पिएँ।",
+      "नारियल पानी या छाछ भी लें।",
+      "पानी भी न पचे या पेशाब बहुत कम हो तो डॉक्टर को दिखाएँ।"
+    ],
+    enDont: "Do NOT drink colas or excessive tea/coffee.",
+    hiDont: "कोल्ड ड्रिंक या ज़्यादा चाय-कॉफ़ी न पिएँ।"
+  },
+  {
+    id: "allergy",
+    sev: "high",
+    en: "Allergic Reaction / Hives",
+    hi: "एलर्जी / चकत्ते और सूजन",
+    cat: "airway",
+    kw: ["allergy", "allergic", "anaphylaxis", "hives", "rash", "itching", "swollen lips", "khujli", "daane", "chakatte", "सूजन", "एलर्जी", "खुजली", "चकत्ते", "दाने"],
+    phrases: ["allergic reaction", "swelling on face", "body itching rash", "पूरे शरीर में खुजली"],
+    enD: "Sudden itchy rash, hives, or swelling.",
+    hiD: "अचानक खुजली, दाने या सूजन।",
+    enSteps: [
+      "Stop the trigger food/medicine and wash skin with cool water.",
+      "For lip/tongue/throat swelling or breathing difficulty, CALL 112 AT ONCE.",
+      "For mild skin hives only, use antihistamine/Calamine as advised."
+    ],
+    hiSteps: [
+      "संदिग्ध दवा या खाना तुरंत रोकें और ठंडे पानी से धोएँ।",
+      "होंठ, जीभ या गला सूजे या साँस में दिक्कत हो तो तुरंत 112 बुलाएँ।",
+      "हल्की खुजली पर डॉक्टर की सलाह से एंटी-एलर्जी दवा/लोशन लें।"
+    ],
+    enDont: "Do NOT wait if lips or throat swell.",
+    hiDont: "होंठ या गला सूजने पर बिल्कुल इंतज़ार न करें।"
+  },
+  {
+    id: "pregnancy-emergency",
+    sev: "high",
+    en: "Pregnancy / Maternal Emergency",
+    hi: "गर्भावस्था आपात स्थिति (102 / 112)",
+    cat: "maternal",
+    kw: ["pregnant", "pregnancy", "labour", "labor", "delivery", "miscarriage", "garbh", "garbhvati", "prasav", "गर्भवती", "गर्भावस्था", "प्रसव"],
+    phrases: ["pregnant woman", "pregnancy pain", "labour pain", "गर्भवती महिला"],
+    enD: "Urgent pregnancy symptoms.",
+    hiD: "गर्भावस्था में आपात स्थिति।",
+    enSteps: [
+      "Call 102 (Maternal Ambulance) or 112 immediately.",
+      "Lie comfortably on the left side and stay calm.",
+      "Take only doctor-prescribed pregnancy medicines."
+    ],
+    hiSteps: [
+      "तुरंत 102 (मातृत्व एम्बुलेंस) या 112 पर कॉल करें।",
+      "आराम से बाईं करवट लिटाएँ और शांत रहें।",
+      "केवल डॉक्टर की बताई दवा ही लें।"
+    ],
+    enDont: "Do NOT take unprescribed painkillers or delay hospital transport.",
+    hiDont: "बिना डॉक्टर की सलाह के दर्द की गोली न लें और अस्पताल जाने में देरी न करें।"
+  },
+  {
+    id: "blood-pressure",
+    sev: "high",
+    en: "High / Low Blood Pressure & Stroke Signs",
+    hi: "हाई / लो ब्लड प्रेशर और स्ट्रोक के लक्षण",
+    cat: "heart",
+    kw: ["blood pressure", "high blood pressure", "low blood pressure", "high bp", "low bp", "bp", "hypertension", "stroke", "paralysis", "face droop", "slurred speech", "ब्लड प्रेशर", "बीपी", "हाई बीपी", "लो बीपी", "स्ट्रोक", "लकवा"],
+    phrases: ["high blood pressure", "low blood pressure", "bp high ho gaya", "bp low ho gaya", "ब्लड प्रेशर बढ़ गया", "बीपी कम हो गया"],
+    enD: "Very high/low BP or stroke warning signs.",
+    hiD: "हाई/लो बीपी या स्ट्रोक के लक्षण।",
+    enSteps: [
+      "Rest calmly and check FAST signs (Face drooping, Arm weakness, Slurred speech).",
+      "Call 112 immediately if any FAST sign, chest pain, or severe headache.",
+      "For low BP with dizziness (if fully awake), lie flat with legs raised and sip ORS."
+    ],
+    hiSteps: [
+      "शांत बैठें और FAST लक्षण जाँचें (चेहरा झुकना, एक हाथ कमज़ोर, बोलने में लड़खड़ाहट)।",
+      "कोई भी FAST लक्षण, सीने में दर्द या तेज़ सिर दर्द हो तो तुरंत 112 बुलाएँ।",
+      "लो बीपी में होश होने पर पैर ऊपर करके लिटाएँ और ORS पिएँ।"
+    ],
+    enDont: "Do NOT take extra unprescribed BP pills.",
+    hiDont: "अपने मन से बीपी की अतिरिक्त गोली न लें।"
+  },
+  {
+    id: "body-pain",
+    sev: "med",
+    en: "Body Ache & Fatigue",
+    hi: "बदन दर्द और थकान",
+    cat: "daily",
+    kw: ["body pain", "body ache", "muscle ache", "badan dard", "sharir me dard", "hath pair dard", "बदन दर्द", "शरीर में दर्द", "थकान"],
+    phrases: ["badan dard ho raha hai", "body is aching", "पूरे शरीर में दर्द"],
+    enD: "Generalized body ache or viral soreness.",
+    hiD: "पूरे शरीर में दर्द या थकान।",
+    enSteps: [
+      "Rest well and drink plenty of water/ORS.",
+      "See a doctor if high fever lasts >48 hrs or rash/joint pain develops."
+    ],
+    hiSteps: [
+      "अच्छी तरह आराम करें और पर्याप्त पानी व ORS पिएँ।",
+      "48 घंटे से ज़्यादा बुखार या जोड़ों में तेज़ दर्द हो तो डॉक्टर को दिखाएँ।"
+    ],
+    enDont: "Do NOT take Ibuprofen/Diclofenac if dengue is suspected.",
+    hiDont: "डेंगू के शक में Ibuprofen/Diclofenac न लें।"
+  },
+  {
+    id: "ear-pain",
+    sev: "med",
+    en: "Ear Pain (Kaan Dard)",
+    hi: "कान दर्द",
+    cat: "daily",
+    kw: ["ear pain", "earache", "ear", "kaan", "kaan dard", "kaan me dard", "कान", "कान दर्द", "कान में दर्द"],
+    phrases: ["kaan me dard hai", "ear is hurting", "कान में दर्द है"],
+    enD: "Aching or blocked ear.",
+    hiD: "कान में दर्द या भारीपन।",
+    enSteps: [
+      "Sit upright and place a warm dry cloth outside the ear 10–15 min.",
+      "See an ENT/doctor if discharge, fever, or pain >24–48 hrs."
+    ],
+    hiSteps: [
+      "सीधे बैठें और कान के बाहर हल्का गुनगुना सूखा कपड़ा 10–15 मिनट रखें।",
+      "मवाद/पानी निकले, बुखार हो या 24–48 घंटे में ठीक न हो तो डॉक्टर को दिखाएँ।"
+    ],
+    enDont: "Do NOT pour hot oil or unprescribed drops into the ear.",
+    hiDont: "कान में गरम तेल या बिना सलाह की ड्रॉप न डालें।"
+  },
+  {
+    id: "period-pain",
+    sev: "med",
+    en: "Menstrual / Period Cramps",
+    hi: "पीरियड्स का दर्द",
+    cat: "daily",
+    kw: ["period", "periods", "period pain", "menstrual", "mahavari", "periods me dard", "पीरियड", "माहवारी", "पीरियड्स में दर्द"],
+    phrases: ["period pain", "periods me pet dard", "पीरियड्स में दर्द"],
+    enD: "Lower belly cramping during periods.",
+    hiD: "माहवारी के दौरान पेट के निचले हिस्से में दर्द।",
+    enSteps: [
+      "Apply a warm water bag on the lower belly for 15–20 min and sip warm water.",
+      "See a doctor if bleeding is very heavy or fever develops."
+    ],
+    hiSteps: [
+      "पेट के निचले हिस्से पर गर्म पानी की बोतल से 15–20 मिनट सिकाई करें और गुनगुना पानी पिएँ।",
+      "अत्यधिक रक्तस्राव या बुखार हो तो डॉक्टर को दिखाएँ।"
+    ],
+    enDont: "Do NOT take pain pills on an empty stomach.",
+    hiDont: "खाली पेट दर्द की गोली न लें।"
+  },
+  {
+    id: "constipation",
+    sev: "med",
+    en: "Constipation (Kabz)",
+    hi: "कब्ज़ (पेट साफ़ न होना)",
+    cat: "daily",
+    kw: ["constipation", "kabz", "pet saaf nahi", "stool hard", "कब्ज", "कब्ज़", "पेट साफ नहीं"],
+    phrases: ["kabz ho gayi hai", "pet saaf nahi ho raha", "कब्ज़ हो गई है"],
+    enD: "Hard, infrequent stools.",
+    hiD: "मल कड़ा होना या पेट साफ़ न होना।",
+    enSteps: [
+      "Drink warm water in the morning and eat fiber-rich foods (papaya, salad, oats).",
+      "Walk 15–20 min daily; see a doctor if >1 week or blood/pain occurs."
+    ],
+    hiSteps: [
+      "सुबह गुनगुना पानी पिएँ और पपीता, सलाद, रेशेदार खाना लें।",
+      "रोज़ 15–20 मिनट टहलें; 1 हफ्ते से ज़्यादा रहे या खून आए तो डॉक्टर को दिखाएँ।"
+    ],
+    enDont: "Do NOT strain heavily or take Isabgol without plenty of water.",
+    hiDont: "ज़्यादा ज़ोर न लगाएँ और बिना पर्याप्त पानी के ईसबगोल न लें।"
+  },
+  {
+    id: "mouth-ulcer",
+    sev: "med",
+    en: "Mouth Ulcer (Chhale)",
+    hi: "मुँह के छाले",
+    cat: "daily",
+    kw: ["mouth ulcer", "ulcer", "canker", "chhale", "muh me chhale", "jeebh me chhale", "छाले", "मुंह के छाले", "मुँह के छाले"],
+    phrases: ["muh me chhale ho gaye", "mouth ulcers", "मुँह में छाले"],
+    enD: "Painful sores inside the mouth or tongue.",
+    hiD: "मुँह या जीभ पर दर्दनाक छाले।",
+    enSteps: [
+      "Rinse gently with warm salt water 3 times a day.",
+      "Eat soft cool foods (curd, khichdi); see a doctor if lasting >2 weeks."
+    ],
+    hiSteps: [
+      "दिन में 3 बार गुनगुने नमक-पानी से हल्का कुल्ला करें।",
+      "दही, खिचड़ी जैसा नरम खाना खाएँ; 2 हफ्ते से ज़्यादा रहे तो डॉक्टर को दिखाएँ।"
+    ],
+    enDont: "Do NOT eat spicy/sour foods or press the ulcer.",
+    hiDont: "तीखा/खट्टा न खाएँ और छाले को कुरेदें नहीं।"
+  },
+  {
+    id: "skin-rash",
+    sev: "med",
+    en: "Skin Rash, Itching or Ringworm (Daad / Khujli)",
+    hi: "त्वचा पर खुजली, दाने या दाद",
+    cat: "daily",
+    kw: ["skin rash", "fungal", "ringworm", "daad", "khaj", "khujli", "itching", "ghamauri", "दाद", "खाज", "खुजली", "घमौरी", "रैश"],
+    phrases: ["skin itching", "daad ho gaya", "khujli ho rahi hai", "खुजली हो रही है"],
+    enD: "Itchy rash, heat rash, or fungal ringworm.",
+    hiD: "खुजली, लाल दाने या दाद।",
+    enSteps: [
+      "Keep skin clean, cool, and completely dry in loose cotton clothes.",
+      "See a doctor if rash spreads rapidly, oozes pus, or causes fever."
+    ],
+    hiSteps: [
+      "जगह को साफ़ और सूखा रखें और ढीले सूती कपड़े पहनें।",
+      "दाने तेज़ी से फैलें, मवाद आए या बुखार हो तो डॉक्टर को दिखाएँ।"
+    ],
+    enDont: "Do NOT apply steroid creams (Betnovate/Panderm) on fungal ringworm.",
+    hiDont: "दाद पर बिना डॉक्टर के स्टेरॉयड क्रीम (Betnovate/Panderm) न लगाएँ।"
+  },
+  {
+    id: "dengue-malaria",
+    sev: "high",
+    en: "Dengue, Malaria or Typhoid Fever",
+    hi: "डेंगू, मलेरिया या टाइफाइड बुखार",
+    cat: "daily",
+    kw: ["dengue", "dengue fever", "malaria", "typhoid", "platelets", "डेंगू", "मलेरिया", "टाइफाइड", "प्लेटलेट्स"],
+    phrases: ["dengue fever", "malaria fever", "typhoid fever", "डेंगू बुखार"],
+    enD: "High fever with severe body/eye pain or suspected dengue/malaria/typhoid.",
+    hiD: "तेज़ बुखार, बदन दर्द या डेंगू/मलेरिया/टाइफाइड का शक।",
+    enSteps: [
+      "Take Paracetamol only for fever and drink ORS/coconut water continuously.",
+      "Get blood tests (CBC, NS1, Malaria, Typhoid) if fever lasts >48 hrs.",
+      "Go to hospital immediately if gum/nose bleeding, severe belly pain, or extreme drowsiness."
+    ],
+    hiSteps: [
+      "बुखार के लिए केवल Paracetamol लें और लगातार ORS व नारियल पानी पिएँ।",
+      "48 घंटे से ज़्यादा बुखार रहे तो खून की जाँच (CBC, Dengue, Malaria, Typhoid) कराएँ।",
+      "नाक/मसूड़ों से खून, तेज़ पेट दर्द या ज़्यादा सुस्ती हो तो तुरंत अस्पताल जाएँ।"
+    ],
+    enDont: "Do NOT take Ibuprofen, Aspirin, or Diclofenac in suspected dengue.",
+    hiDont: "डेंगू के शक में Ibuprofen, Aspirin या Diclofenac बिल्कुल न लें।"
+  },
+  {
+    id: "uti",
+    sev: "med",
+    en: "Urinary Burning / UTI",
+    hi: "पेशाब में जलन (UTI)",
+    cat: "daily",
+    kw: ["uti", "urine", "urine infection", "burning pee", "peshab", "peshab me jalan", "पेशाब", "पेशाब में जलन"],
+    phrases: ["peshab me jalan", "burning while urinating", "पेशाब में जलन"],
+    enD: "Pain or burning while passing urine.",
+    hiD: "पेशाब में जलन या दर्द।",
+    enSteps: [
+      "Drink 3L clean water daily to flush bacteria.",
+      "See a doctor for a urine test and targeted medicine.",
+      "Seek urgent care if fever, back pain, or blood in urine."
+    ],
+    hiSteps: [
+      "दिन भर में खूब साफ़ पानी पिएँ।",
+      "पेशाब की जाँच कराकर डॉक्टर से सही दवा लें।",
+      "बुखार, कमर दर्द या पेशाब में खून आए तो तुरंत डॉक्टर को दिखाएँ।"
+    ],
+    enDont: "Do NOT hold urine or self-start random antibiotics.",
+    hiDont: "पेशाब न रोकें और बिना जाँच के एंटीबायोटिक न लें।"
+  }
+];
+
+export const ALL_ASK_PROTOCOLS = [...GUIDES, ...EXTRA_PROTOCOLS];
+
+/**
+ * Generate structured, problem-specific offline guidance for novel/unmatched queries
+ * when Tier 1 (Gemini Nano) and Tier 2 (Firebase AI) are unavailable.
+ */
+export function generateSymptomGuidance(query, forceHindi = false) {
+  const q = (query || "").toLowerCase();
+  const isHi = forceHindi || /[\u0900-\u097F]/.test(q);
+
+  if (/\b(throat|tonsil|gala|khichkhich|awaz)\b|गला|टॉन्सिल/.test(q)) {
+    return formatMedicineProfileText(
+      {
+        medicine: isHi
+          ? "हल्के दर्द/बुखार में Paracetamol 500mg (डॉक्टर/फार्मासिस्ट से पूछकर) + गुनगुने नमक-पानी गरारे; बैक्टीरियल टॉन्सिल में डॉक्टर जाँच के बाद ही एंटीबायोटिक।"
+          : "Paracetamol 500mg for throat pain/fever (pharmacist/doctor advised) + warm salt-water gargles; antibiotics only if a doctor confirms bacterial tonsillitis.",
+        sideEffects: isHi
+          ? "बिना ज़रूरत एंटीबायोटिक लेने से पेट खराब और दवा-प्रतिरोध (resistance) होता है।"
+          : "Unnecessary antibiotics cause stomach upset and antibiotic resistance.",
+        onset: isHi
+          ? "नमक-पानी गरारे और Paracetamol 30–45 मिनट में राहत देते हैं; वायरल गला 3–5 दिन में ठीक होता है।"
+          : "Gargles + Paracetamol ease pain in 30–45 min; viral sore throat clears in 3–5 days.",
+        afterDos: isHi
+          ? ["दिन में 3 बार गुनगुने नमक-पानी से गरारे करें", "गुनगुना पानी पिएँ और आवाज़ को आराम दें"]
+          : ["Gargle with warm salt water 3x/day", "Sip warm liquids and rest your voice"],
+        afterDonts: isHi
+          ? ["बहुत ठंडा पानी, आइसक्रीम या तली-भुनी चीज़ें न खाएँ", "बिना डॉक्टर पूछे एंटीबायोटिक न खाएँ"]
+          : ["Avoid icy drinks and spicy/fried foods", "Do NOT self-medicate with leftover antibiotics"]
+      },
+      isHi ? "गले में दर्द / खराश" : "Sore Throat / Tonsillitis",
+      isHi
+    );
+  }
+
+  if (/\b(baby|child|infant|kid|baccha|bacha|bache)\b|बच्चा|शिशु|बच्चे/.test(q)) {
+    return formatMedicineProfileText(
+      {
+        medicine: isHi
+          ? "दस्त/कमज़ोरी में ORS + Zinc, और बुखार में डॉक्टर/आशा द्वारा वजन अनुसार बताई गई Paracetamol ड्रॉप/सिरप ही दें।"
+          : "ORS + Zinc for fluid loss, and ONLY weight-based Paracetamol drops/syrup advised by a doctor/ASHA for fever.",
+        sideEffects: isHi
+          ? "गलत खुराक से बच्चे के लिवर/किडनी पर गंभीर असर पड़ सकता है।"
+          : "Incorrect adult doses can severely harm a child's liver or kidneys.",
+        onset: isHi
+          ? "सही खुराक 30–45 मिनट में असर शुरू करती है; शिशु में सुधार न हो तो तुरंत डॉक्टर के पास जाएँ।"
+          : "Weight-based Paracetamol acts in 30–45 min; seek pediatric care immediately if child stays drowsy.",
+        afterDos: isHi
+          ? ["बच्चे की साँस और पानी/दूध पीने की क्षमता जाँचें", "तेज़ बुखार, सुस्ती या पसली चलने पर तुरंत 112/अस्पताल जाएँ"]
+          : ["Monitor breathing rate and fluid intake", "Go to hospital / call 112 if fast breathing or drowsiness"],
+        afterDonts: isHi
+          ? ["बच्चे को बड़ों की गोली या Aspirin बिल्कुल न दें", "1 साल से छोटे शिशु को शहद न दें"]
+          : ["Never give adult tablets or Aspirin to children", "Never give honey to babies under 1 year"]
+      },
+      isHi ? "बच्चे के लिए सुरक्षित सलाह" : "Child / Infant Care",
+      isHi
+    );
+  }
+
+  if (/\b(pain|ache|hurt|swelling|injury|accident|fall|dard|chot|sujan)\b|दर्द|चोट|सूजन|गिरा/.test(q)) {
+    return formatMedicineProfileText(
+      {
+        medicine: isHi
+          ? "हल्के दर्द के लिए खाने के बाद Ibuprofen 400mg या Paracetamol 500mg + बिना कटी सूजन पर Diclofenac जेल।"
+          : "Ibuprofen 400mg after food (or Paracetamol 500mg if acidity-prone) + topical Diclofenac gel on unbroken skin.",
+        sideEffects: isHi
+          ? "खाली पेट Ibuprofen से एसिडिटी/जलन हो सकती है।"
+          : "Ibuprofen on an empty stomach causes acidity/stomach irritation.",
+        onset: isHi
+          ? "दवा 30–45 मिनट में दर्द कम करती है; हल्की चोट 3–7 दिन में ठीक होती है।"
+          : "Relieves pain in 30–45 min; minor strains settle in 3–7 days.",
+        afterDos: isHi
+          ? ["चोट वाले हिस्से को स्थिर रखें और बर्फ़ से 15 मिनट सिकाई करें", "खून हो तो साफ़ कपड़े से दबाएँ"]
+          : ["Rest the area and apply cloth-wrapped ice for 15 min", "Press firmly with clean cloth if bleeding"],
+        afterDonts: isHi
+          ? ["ताज़ी चोट की मालिश न करें", "सिर/गर्दन/पीठ की चोट में व्यक्ति को न हिलाएँ (112 बुलाएँ)"]
+          : ["Do NOT massage fresh injuries", "Do NOT move anyone with head/neck/back trauma (call 112)"]
+      },
+      isHi ? "चोट और दर्द की सलाह" : "Injury & Pain Care",
+      isHi
+    );
+  }
+
+  return formatMedicineProfileText(
+    {
+      medicine: isHi
+        ? `“${query}” की पक्की जाँच के बिना अनजान गोली या एंटीबायोटिक न लें — दर्द/बुखार में डॉक्टर/फार्मासिस्ट से पूछकर Paracetamol, और कमज़ोरी में ORS ही सुरक्षित है।`
+        : `Avoid guessing pills or antibiotics for "${query}" without diagnosis — only Paracetamol (mild pain/fever) or ORS (hydration) are safe general options after confirming with a doctor/pharmacist.`,
+      sideEffects: isHi
+        ? "बिना जाँच के गलत दवा लेने से एलर्जी, एसिडिटी या बीमारी बिगड़ने का खतरा रहता है।"
+        : "Taking the wrong unprescribed medicine risks allergy, stomach bleeding, or masking serious symptoms.",
+      onset: isHi
+        ? "प्राथमिक देखभाल तुरंत शुरू करें; लक्षण 24 घंटे में न सुधरें तो डॉक्टर को दिखाएँ।"
+        : "Start supportive care immediately; consult a doctor/ASHA if symptoms do not improve within 24 hours.",
+      afterDos: isHi
+        ? ["मरीज़ की साँस और होश जाँचें — गंभीर हो तो 112 बुलाएँ", "अपने सेव किए गए ASHA / डॉक्टर या 1075 से सलाह लें"]
+        : ["Check breathing and alertness — call 112 if severe", "Contact your saved ASHA / Doctor or call 1075 (Health Helpline)"],
+      afterDonts: isHi
+        ? ["बेहोश व्यक्ति को पानी/गोली न दें", "बिना डॉक्टर की सलाह के स्टेरॉयड या एंटीबायोटिक न खाएँ"]
+        : ["Do NOT give food/water to a drowsy/unconscious person", "Do NOT take unprescribed steroids or antibiotics"]
+    },
+    isHi ? `“${query}” के लिए सलाह` : `Guidance for "${query}"`,
+    isHi
+  );
+}

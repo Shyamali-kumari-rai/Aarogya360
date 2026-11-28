@@ -1,15 +1,30 @@
-import { SURAKSHA_GUIDES, HELPLINES } from "../utils/data";
-import { findBestMatches } from "../utils/voiceMatcher";
+import { SURAKSHA_GUIDES, HELPLINES } from "../utils/data.js";
+import { findBestMatches } from "../utils/voiceMatcher.js";
 
 const API_BASE = "/api";
 
+function isOfflineNow() {
+  return typeof navigator !== "undefined" && navigator.onLine === false;
+}
+
+async function fetchWithTimeout(url, options = {}, timeoutMs = 2500) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export async function fetchGuides(tag = "all", query = "") {
   try {
+    if (isOfflineNow()) throw new Error("Offline mode");
     const params = new URLSearchParams();
     if (tag && tag !== "all") params.append("tag", tag);
     if (query && query.trim()) params.append("q", query.trim());
 
-    const res = await fetch(`${API_BASE}/guides?${params.toString()}`);
+    const res = await fetchWithTimeout(`${API_BASE}/guides?${params.toString()}`);
     if (!res.ok) throw new Error(`HTTP error ${res.status}`);
     const json = await res.json();
     return json.data || SURAKSHA_GUIDES;
@@ -29,7 +44,8 @@ export async function fetchGuides(tag = "all", query = "") {
 
 export async function fetchGuideById(id) {
   try {
-    const res = await fetch(`${API_BASE}/guides/${id}`);
+    if (isOfflineNow()) throw new Error("Offline mode");
+    const res = await fetchWithTimeout(`${API_BASE}/guides/${id}`);
     if (!res.ok) throw new Error(`HTTP error ${res.status}`);
     const json = await res.json();
     return json.data;
@@ -41,24 +57,26 @@ export async function fetchGuideById(id) {
 
 export async function fetchHelplines() {
   try {
-    const res = await fetch(`${API_BASE}/helplines`);
+    if (isOfflineNow()) throw new Error("Offline mode");
+    const res = await fetchWithTimeout(`${API_BASE}/helplines`);
     if (!res.ok) throw new Error(`HTTP error ${res.status}`);
     const json = await res.json();
     return json.data || HELPLINES;
-  } catch (err) {
+  } catch {
     return HELPLINES;
   }
 }
 
 export async function sendEmergencyAlert(data) {
   try {
-    const res = await fetch(`${API_BASE}/emergency-alert`, {
+    if (isOfflineNow()) throw new Error("Offline mode");
+    const res = await fetchWithTimeout(`${API_BASE}/emergency-alert`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data)
     });
     return await res.json();
-  } catch (err) {
+  } catch {
     console.warn("Offline: Logged emergency call locally:", data);
     return { success: true, offline: true, data };
   }

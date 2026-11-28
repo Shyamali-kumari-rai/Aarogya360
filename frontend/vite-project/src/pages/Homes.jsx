@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useLanguage } from "../context/LanguageContext";
 import { GUIDES, I18N } from "../utils/data";
+import { ALL_ASK_PROTOCOLS, getMedicineProfile } from "../utils/askProtocols";
+import { findBestMatches, scoreGuide } from "../utils/voiceMatcher";
 import { askSurakshaHybrid } from "../services/ai/hybridRouter";
-import { findBestMatches } from "../utils/voiceMatcher";
 import MadadLocationTracker from "../components/MadadLocationTracker";
 import AshaDoctorCard from "../components/AshaDoctorCard";
 import VitalsTracker from "../components/VitalsTracker";
@@ -141,6 +142,7 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
   // Search & Active Guide State
   const [askInput, setAskInput] = useState("");
   const [currentGuideId, setCurrentGuideId] = useState(null);
+  const [currentAskId, setCurrentAskId] = useState(null);
   const [searchGuideQuery, setSearchGuideQuery] = useState("");
   const [recentList, setRecentList] = useState(() => {
     try {
@@ -168,12 +170,12 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
   const [noMatchQuery, setNoMatchQuery] = useState("");
 
   const handleAskAI = async (queryText) => {
-    const q = queryText || askInput || "Emergency first aid guidance";
+    const q = (queryText || askInput || "Emergency first aid guidance").trim();
     setAiLoading(true);
     try {
-      const res = await askSurakshaHybrid(q);
+      const res = await askSurakshaHybrid(q, { lang: isHi ? "hi" : "en" });
       setAiResponse(res);
-    } catch (err) {
+    } catch {
       setAiResponse({
         source: "ON-DEVICE",
         badgeClass: "badge-ondevice",
@@ -187,14 +189,21 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
     }
   };
 
+  // Keep only the 15 core emergency guides in the directory to keep UI fast & lightweight
+  const DIRECTORY_GUIDES = GUIDES.filter((g) => g.id !== "mirgi" && g.id !== "zeher").slice(0, 15);
+
   // Select / Open Guide
   const handleSelectGuide = (id, scroll = false) => {
-    setCurrentGuideId(id);
+    const isInDirectory = DIRECTORY_GUIDES.some((g) => g.id === id);
+    if (isInDirectory) {
+      setCurrentGuideId(id);
+    }
+    setCurrentAskId(id);
     setNoMatchQuery("");
     setAiResponse(null);
     pushRecent(id);
 
-    if (scroll) {
+    if (scroll && isInDirectory) {
       setTimeout(() => {
         const detailEl = document.getElementById("detail");
         if (detailEl) {
@@ -213,149 +222,372 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
     if (askEl) askEl.scrollIntoView({ behavior: "smooth", block: "center" });
   };
 
-  // Handle Form Submit in Ask Box
-  const handleAskSubmit = (e) => {
-    if (e) e.preventDefault();
-    const q = askInput.trim().toLowerCase();
+  // Unified query execution for both typed Ask Suraksha & Voice Mic
+  const runAskQuery = (rawQuery) => {
+    const trimmed = (rawQuery || "").trim();
     const askFormEl = document.getElementById("askForm");
 
-    if (!q) {
+    if (!trimmed) {
       if (askFormEl) {
         askFormEl.classList.remove("invalid");
         void askFormEl.offsetWidth;
         askFormEl.classList.add("invalid");
         setTimeout(() => askFormEl.classList.remove("invalid"), 1400);
       }
-      showToast(isHi ? "पहले लिखें कि क्या हुआ — या नीचे कोई चिप दबाएँ" : "Type what happened first — or tap a chip below");
+      showToast(
+        isHi
+          ? "पहले लिखें कि क्या हुआ — या नीचे कोई चिप दबाएँ"
+          : "Type what happened first — or tap a chip below"
+      );
       return;
     }
 
-    let best = null;
-    let bestScore = 0;
+    const matches = findBestMatches(trimmed, ALL_ASK_PROTOCOLS);
+    const best = matches.length > 0 ? matches[0] : null;
+    const bestScore = best ? scoreGuide(best, trimmed) : 0;
 
-    GUIDES.forEach((g) => {
-      let s = 0;
-      g.kw.forEach((k) => {
-        if (q.indexOf(k.toLowerCase()) > -1) s += k.length;
-      });
-      if (g.en.toLowerCase() === q || g.hi === q) s += 50;
-      if (s > bestScore) {
-        bestScore = s;
-        best = g;
-      }
-    });
-
-    if (!best) {
-      const fuzzy = findBestMatches(askInput.trim(), GUIDES);
-      if (fuzzy && fuzzy.length > 0) best = fuzzy[0];
-    }
-
-    if (best) {
+    if (best && bestScore >= 20) {
       handleSelectGuide(best.id, false);
     } else {
-      const rawQ = askInput.trim();
-      setCurrentGuideId(null);
-      setNoMatchQuery(rawQ);
+      setCurrentAskId(null);
+      setNoMatchQuery(trimmed);
       setAiResponse(null);
-      // Automatically ask Hybrid AI (Gemini Nano -> Firebase Cloud -> Fallback)
-      handleAskAI(rawQ);
+      handleAskAI(trimmed);
     }
   };
 
-  // Speech Recognition (Voice Ask)
-  const [isListening, setIsListening] = useState(false);
-  const recogRef = useRef(null);
+  // Handle Form Submit in Ask Box
+  const handleAskSubmit = (e) => {
+    if (e) e.preventDefault();
+    runAskQuery(askInput);
+  };
 
-  const voiceReset = () => {
-    setIsListening(false);
+  // Speech Recognition (Voice Ask — Online + Chrome On-Device Offline)
+  const [isListening, setIsListening] = useState(false);
+  const [voiceStatus, setVoiceStatus] = useState(null);
+  const [localSpeechState, setLocalSpeechState] = useState("unknown");
+  const recogRef = useRef(null);
+  const transcriptRef = useRef("");
+  const voiceSubmittedRef = useRef(false);
+  const voiceErroredRef = useRef(false);
+  const localRetryUsedRef = useRef(false);
+
+  const stopSpeechSynthesis = () => {
+    if ("speechSynthesis" in window) {
+      try {
+        window.speechSynthesis.cancel();
+      } catch {
+        // Ignore speechSynthesis cancel errors
+      }
+    }
+    setIsSpeaking(false);
+  };
+
+  useEffect(() => {
+    let active = true;
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SR && typeof SR.available === "function") {
+      SR.available({ langs: [isHi ? "hi-IN" : "en-IN"], processLocally: true })
+        .then((res) => {
+          if (active && typeof res === "string") setLocalSpeechState(res);
+        })
+        .catch(() => {
+          if (active) setLocalSpeechState("unavailable");
+        });
+    }
+    return () => {
+      active = false;
+    };
+  }, [isHi]);
+
+  useEffect(() => {
+    return () => {
+      if (recogRef.current) {
+        try {
+          recogRef.current.abort();
+        } catch {
+          // Ignore unmount abort errors
+        }
+        recogRef.current = null;
+      }
+    };
+  }, []);
+
+  const handleInstallOfflineVoice = async () => {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR || typeof SR.install !== "function") return;
+    setLocalSpeechState("downloading");
+    try {
+      const ok = await SR.install({
+        langs: [isHi ? "hi-IN" : "en-IN"],
+        processLocally: true
+      });
+      setLocalSpeechState(ok ? "available" : "unavailable");
+      showToast(
+        ok
+          ? isHi
+            ? "ऑफ़लाइन वॉइस पैक डाउनलोड हो गया — अब बिना नेट के माइक चलेगा!"
+            : "Offline voice pack ready — mic now works without internet!"
+          : isHi
+          ? "ऑफ़लाइन वॉइस पैक इंस्टॉल नहीं हो सका।"
+          : "Could not install offline voice pack."
+      );
+    } catch {
+      setLocalSpeechState("unavailable");
+      showToast(
+        isHi
+          ? "ऑफ़लाइन वॉइस पैक इंस्टॉल नहीं हो सका।"
+          : "Offline voice pack installation failed."
+      );
+    }
+  };
+
+  const startVoiceRecognition = (forceLocal = false) => {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      const msg = isHi
+        ? "इस ब्राउज़र में वॉइस उपलब्ध नहीं है — कृपया लिखें या नीचे टैप करें:"
+        : "Voice recognition is not supported in this browser — type above or tap below:";
+      setVoiceStatus({ type: "error", text: msg, showOfflineTray: true });
+      showToast(msg);
+      const inputEl = document.getElementById("askInput");
+      if (inputEl) inputEl.focus();
+      return;
+    }
+
     if (recogRef.current) {
       try {
-        recogRef.current.stop();
-      } catch {}
+        recogRef.current.abort();
+      } catch {
+        // Ignore stale recognition cleanup errors
+      }
       recogRef.current = null;
+    }
+
+    const offlineNow = typeof navigator !== "undefined" && navigator.onLine === false;
+    const useLocal = forceLocal || offlineNow;
+
+    try {
+      const recog = new SR();
+      const supportsProcessLocally = "processLocally" in recog;
+
+      // If completely offline and browser has no on-device speech support (or pack not installed),
+      // avoid silent failure and show the instant 1-tap offline fallback tray right away.
+      if (offlineNow && (!supportsProcessLocally || localSpeechState === "unavailable" || localSpeechState === "downloadable")) {
+        const msg = isHi
+          ? "इंटरनेट बंद है और इस ब्राउज़र में ऑफ़लाइन वॉइस पैक नहीं है — ऊपर लिखें या नीचे 1-टैप चुनें:"
+          : "Internet is off and no offline voice pack is installed on this browser — type above or tap an emergency below:";
+        setVoiceStatus({ type: "error", text: msg, showOfflineTray: true });
+        showToast(msg);
+        const inputEl = document.getElementById("askInput");
+        if (inputEl) inputEl.focus();
+        return;
+      }
+
+      recogRef.current = recog;
+      recog.lang = isHi ? "hi-IN" : "en-IN";
+      recog.interimResults = true;
+      recog.continuous = false;
+      recog.maxAlternatives = 3;
+      if (useLocal && supportsProcessLocally) {
+        recog.processLocally = true;
+      }
+
+      transcriptRef.current = "";
+      voiceSubmittedRef.current = false;
+      voiceErroredRef.current = false;
+
+      recog.onstart = () => {
+        setIsListening(true);
+        setVoiceStatus({
+          type: "listening",
+          text: isHi
+            ? `${useLocal ? "ऑफ़लाइन " : ""}सुन रहा हूँ… अपनी समस्या बोलें (बंद करने के लिए ● दबाएँ)`
+            : `Listening${useLocal ? " offline" : ""}… speak the emergency now (tap ● to stop)`
+        });
+      };
+
+      recog.onresult = (ev) => {
+        let finalTxt = "";
+        let interimTxt = "";
+        let hasFinal = false;
+
+        for (let i = 0; i < ev.results.length; i++) {
+          const res = ev.results[i];
+          const text = res[0]?.transcript || "";
+          if (res.isFinal) {
+            finalTxt += (finalTxt ? " " : "") + text;
+            hasFinal = true;
+          } else {
+            interimTxt += (interimTxt ? " " : "") + text;
+          }
+        }
+
+        const combined = [finalTxt.trim(), interimTxt.trim()]
+          .filter(Boolean)
+          .join(" ")
+          .trim();
+
+        if (combined) {
+          transcriptRef.current = combined;
+          setAskInput(combined);
+          setVoiceStatus({
+            type: "listening",
+            text: `🎙 "${combined}"`
+          });
+        }
+
+        if (hasFinal && combined) {
+          let chosen = combined;
+          const lastResult = ev.results[ev.results.length - 1];
+          if (lastResult && lastResult.length > 1) {
+            for (let a = 0; a < lastResult.length; a++) {
+              const altText = (lastResult[a]?.transcript || "").trim();
+              if (!altText) continue;
+              const altMatch = findBestMatches(altText, ALL_ASK_PROTOCOLS);
+              if (altMatch.length > 0 && scoreGuide(altMatch[0], altText) >= 35) {
+                chosen = altText;
+                break;
+              }
+            }
+          }
+
+          transcriptRef.current = chosen;
+          setAskInput(chosen);
+          voiceSubmittedRef.current = true;
+          setIsListening(false);
+          setVoiceStatus({
+            type: "info",
+            text: isHi ? `✓ सुना: “${chosen}”` : `✓ Heard: “${chosen}”`
+          });
+
+          try {
+            recog.stop();
+          } catch {
+            // Ignore recognition stop errors after final transcript
+          }
+          recogRef.current = null;
+          runAskQuery(chosen);
+        }
+      };
+
+      recog.onerror = (ev) => {
+        const err = ev && ev.error ? ev.error : "";
+        if (err === "aborted" && transcriptRef.current.trim()) {
+          return;
+        }
+
+        setIsListening(false);
+        recogRef.current = null;
+
+        // If cloud speech failed due to network offline (even when navigator.onLine lied),
+        // automatically retry once with Chrome's on-device processLocally engine!
+        if (
+          (err === "network" || err === "service-not-allowed") &&
+          !useLocal &&
+          !localRetryUsedRef.current &&
+          supportsProcessLocally &&
+          localSpeechState === "available"
+        ) {
+          localRetryUsedRef.current = true;
+          startVoiceRecognition(true);
+          return;
+        }
+
+        voiceErroredRef.current = true;
+
+        let msg;
+        let showOfflineTray = false;
+        if (err === "not-allowed" || err === "service-not-allowed") {
+          msg = isHi
+            ? "माइक की अनुमति बंद है — ब्राउज़र सेटिंग में Microphone Allow करें या नीचे चुनें:"
+            : "Microphone blocked — allow Microphone in browser settings, or tap below:";
+          showOfflineTray = true;
+        } else if (err === "audio-capture") {
+          msg = isHi
+            ? "कोई माइक्रोफ़ोन नहीं मिला — कृपया लिखें या नीचे 1-टैप चुनें:"
+            : "No microphone detected — please type above or tap below:";
+          showOfflineTray = true;
+        } else if (err === "network" || err === "language-not-supported") {
+          msg = isHi
+            ? "बिना इंटरनेट के ब्राउज़र वॉइस काम नहीं करती (ऑफ़लाइन पैक नहीं है) — लिखें या नीचे 1-टैप चुनें:"
+            : "Voice-to-text requires internet unless an offline voice pack is installed — type above or tap below:";
+          showOfflineTray = true;
+        } else if (err === "no-speech") {
+          msg = isHi
+            ? "आवाज़ सुनाई नहीं दी — 🎙 दबाकर माइक के पास साफ़ बोलें।"
+            : "No speech heard — tap 🎙 and speak clearly near your mic.";
+        } else {
+          msg = isHi
+            ? "आवाज़ समझ नहीं आई — फिर से 🎙 दबाएँ या नीचे चुनें:"
+            : "Could not hear that clearly — tap 🎙 to retry or tap below:";
+          showOfflineTray = true;
+        }
+
+        setVoiceStatus({ type: "error", text: msg, showOfflineTray });
+        showToast(msg);
+      };
+
+      recog.onend = () => {
+        setIsListening(false);
+        recogRef.current = null;
+
+        if (!voiceSubmittedRef.current && transcriptRef.current.trim()) {
+          const spoken = transcriptRef.current.trim();
+          voiceSubmittedRef.current = true;
+          setVoiceStatus({
+            type: "info",
+            text: isHi ? `✓ सुना: “${spoken}”` : `✓ Heard: “${spoken}”`
+          });
+          runAskQuery(spoken);
+        } else if (!voiceSubmittedRef.current && !voiceErroredRef.current) {
+          setVoiceStatus({
+            type: "error",
+            text: isHi
+              ? "आवाज़ सुनाई नहीं दी — 🎙 दबाकर दोबारा बोलें।"
+              : "No speech heard — tap 🎙 and speak again."
+          });
+        }
+      };
+
+      recog.start();
+      setIsListening(true);
+      setVoiceStatus({
+        type: "listening",
+        text: isHi
+          ? `${useLocal ? "ऑफ़लाइन " : ""}सुन रहा हूँ… अपनी समस्या बोलें`
+          : `Listening${useLocal ? " offline" : ""}… speak the emergency now`
+      });
+      showToast(isHi ? "सुन रहा हूँ… आपात स्थिति बोलें" : "Listening… speak the emergency now");
+    } catch {
+      setIsListening(false);
+      recogRef.current = null;
+      const msg = isHi
+        ? "माइक शुरू नहीं हो सका — कृपया लिखें या नीचे चुनें:"
+        : "Mic could not start — please type above or tap below:";
+      setVoiceStatus({ type: "error", text: msg, showOfflineTray: true });
+      showToast(msg);
     }
   };
 
   const handleVoiceAsk = () => {
     if (isListening) {
-      voiceReset();
+      if (recogRef.current) {
+        try {
+          recogRef.current.stop();
+        } catch {
+          setIsListening(false);
+          recogRef.current = null;
+        }
+      } else {
+        setIsListening(false);
+      }
       return;
     }
 
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) {
-      showToast(isHi ? "वॉइस उपलब्ध नहीं — लिखकर पूछें" : "Voice not available here — please type instead");
-      return;
-    }
-
-    try {
-      const recog = new SR();
-      recogRef.current = recog;
-      recog.lang = isHi ? "hi-IN" : "en-IN";
-      recog.interimResults = true;
-      recog.continuous = false;
-      recog.maxAlternatives = 1;
-
-      recog.onresult = (ev) => {
-        let finalTxt = "";
-        let interim = "";
-        for (let i = ev.resultIndex; i < ev.results.length; i++) {
-          if (ev.results[i].isFinal) finalTxt += ev.results[i][0].transcript;
-          else interim += ev.results[i][0].transcript;
-        }
-        if (interim) setAskInput(interim);
-        if (finalTxt) {
-          setAskInput(finalTxt);
-          voiceReset();
-          // Trigger search directly with recognized text
-          const q = finalTxt.trim().toLowerCase();
-          let best = null;
-          let bestScore = 0;
-          GUIDES.forEach((g) => {
-            let s = 0;
-            g.kw.forEach((k) => {
-              if (q.indexOf(k.toLowerCase()) > -1) s += k.length;
-            });
-            if (g.en.toLowerCase() === q || g.hi === q) s += 50;
-            if (s > bestScore) {
-              bestScore = s;
-              best = g;
-            }
-          });
-          if (best && bestScore > 0) {
-            handleSelectGuide(best.id, false);
-          } else {
-            setCurrentGuideId(null);
-            setNoMatchQuery(finalTxt);
-          }
-        }
-      };
-
-      recog.onerror = (ev) => {
-        voiceReset();
-        const err = ev && ev.error ? ev.error : "";
-        if (err === "not-allowed" || err === "service-not-allowed") {
-          showToast(isHi ? "माइक की अनुमति बंद है — ब्राउज़र सेटिंग में Allow करें" : "Microphone blocked — allow mic access in browser settings");
-        } else if (err === "network") {
-          showToast(isHi ? "वॉइस के लिए इंटरनेट चाहिए — लिखकर पूछें" : "Voice recognition requires connection — type instead");
-        } else if (err === "no-speech") {
-          showToast(isHi ? "आवाज़ सुनाई नहीं दी — फिर बोलें" : "No speech heard — tap mic and speak again");
-        } else {
-          showToast(isHi ? "आवाज़ सुनाई नहीं दी — फिर कोशिश करें" : "Could not hear that — please try again");
-        }
-      };
-
-      recog.onend = () => {
-        voiceReset();
-      };
-
-      recog.start();
-      setIsListening(true);
-      showToast(isHi ? "सुन रहा हूँ… आपात स्थिति बोलें" : "Listening… speak the emergency now");
-    } catch (e) {
-      voiceReset();
-      showToast(isHi ? "माइक शुरू नहीं हुआ — फिर कोशिश करें" : "Mic could not start — please try again");
-    }
+    stopSpeechSynthesis();
+    localRetryUsedRef.current = false;
+    startVoiceRecognition(false);
   };
 
   // Speech Synthesis (Read steps aloud)
@@ -639,8 +871,8 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
   };
 
 
-  // Filtered guides for the directory section
-  const filteredGuides = GUIDES.filter((g) => {
+  // Filtered guides for the directory section (15 core emergency guides)
+  const filteredGuides = DIRECTORY_GUIDES.filter((g) => {
     if (!searchGuideQuery.trim()) return true;
     const q = searchGuideQuery.toLowerCase();
     return (
@@ -652,7 +884,8 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
     );
   });
 
-  const activeGuideObj = GUIDES.find((g) => g.id === currentGuideId) || null;
+  const activeGuideObj = DIRECTORY_GUIDES.find((g) => g.id === currentGuideId) || null;
+  const activeAskObj = ALL_ASK_PROTOCOLS.find((g) => g.id === currentAskId) || null;
 
   return (
     <main id="top">
@@ -755,7 +988,12 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
                   type="text"
                   autoComplete="off"
                   value={askInput}
-                  onChange={(e) => setAskInput(e.target.value)}
+                  onChange={(e) => {
+                    setAskInput(e.target.value);
+                    if (voiceStatus && voiceStatus.type !== "listening") {
+                      setVoiceStatus(null);
+                    }
+                  }}
                   placeholder={
                     isHi
                       ? "क्या हुआ? (जैसे, जल गया, साँप, गले में अटका)"
@@ -767,7 +1005,9 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
                   type="button"
                   id="micBtn"
                   onClick={handleVoiceAsk}
-                  aria-label="Speak your emergency"
+                  aria-label={isListening ? (isHi ? "सुनना बंद करें" : "Stop listening") : (isHi ? "बोलकर पूछें" : "Speak your emergency")}
+                  aria-pressed={isListening}
+                  title={isListening ? (isHi ? "रोकने के लिए दबाएँ" : "Tap to stop") : (isHi ? "बोलकर पूछें" : "Speak your emergency")}
                 >
                   {isListening ? "●" : "🎙"}
                 </button>
@@ -775,6 +1015,66 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
                   {copy.askBtn || "Ask"}
                 </button>
               </form>
+
+              {voiceStatus && (
+                <div className={`voice-status ${voiceStatus.type}`} role="status" aria-live="polite">
+                  <div className="voice-status-top">
+                    <span>{voiceStatus.text}</span>
+                    {voiceStatus.type !== "listening" && (
+                      <button
+                        type="button"
+                        className="voice-status-close"
+                        onClick={() => setVoiceStatus(null)}
+                        aria-label={isHi ? "बंद करें" : "Dismiss"}
+                      >
+                        ✕
+                      </button>
+                    )}
+                  </div>
+
+                  {isOnline && localSpeechState === "downloadable" && voiceStatus.type !== "listening" && (
+                    <div className="voice-offline-tray">
+                      <button
+                        type="button"
+                        className="voice-install-btn"
+                        onClick={handleInstallOfflineVoice}
+                      >
+                        ⬇ {isHi ? "ऑफ़लाइन वॉइस पैक डाउनलोड करें" : "Enable Offline Voice Pack"}
+                      </button>
+                    </div>
+                  )}
+
+                  {voiceStatus.showOfflineTray && (
+                    <div className="voice-offline-tray">
+                      <div className="voice-offline-chips">
+                        {[
+                          { id: "dog-bite", en: "🐕 Dog Bite", hi: "🐕 कुत्ते का काटना" },
+                          { id: "fever", en: "🤒 Fever", hi: "🤒 बुखार" },
+                          { id: "headache", en: "🤕 Headache", hi: "🤕 सिर दर्द" },
+                          { id: "stomach-pain", en: "🤢 Stomach Pain", hi: "🤢 पेट दर्द" },
+                          { id: "heart", en: "❤️ Chest Pain", hi: "❤️ सीने में दर्द" },
+                          { id: "fainting", en: "💫 Fainting", hi: "💫 चक्कर / बेहोशी" },
+                          { id: "nosebleed", en: "🩸 Nosebleed", hi: "🩸 नकसीर" },
+                          { id: "insect-sting", en: "🐝 Sting / Bite", hi: "🐝 डंक" }
+                        ].map((item) => (
+                          <button
+                            key={item.id}
+                            type="button"
+                            className="voice-quick-chip"
+                            onClick={() => {
+                              setAskInput(isHi ? item.hi : item.en);
+                              setVoiceStatus(null);
+                              handleQuickAsk(item.id);
+                            }}
+                          >
+                            {isHi ? item.hi : item.en}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
 
               {/* Quick Chips */}
               <div className="chips" id="chips">
@@ -802,7 +1102,7 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
                 <div className="chips" id="recentChips" style={{ marginTop: 0 }}>
                   {recentList.length > 0 ? (
                     recentList.map((rid) => {
-                      const g = GUIDES.find((x) => x.id === rid);
+                      const g = ALL_ASK_PROTOCOLS.find((x) => x.id === rid);
                       if (!g) return null;
                       return (
                         <button
@@ -826,10 +1126,10 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
               </div>
 
               {/* Result Area */}
-              {activeGuideObj ? (
+              {activeAskObj ? (
                 <div className="result flash" id="result">
-                  <span className={`sev ${activeGuideObj.sev === "high" ? "high" : "med"}`}>
-                    {activeGuideObj.sev === "high"
+                  <span className={`sev ${activeAskObj.sev === "high" ? "high" : "med"}`}>
+                    {activeAskObj.sev === "high"
                       ? isHi
                         ? "⚠ गंभीर — 112 बुलाएँ"
                         : "⚠ SERIOUS — CALL 112"
@@ -837,18 +1137,40 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
                       ? "मध्यम गंभीरता"
                       : "MODERATE"}
                   </span>
-                  <h3>{getGuideTitle(activeGuideObj)}</h3>
+                  <h3>{getGuideTitle(activeAskObj)}</h3>
                   <p style={{ color: "var(--muted)", margin: "4px 0 0" }}>
-                    {getGuideDesc(activeGuideObj)}
+                    {getGuideDesc(activeAskObj)}
                   </p>
+                  {(() => {
+                    const medProf = getMedicineProfile(activeAskObj, isHi);
+                    if (!medProf) return null;
+                    return (
+                      <div className="medbox">
+                        <div>
+                          <b>💊 {isHi ? "सही दवाई / उपचार: " : "Recommended Medicine / Dawai: "}</b>
+                          {medProf.medicine}
+                        </div>
+                        <div className="medbox-meta">
+                          <span>
+                            <b>⚠️ {isHi ? "साइड इफेक्ट्स: " : "Side Effects: "}</b>
+                            {medProf.sideEffects}
+                          </span>
+                          <span>
+                            <b>⏱️ {isHi ? "असर और ठीक होने का समय: " : "Onset & Recovery: "}</b>
+                            {medProf.onset}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })()}
                   <ol className="steps">
-                    {getGuideSteps(activeGuideObj).map((s, idx) => (
+                    {getGuideSteps(activeAskObj).map((s, idx) => (
                       <li key={idx}>{s}</li>
                     ))}
                   </ol>
                   <div className="donts">
                     <b>{isHi ? "क्या न करें: " : "Do NOT: "}</b>
-                    {getGuideDont(activeGuideObj)}
+                    {getGuideDont(activeAskObj)}
                   </div>
                   <div className="result-actions">
                     <a className="btn red" href="tel:112">
@@ -865,14 +1187,14 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
                     <button
                       type="button"
                       className="btn solid"
-                      onClick={() => handleSpeakSteps(activeGuideObj)}
+                      onClick={() => handleSpeakSteps(activeAskObj)}
                     >
                       🔊 {isSpeaking ? (isHi ? "रोकें" : "Stop listening") : (isHi ? "स्टेप्स सुनें" : "Listen to steps")}
                     </button>
                     <button
                       type="button"
                       className="btn"
-                      onClick={() => handleCopySteps(activeGuideObj)}
+                      onClick={() => handleCopySteps(activeAskObj)}
                     >
                       ⧉ {isHi ? "स्टेप्स कॉपी करें" : "Copy steps"}
                     </button>
@@ -880,7 +1202,7 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
                       type="button"
                       className="btn"
                       style={{ background: "var(--lime3)", border: "1.5px solid var(--dark)" }}
-                      onClick={() => handleAskAI(`${getGuideTitle(activeGuideObj)} emergency first-aid`)}
+                      onClick={() => handleAskAI(`${getGuideTitle(activeAskObj)} — recommended medicine, side effects, onset time, and what to do / not do after`)}
                       disabled={aiLoading}
                     >
                       ✨ {aiLoading ? (isHi ? "AI सोच रहा है..." : "Asking AI...") : (isHi ? "विस्तृत AI सहायता" : "Ask AI for detailed help")}
@@ -930,21 +1252,9 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
                     </p>
                   )}
 
-                  {aiResponse && (
-                    <div className="ai-response-box" style={{ marginTop: "12px", marginBottom: "14px" }}>
-                      <div className="ai-response-header">
-                        <span className="ai-response-title">Suraksha AI Guidance</span>
-                        <span className={aiResponse.badgeClass}>{aiResponse.badgeText}</span>
-                      </div>
-                      <p className="ai-response-text" style={{ whiteSpace: "pre-wrap" }}>
-                        {aiResponse.text}
-                      </p>
-                    </div>
-                  )}
-
                   <div className="result-actions">
                     <a className="btn red" href="tel:112">
-                      📞 Call 112
+                      📞 {isHi ? "112 बुलाएँ" : "Call 112"}
                     </a>
                     {primaryAshaContact && (
                       <a
@@ -957,16 +1267,35 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
                     <a className="btn" href="#guides">
                       {isHi ? "सभी गाइड देखें" : "See all guides"}
                     </a>
-                    {!aiLoading && (
-                      <button
-                        type="button"
-                        className="btn solid"
-                        onClick={() => handleAskAI(noMatchQuery)}
-                      >
-                        ✨ {aiResponse ? (isHi ? "फिर से पूछें" : "Ask AI again") : (isHi ? "AI से पूछें" : "Ask AI for detailed help")}
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      className="btn solid"
+                      onClick={() => handleAskAI(noMatchQuery)}
+                      disabled={aiLoading}
+                    >
+                      ✨ {aiLoading ? (isHi ? "सोच रहा है..." : "Thinking...") : (aiResponse ? (isHi ? "फिर से पूछें" : "Ask AI again") : (isHi ? "AI से पूछें" : "Ask AI for detailed help"))}
+                    </button>
                   </div>
+
+                  {aiLoading && !aiResponse && (
+                    <div className="ai-response-box" style={{ marginTop: "16px" }}>
+                      <p className="ai-response-text" style={{ margin: 0 }}>
+                        {isHi ? "सुरक्षा AI मार्गदर्शन तैयार कर रहा है…" : "Preparing Suraksha first-aid guidance…"}
+                      </p>
+                    </div>
+                  )}
+
+                  {aiResponse && (
+                    <div className="ai-response-box" style={{ marginTop: "16px" }}>
+                      <div className="ai-response-header">
+                        <span className="ai-response-title">Suraksha AI Guidance</span>
+                        <span className={aiResponse.badgeClass}>{aiResponse.badgeText}</span>
+                      </div>
+                      <p className="ai-response-text" style={{ whiteSpace: "pre-wrap" }}>
+                        {aiResponse.text}
+                      </p>
+                    </div>
+                  )}
                 </div>
               ) : (
                 <div className="result empty" id="result">
@@ -1209,6 +1538,28 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
               <p style={{ color: "var(--muted)", margin: "4px 0 0" }}>
                 {getGuideDesc(activeGuideObj)}
               </p>
+              {(() => {
+                const medProf = getMedicineProfile(activeGuideObj, isHi);
+                if (!medProf) return null;
+                return (
+                  <div className="medbox">
+                    <div>
+                      <b>💊 {isHi ? "सही दवाई / उपचार: " : "Recommended Medicine / Dawai: "}</b>
+                      {medProf.medicine}
+                    </div>
+                    <div className="medbox-meta">
+                      <span>
+                        <b>⚠️ {isHi ? "साइड इफेक्ट्स: " : "Side Effects: "}</b>
+                        {medProf.sideEffects}
+                      </span>
+                      <span>
+                        <b>⏱️ {isHi ? "असर और ठीक होने का समय: " : "Onset & Recovery: "}</b>
+                        {medProf.onset}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })()}
               <ol className="steps">
                 {getGuideSteps(activeGuideObj).map((s, idx) => (
                   <li key={idx}>{s}</li>
@@ -1248,7 +1599,7 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
                   type="button"
                   className="btn"
                   style={{ background: "var(--lime3)", border: "1.5px solid var(--dark)" }}
-                  onClick={() => handleAskAI(`${getGuideTitle(activeGuideObj)} detailed precautions and first aid`)}
+                  onClick={() => handleAskAI(`${getGuideTitle(activeGuideObj)} — recommended medicine, side effects, onset time, and what to do / not do after`)}
                   disabled={aiLoading}
                 >
                   ✨ {aiLoading ? (isHi ? "AI सोच रहा है..." : "Asking AI...") : (isHi ? "विस्तृत AI सहायता" : "Ask AI for detailed help")}
@@ -1618,7 +1969,7 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
             </button>
             <div className="sec-head" style={{ marginBottom: "18px", paddingTop: "4px" }}>
               <h2 id="allGuidesModalHeading">
-                {isHi ? `सभी ${GUIDES.length} आपात गाइड` : `All ${GUIDES.length} Emergency Guides`}
+                {isHi ? `सभी ${DIRECTORY_GUIDES.length} मुख्य आपात गाइड` : `All ${DIRECTORY_GUIDES.length} Important Emergency Guides`}
               </h2>
               <p>
                 {copy.gP ||
@@ -1631,13 +1982,13 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
                 type="search"
                 value={modalGuideSearch}
                 onChange={(e) => setModalGuideSearch(e.target.value)}
-                placeholder={isHi ? "गाइड खोजें — जलना, मिर्गी, अस्थमा…" : "Search all guides — burn, mirgi, asthma…"}
+                placeholder={isHi ? "गाइड खोजें — जलना, साँप, अस्थमा…" : "Search guides — burn, snake, asthma…"}
                 autoFocus
               />
             </div>
 
             <div className="grid">
-              {GUIDES.filter((g) => {
+              {DIRECTORY_GUIDES.filter((g) => {
                 if (!modalGuideSearch.trim()) return true;
                 const q = modalGuideSearch.toLowerCase();
                 return (

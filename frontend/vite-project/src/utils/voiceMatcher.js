@@ -7,14 +7,15 @@ const STOP_WORDS = new Set([
   "hai", "hain", "ho", "raha", "rahi", "rahe", "gaya", "gayi", "gaye",
   "me", "mein", "ko", "ka", "ki", "ke", "se", "par", "pe", "mere", "mera",
   "meri", "mujhe", "bahut", "thoda", "de", "kar", "karo", "kya", "hua",
-  "i", "am", "is", "are", "have", "has", "my", "the", "a", "an", "in", "on", "to", "for", "of",
-  "है", "हैं", "हो", "रहा", "रही", "रहे", "गया", "गई", "में", "को", "का", "की", "के", "से", "मेरे", "मेरा", "मेरी", "मुझे", "बहुत", "दे"
+  "lag", "rahi", "aa", "liye", "liya", "ne", "wala", "wali",
+  "i", "am", "is", "are", "have", "has", "my", "the", "a", "an", "in", "on", "to", "for", "of", "with", "what", "do", "how", "someone",
+  "है", "हैं", "हो", "रहा", "रही", "रहे", "गया", "गई", "में", "को", "का", "की", "के", "से", "मेरे", "मेरा", "मेरी", "मुझे", "बहुत", "दे", "ने", "लिया", "लग"
 ]);
 
 export function normalizeText(text) {
   return (text || "")
     .toLowerCase()
-    .replace(/[.,!?।;:"'()\-–—]/g, " ")
+    .replace(/[.,!?।;:"'()\-–—/]/g, " ")
     .replace(/\s+/g, " ")
     .trim();
 }
@@ -31,15 +32,22 @@ export function scoreGuide(item, rawQuery) {
   const hi = normalizeText(item.hi);
   let score = 0;
 
-  if (en === q || hi === q) score += 140;
-  else if (en.startsWith(q) || hi.startsWith(q)) score += 90;
-  else if (en.includes(q) || hi.includes(q) || q.includes(en) || q.includes(hi)) score += 70;
+  if (en === q || hi === q) score += 150;
+  else if (en.startsWith(q) || hi.startsWith(q)) score += 95;
+  else if (
+    (q.length >= 3 && (en.includes(q) || hi.includes(q))) ||
+    (en.length >= 3 && q.includes(en)) ||
+    (hi.length >= 2 && q.includes(hi))
+  ) {
+    score += 75;
+  }
 
   if (item.phrases) {
     for (let i = 0; i < item.phrases.length; i++) {
       const ph = normalizeText(item.phrases[i]);
-      if (q === ph) score += 130;
-      else if (q.includes(ph) || ph.includes(q)) score += 85;
+      if (!ph) continue;
+      if (q === ph) score += 140;
+      else if (q.includes(ph) || (q.length >= 4 && ph.includes(q))) score += 90;
     }
   }
 
@@ -48,9 +56,17 @@ export function scoreGuide(item, rawQuery) {
   });
 
   const keywordsList = item.kw || item.keywords || [];
-  const kwSet = keywordsList.map(normalizeText);
+  const kwSet = keywordsList.map(normalizeText).filter(Boolean);
   const stepItems = (item.enSteps || item.steps || []).concat(item.hiSteps || item.stepsHi || []);
   const stepsBlob = normalizeText(stepItems.join(" "));
+
+  // Multi-word keyword phrase boost (e.g. "dog bite", "snake bite", "sar dard", "pet dard")
+  for (let k = 0; k < kwSet.length; k++) {
+    const kw = kwSet[k];
+    if (kw.includes(" ") && (q === kw || q.includes(kw))) {
+      score += 85;
+    }
+  }
 
   if (tokens.length === 0) {
     for (let i = 0; i < kwSet.length; i++) {
@@ -59,31 +75,41 @@ export function scoreGuide(item, rawQuery) {
     return score;
   }
 
+  const GENERIC_WORDS = new Set(["pain", "dard", "bite", "kaata", "chot", "injury", "problem", "attack", "दर्द", "चोट"]);
+  const enWords = en.split(" ").filter(Boolean);
+  const hiWords = hi.split(" ").filter(Boolean);
+
   let matchedTokens = 0;
   for (let t = 0; t < tokens.length; t++) {
     const tok = tokens[t];
     let tokenBest = 0;
+    const isGeneric = GENERIC_WORDS.has(tok);
 
-    if (en.includes(tok) || hi.includes(tok)) {
-      tokenBest = Math.max(tokenBest, 35);
+    if (
+      enWords.some((w) => w === tok || (tok.length >= 3 && w.startsWith(tok))) ||
+      hiWords.some((w) => w === tok || (tok.length >= 3 && w.startsWith(tok))) ||
+      (tok.length >= 5 && (en.includes(tok) || hi.includes(tok)))
+    ) {
+      tokenBest = Math.max(tokenBest, isGeneric ? 10 : 35);
     }
 
     for (let k = 0; k < kwSet.length; k++) {
       const kw = kwSet[k];
       if (kw === tok) {
-        tokenBest = Math.max(tokenBest, 45);
-      } else if (kw.startsWith(tok) || (tok.length >= 3 && kw.includes(tok))) {
-        tokenBest = Math.max(tokenBest, 26);
+        tokenBest = Math.max(tokenBest, isGeneric ? 12 : 50);
+      } else if (!kw.includes(" ") && ((tok.length >= 3 && kw.startsWith(tok)) || (kw.length >= 3 && tok.startsWith(kw)) || (tok.length >= 5 && kw.includes(tok)) || (kw.length >= 5 && tok.includes(kw)))) {
+        tokenBest = Math.max(tokenBest, isGeneric ? 10 : 28);
+      } else if (kw.includes(" ") && kw.split(" ").includes(tok) && !isGeneric) {
+        tokenBest = Math.max(tokenBest, 16);
       }
     }
 
-    if (tokenBest === 0 && tok.length >= 3 && stepsBlob.includes(tok)) {
-      tokenBest = 10;
-    }
-
     if (tokenBest > 0) {
-      matchedTokens++;
+      if (!isGeneric) matchedTokens++;
       score += tokenBest;
+    } else if (tok.length >= 4 && stepsBlob.includes(tok)) {
+      // Weak tie-breaker only; does not count toward strong multi-keyword match
+      score += 3;
     }
   }
 

@@ -9,7 +9,7 @@ export const GUIDES = [
     en: 'Snake Bite',
     hi: 'साँप का काटना',
     cat: 'bite',
-    kw: ['snake', 'saap', 'saanp', 'साँप', 'सांप', 'bite', 'kaata', 'काटा', 'cobra', 'naag', 'venom'],
+    kw: ['snake', 'snake bite', 'saap', 'saanp', 'saamp', 'साँप', 'सांप', 'saap ne kaata', 'cobra', 'naag', 'viper', 'krait', 'venom', 'स्नेक', 'स्नेक बाइट'],
     enD: 'A snake has bitten someone. Stay calm — most panic causes more harm than the bite.',
     hiD: 'किसी को साँप ने काटा है। शांत रहें — घबराहट काटने से ज़्यादा नुकसान करती है।',
     enSteps: [
@@ -37,7 +37,7 @@ export const GUIDES = [
     en: 'Burns',
     hi: 'जलना',
     cat: 'burn',
-    kw: ['burn', 'jal', 'जल', 'jala', 'burns', 'aag', 'आग', 'garam', 'scald', 'fire'],
+    kw: ['burn', 'jal', 'जल', 'jala', 'burns', 'aag', 'आग', 'garam', 'scald', 'fire', 'बर्न', 'जल गया'],
     enD: 'Skin burned by fire, hot liquid, steam or a hot object.',
     hiD: 'आग, गर्म पानी, भाप या गर्म चीज़ से त्वचा जल गई है।',
     enSteps: [
@@ -63,7 +63,7 @@ export const GUIDES = [
     en: 'Choking',
     hi: 'गले में अटकना',
     cat: 'airway',
-    kw: ['chok', 'ghut', 'गला', 'atka', 'अटक', 'saans nahi', 'khana atka', 'swallow', 'cannot breathe', 'cant breathe', 'breathe', 'saans atki', 'gale me atka'],
+    kw: ['chok', 'choking', 'ghut', 'गला', 'atka', 'अटक', 'saans nahi', 'khana atka', 'swallow', 'cannot breathe', 'cant breathe', 'breathe', 'saans atki', 'gale me atka', 'चोकिंग'],
     enD: 'Something is stuck in the throat and the person cannot breathe, speak or cough properly.',
     hiD: 'गले में कुछ अटक गया है और व्यक्ति ठीक से साँस, बोल या खाँस नहीं पा रहा।',
     enSteps: [
@@ -89,7 +89,7 @@ export const GUIDES = [
     en: 'CPR — No Breathing',
     hi: 'CPR — साँस बंद',
     cat: 'heart',
-    kw: ['cpr', 'behosh', 'बेहोश', 'unconscious', 'saans band', 'no breathing', 'gir gaya', 'collapse', 'not breathing', 'breathing', 'faint', 'unresponsive'],
+    kw: ['cpr', 'behosh', 'बेहोश', 'unconscious', 'saans band', 'no breathing', 'gir gaya', 'collapse', 'not breathing', 'breathing', 'unresponsive', 'सीपीआर'],
     enD: 'The person is unconscious and not breathing normally. Every second counts — start now.',
     hiD: 'व्यक्ति बेहोश है और सामान्य साँस नहीं ले रहा। हर सेकंड कीमती है — अभी शुरू करें।',
     enSteps: [
@@ -117,7 +117,7 @@ export const GUIDES = [
     en: 'Heavy Bleeding',
     hi: 'तेज़ खून बहना',
     cat: 'wound',
-    kw: ['blood', 'khoon', 'खून', 'bleed', 'cut', 'कट', 'chot', 'चोट', 'wound', 'ghaav', 'bleeding', 'khoon beh', 'nose bleed'],
+    kw: ['blood', 'khoon', 'खून', 'bleed', 'cut', 'कट', 'wound', 'ghaav', 'bleeding', 'khoon beh', 'heavy bleeding', 'ब्लीडिंग'],
     enD: 'Blood is flowing fast or spurting and will not stop on its own.',
     hiD: 'खून तेज़ी से या फव्वारे की तरह बह रहा है और अपने आप नहीं रुक रहा।',
     enSteps: [
@@ -169,7 +169,7 @@ export const GUIDES = [
     en: 'Heat Stroke (Loo)',
     hi: 'लू लगना',
     cat: 'heat',
-    kw: ['loo', 'लू', 'heat', 'garmi', 'गर्मी', 'sunstroke', 'chakkar', 'चक्कर', 'fever', 'bukhar', 'sun', 'faint', 'dhoop'],
+    kw: ['loo', 'लू', 'heat', 'heat stroke', 'heatstroke', 'garmi', 'गर्मी', 'sunstroke', 'sun', 'dhoop', 'लू लगना'],
     enD: 'After being in strong sun/heat: very hot skin, high fever, confusion, vomiting or fainting. This can be life-threatening.',
     hiD: 'तेज़ धूप/गर्मी के बाद: बहुत गर्म त्वचा, तेज़ बुखार, भ्रम, उल्टी या बेहोशी। यह जानलेवा हो सकता है।',
     enSteps: [
@@ -195,7 +195,7 @@ export const GUIDES = [
     en: 'Heart Attack',
     hi: 'दिल का दौरा',
     cat: 'heart',
-    kw: ['heart', 'dil', 'दिल', 'chest pain', 'seene', 'सीने', 'attack', 'daura', 'दौरा', 'chest', 'heart attack', 'seene me dard', 'saans phool'],
+    kw: ['heart', 'dil', 'दिल', 'chest pain', 'seene', 'सीने', 'heart attack', 'dil ka daura', 'chest', 'seene me dard', 'saans phool', 'हार्ट अटैक'],
     enD: 'Chest pain or pressure, pain spreading to arm/jaw/back, sweating, breathlessness or nausea. Treat as an emergency.',
     hiD: 'सीने में दर्द या दबाव, दर्द हाथ/जबड़े/पीठ तक जाए, पसीना, साँस फूलना या जी मिचलाना। इसे आपात स्थिति मानें।',
     enSteps: [
