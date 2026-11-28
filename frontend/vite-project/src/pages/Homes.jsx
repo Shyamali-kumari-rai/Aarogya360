@@ -5,6 +5,7 @@ import { askSurakshaHybrid } from "../services/ai/hybridRouter";
 import { findBestMatches } from "../utils/voiceMatcher";
 import MadadLocationTracker from "../components/MadadLocationTracker";
 import AshaDoctorCard from "../components/AshaDoctorCard";
+import VitalsTracker from "../components/VitalsTracker";
 import AshaDoctorModal from "../components/AshaDoctorModal";
 import {
   loadAshaContacts,
@@ -1384,6 +1385,9 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
           </div>
         </div>
       </section>
+
+      {/* ================= BP & SUGAR RECORD ================= */}
+      <VitalsTracker lang={lang} copy={copy} onToast={showToast} />
 
       {/* ================= HELPLINES SECTION ================= */}
       <section id="helplines" style={{ paddingTop: "10px" }}>

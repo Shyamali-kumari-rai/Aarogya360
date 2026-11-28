@@ -23,6 +23,7 @@ export default function Navbar() {
           <a href="#ask">{copy.n1 || "Ask AI"}</a>
           <a href="#madad">{copy.nMadad || "Madad SMS"}</a>
           <a href="#guides">{copy.n2 || "Emergency Guides"}</a>
+          <a href="#vitals">{copy.nVitals || "BP & Sugar"}</a>
           <a href="#how">{copy.n3 || "How It Works"}</a>
           <a href="#helplines">{copy.n5 || "Helplines"}</a>
         </nav>
