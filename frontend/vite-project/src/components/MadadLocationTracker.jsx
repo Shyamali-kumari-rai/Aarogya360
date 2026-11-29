@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { MapPinIcon, HospitalIcon, CopyIcon, ArrowUpRightIcon } from "./Icons";
 
 const DEFAULT_COORDS = { lat: 22.3149, lng: 87.3105 }; // Default India center / Kharagpur
 
@@ -321,7 +322,8 @@ export default function MadadLocationTracker({
           onClick={() => requestLiveGPS(false)}
           disabled={locating}
         >
-          📍 {locating ? (isHi ? "खोज रहे हैं..." : "Locating...") : isHi ? "मेरी लोकेशन" : "Locate Me"}
+          <MapPinIcon size={15} />
+          <span>{locating ? (isHi ? "खोज रहे हैं..." : "Locating...") : isHi ? "मेरी लोकेशन" : "Locate Me"}</span>
         </button>
       </div>
 
@@ -366,7 +368,9 @@ export default function MadadLocationTracker({
           target="_blank"
           rel="noopener noreferrer"
         >
-          🗺️ {isHi ? "Google Maps खोलें" : "Open Google Maps"}
+          <MapPinIcon size={15} />
+          <span>{isHi ? "Google Maps खोलें" : "Open Google Maps"}</span>
+          <ArrowUpRightIcon size={14} />
         </a>
         <a
           className="madad-loc-action-btn"
@@ -374,14 +378,16 @@ export default function MadadLocationTracker({
           target="_blank"
           rel="noopener noreferrer"
         >
-          🏥 {isHi ? "नज़दीकी अस्पताल" : "Nearest Hospital"}
+          <HospitalIcon size={15} />
+          <span>{isHi ? "नज़दीकी अस्पताल" : "Nearest Hospital"}</span>
         </a>
         <button
           type="button"
           className="madad-loc-action-btn"
           onClick={handleCopyLocation}
         >
-          📋 {isHi ? "लोकेशन कॉपी करें" : "Copy Location"}
+          <CopyIcon size={15} />
+          <span>{isHi ? "लोकेशन कॉपी करें" : "Copy Location"}</span>
         </button>
       </div>
 

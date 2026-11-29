@@ -1,4 +1,13 @@
 import { formatDisplayPhone } from "../utils/ashaStorage";
+import {
+  StethoscopeIcon,
+  StarIcon,
+  MapPinIcon,
+  PhoneCallIcon,
+  EditPencilIcon,
+  TrashIcon,
+  PlusIcon
+} from "./Icons";
 
 export default function AshaDoctorCard({
   contacts,
@@ -15,7 +24,7 @@ export default function AshaDoctorCard({
       <div className="asha-card-head">
         <div className="asha-card-title-wrap">
           <div className="asha-card-icon" aria-hidden="true">
-            🩺
+            <StethoscopeIcon size={24} />
           </div>
           <div>
             <h3>{copy.ashaHeading || "ASHA / Doctor"}</h3>
@@ -38,7 +47,10 @@ export default function AshaDoctorCard({
             className="asha-primary-cta"
             onClick={onAddClick}
           >
-            {copy.ashaEmptyCta || "+ Save ASHA / Doctor Number"}
+            <PlusIcon size={17} />
+            <span>
+              {(copy.ashaEmptyCta || "+ Save ASHA / Doctor Number").replace(/^\+\s*/, "")}
+            </span>
           </button>
         </div>
       ) : (
@@ -63,13 +75,17 @@ export default function AshaDoctorCard({
                       </span>
                       {contact.isPrimary && (
                         <span className="asha-primary-badge">
-                          ★ {copy.ashaPrimaryBadge || "Primary"}
+                          <StarIcon size={12} />
+                          <span>{copy.ashaPrimaryBadge || "Primary"}</span>
                         </span>
                       )}
                     </div>
                     <div className="asha-contact-name">{contact.name}</div>
                     {contact.location && (
-                      <div className="asha-contact-loc">📍 {contact.location}</div>
+                      <div className="asha-contact-loc">
+                        <MapPinIcon size={14} />
+                        <span>{contact.location}</span>
+                      </div>
                     )}
                     <div className="asha-contact-phone">
                       {formatDisplayPhone(contact.phone)}
@@ -82,7 +98,8 @@ export default function AshaDoctorCard({
                       href={`tel:${contact.phone}`}
                       aria-label={`${copy.ashaCallNow || "Call Now"} ${contact.name}`}
                     >
-                      📞 {copy.ashaCallNow || "Call Now"}
+                      <PhoneCallIcon size={17} />
+                      <span>{copy.ashaCallNow || "Call Now"}</span>
                     </a>
                     <div className="asha-secondary-actions">
                       <button
@@ -91,7 +108,8 @@ export default function AshaDoctorCard({
                         onClick={() => onEditClick(contact)}
                         aria-label={`${copy.ashaEdit || "Edit"} ${contact.name}`}
                       >
-                        ✎ {copy.ashaEdit || "Edit"}
+                        <EditPencilIcon size={14} />
+                        <span>{copy.ashaEdit || "Edit"}</span>
                       </button>
                       <button
                         type="button"
@@ -99,7 +117,8 @@ export default function AshaDoctorCard({
                         onClick={() => onDeleteClick(contact.id)}
                         aria-label={`${copy.ashaDelete || "Delete"} ${contact.name}`}
                       >
-                        🗑 {copy.ashaDelete || "Delete"}
+                        <TrashIcon size={14} />
+                        <span>{copy.ashaDelete || "Delete"}</span>
                       </button>
                     </div>
                   </div>
@@ -115,7 +134,10 @@ export default function AshaDoctorCard({
                 className="asha-add-second-btn"
                 onClick={onAddClick}
               >
-                {copy.ashaAddSecondCta || "+ Add Second Contact"}
+                <PlusIcon size={15} />
+                <span>
+                  {(copy.ashaAddSecondCta || "+ Add Second Contact").replace(/^\+\s*/, "")}
+                </span>
               </button>
             </div>
           )}

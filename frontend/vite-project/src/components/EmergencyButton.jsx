@@ -1,6 +1,6 @@
-import React from "react";
 import { sendEmergencyAlert } from "../services/apiService";
 import { useLanguage } from "../context/LanguageContext";
+import { PhoneCallIcon } from "./Icons";
 
 export default function EmergencyButton({
   number = "112",
@@ -36,7 +36,8 @@ export default function EmergencyButton({
         onClick={handleClick}
         aria-label={`Call emergency helpline ${number}`}
       >
-        📞 <span>{number === "112" && copy.call ? copy.call : displayLabel}</span>
+        <PhoneCallIcon size={20} />
+        <span>{number === "112" && copy.call ? copy.call : displayLabel}</span>
       </a>
     );
   }
@@ -48,7 +49,8 @@ export default function EmergencyButton({
       onClick={handleClick}
       aria-label={`Call emergency helpline ${number}`}
     >
-      📞 {displayLabel}
+      <PhoneCallIcon size={16} />
+      <span>{displayLabel}</span>
     </a>
   );
 }

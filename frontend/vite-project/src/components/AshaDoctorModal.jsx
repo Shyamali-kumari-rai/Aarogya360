@@ -4,6 +4,7 @@ import {
   isValidIndianPhone,
   sanitizeIndianPhone
 } from "../utils/ashaStorage";
+import { CloseIcon, StethoscopeIcon, UserDoctorIcon } from "./Icons";
 
 function AshaDoctorModalDialog({
   editingContact,
@@ -39,7 +40,6 @@ function AshaDoctorModalDialog({
     onCloseRef.current = onClose;
   }, [onClose]);
 
-  // Body scroll lock, initial focus, & Escape key handling
   useEffect(() => {
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -131,7 +131,7 @@ function AshaDoctorModalDialog({
             onClick={onClose}
             aria-label={copy.ashaCloseLabel || "Close dialog"}
           >
-            ✕
+            <CloseIcon size={18} />
           </button>
         </div>
 
@@ -162,8 +162,13 @@ function AshaDoctorModalDialog({
                       setErrorMsg("");
                     }}
                   >
-                    <span>
-                      {r === "doctor" ? "👨‍⚕️" : "🩺"} {label}
+                    <span className="asha-role-inner">
+                      {r === "doctor" ? (
+                        <UserDoctorIcon size={16} />
+                      ) : (
+                        <StethoscopeIcon size={16} />
+                      )}
+                      <span>{label}</span>
                     </span>
                     {isTaken && (
                       <small className="asha-role-taken">

@@ -1,4 +1,4 @@
-const CACHE_NAME = "suraksha-react-offline-v2";
+const CACHE_NAME = "suraksha-react-offline-v3";
 const CORE_ASSETS = [
   "/",
   "/index.html",
