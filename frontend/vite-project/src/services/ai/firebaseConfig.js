@@ -33,18 +33,17 @@ if (typeof window !== "undefined") {
     .catch(() => {});
 }
 
-// Initialize App Check (debug token active locally)
+// Initialize App Check only when a valid production reCAPTCHA site key is explicitly configured
 export let appCheck = null;
-if (typeof window !== "undefined") {
+const recaptchaKey = import.meta.env?.VITE_RECAPTCHA_SITE_KEY;
+if (typeof window !== "undefined" && recaptchaKey && recaptchaKey !== "6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI") {
   try {
     appCheck = initializeAppCheck(app, {
-      provider: new ReCaptchaV3Provider(
-        import.meta.env?.VITE_RECAPTCHA_SITE_KEY || "6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI"
-      ),
+      provider: new ReCaptchaV3Provider(recaptchaKey),
       isTokenAutoRefreshEnabled: true
     });
   } catch (err) {
-    console.warn("App Check initialization (running in debug token mode):", err);
+    console.warn("Firebase App Check initialization error:", err);
   }
 }
 

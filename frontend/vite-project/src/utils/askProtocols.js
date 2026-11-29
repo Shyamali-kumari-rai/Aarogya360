@@ -1306,104 +1306,458 @@ export const EXTRA_PROTOCOLS = [
 export const ALL_ASK_PROTOCOLS = [...GUIDES, ...EXTRA_PROTOCOLS];
 
 /**
- * Generate structured, problem-specific offline guidance for novel/unmatched queries
+ * Generate structured, problem-specific offline guidance for any symptom query
  * when Tier 1 (Gemini Nano) and Tier 2 (Firebase AI) are unavailable.
  */
 export function generateSymptomGuidance(query, forceHindi = false) {
   const q = (query || "").toLowerCase();
   const isHi = forceHindi || /[\u0900-\u097F]/.test(q);
 
-  if (/\b(throat|tonsil|gala|khichkhich|awaz)\b|गला|टॉन्सिल/.test(q)) {
+  // 1. Nausea / Vomiting
+  if (/\b(vomit|vomiting|nausea|ulti|puking|ghabrahat)\b|उल्टी|मतली|जी मिचलाना|घबराहट/.test(q)) {
     return formatMedicineProfileText(
       {
         medicine: isHi
-          ? "हल्के दर्द/बुखार में Paracetamol 500mg (डॉक्टर/फार्मासिस्ट से पूछकर) + गुनगुने नमक-पानी गरारे; बैक्टीरियल टॉन्सिल में डॉक्टर जाँच के बाद ही एंटीबायोटिक।"
-          : "Paracetamol 500mg for throat pain/fever (pharmacist/doctor advised) + warm salt-water gargles; antibiotics only if a doctor confirms bacterial tonsillitis.",
+          ? "मुँह में घुलने वाली Ondansetron 4mg (MD) या Domperidone 10mg (डॉक्टर/फार्मासिस्ट की सलाह से) + उल्टी रुकने के 20 मिनट बाद ORS (Electral) के छोटे घूँट।"
+          : "Ondansetron 4mg (mouth-dissolving tablet) or Domperidone 10mg (pharmacist/doctor advised) + small sips of ORS (Electral) 20 minutes after vomiting stops.",
         sideEffects: isHi
-          ? "बिना ज़रूरत एंटीबायोटिक लेने से पेट खराब और दवा-प्रतिरोध (resistance) होता है।"
-          : "Unnecessary antibiotics cause stomach upset and antibiotic resistance.",
+          ? "हल्का सिरदर्द, कब्ज़ या हल्की सुस्ती हो सकती है।"
+          : "Mild headache, constipation, or light fatigue.",
         onset: isHi
-          ? "नमक-पानी गरारे और Paracetamol 30–45 मिनट में राहत देते हैं; वायरल गला 3–5 दिन में ठीक होता है।"
-          : "Gargles + Paracetamol ease pain in 30–45 min; viral sore throat clears in 3–5 days.",
+          ? "दवा 15–30 मिनट में उल्टी की भावना शांत करती है; ORS से 30–60 मिनट में पानी की कमी दूर होती है।"
+          : "Suppresses nausea in 15–30 min; ORS restores hydration within 30–60 min.",
         afterDos: isHi
-          ? ["दिन में 3 बार गुनगुने नमक-पानी से गरारे करें", "गुनगुना पानी पिएँ और आवाज़ को आराम दें"]
-          : ["Gargle with warm salt water 3x/day", "Sip warm liquids and rest your voice"],
+          ? ["उल्टी के तुरंत बाद पानी न गटगटाएँ — 20 मिनट रुककर 1-1 चम्मच ORS पिएँ", "आराम मिलने पर पतला माँड़, खिचड़ी या केला खाएँ"]
+          : ["Wait 20 min after vomiting before taking small sips of ORS every 5 min", "Eat bland foods like khichdi, curd-rice, or banana once settled"],
         afterDonts: isHi
-          ? ["बहुत ठंडा पानी, आइसक्रीम या तली-भुनी चीज़ें न खाएँ", "बिना डॉक्टर पूछे एंटीबायोटिक न खाएँ"]
-          : ["Avoid icy drinks and spicy/fried foods", "Do NOT self-medicate with leftover antibiotics"]
+          ? ["एक साथ 1-2 गिलास पानी न पिएँ (दोबारा उल्टी होगी)", "दूध, तली-भुनी चीज़ें या कोल्ड ड्रिंक बिल्कुल न लें"]
+          : ["Do NOT gulp large glasses of water at once (triggers vomiting)", "Do NOT drink milk, soda, or greasy fried food"]
       },
-      isHi ? "गले में दर्द / खराश" : "Sore Throat / Tonsillitis",
+      isHi ? "उल्टी और जी मिचलाना (Nausea & Vomiting)" : "Nausea & Vomiting Relief",
       isHi
     );
   }
 
-  if (/\b(baby|child|infant|kid|baccha|bacha|bache)\b|बच्चा|शिशु|बच्चे/.test(q)) {
+  // 2. Diarrhea / Loose Motion
+  if (/\b(diarrhea|diarrhoea|loose motion|watery stool|dast|pet kharab|loose motions)\b|दस्त|लूज मोशन|पतले दस्त/.test(q)) {
     return formatMedicineProfileText(
       {
         medicine: isHi
-          ? "दस्त/कमज़ोरी में ORS + Zinc, और बुखार में डॉक्टर द्वारा वजन अनुसार बताई गई Paracetamol ड्रॉप/सिरप ही दें।"
-          : "ORS + Zinc for fluid loss, and ONLY weight-based Paracetamol drops/syrup advised by a doctor for fever.",
+          ? "1 लीटर साफ़ पानी में 1 पैकेट ORS (Electral) + दस्त में Zinc 20mg (10–14 दिन) + गंभीर पानी जैसे दस्त में डॉक्टर/फार्मासिस्ट की सलाह से Racecadotril 100mg।"
+          : "ORS (Electral) — 1 packet in 1L clean water + Zinc 20mg daily + Racecadotril 100mg for acute watery diarrhea (pharmacist/doctor advised).",
         sideEffects: isHi
-          ? "गलत खुराक से बच्चे के लिवर/किडनी पर गंभीर असर पड़ सकता है।"
-          : "Incorrect adult doses can severely harm a child's liver or kidneys.",
+          ? "सही पानी में घुले ORS का कोई साइड इफेक्ट नहीं; खाली पेट Zinc लेने से हल्का जी मिचला सकता है।"
+          : "ORS is completely safe when diluted correctly; Zinc on empty stomach can cause mild nausea.",
         onset: isHi
-          ? "सही खुराक 30–45 मिनट में असर शुरू करती है; शिशु में सुधार न हो तो तुरंत डॉक्टर के पास जाएँ।"
-          : "Weight-based Paracetamol acts in 30–45 min; seek pediatric care immediately if child stays drowsy.",
+          ? "ORS 30–60 मिनट में कमज़ोरी रोकता है; दस्त आमतौर पर 24–48 घंटे में नियंत्रित हो जाते हैं।"
+          : "Hydration improves in 30–60 min; acute diarrhea typically settles within 24–48 hours.",
         afterDos: isHi
-          ? ["बच्चे की साँस और पानी/दूध पीने की क्षमता जाँचें", "तेज़ बुखार, सुस्ती या पसली चलने पर तुरंत 112/अस्पताल जाएँ"]
-          : ["Monitor breathing rate and fluid intake", "Go to hospital / call 112 if fast breathing or drowsiness"],
+          ? ["हर बार पतले शौच के बाद 1 गिलास ORS ज़रूर पिएँ", "दही, छाछ, चावल का माँड़ और केला लें"]
+          : ["Drink 1 glass of ORS after every loose stool", "Eat curd, chaach, boiled rice, and bananas to replenish gut flora"],
         afterDonts: isHi
-          ? ["बच्चे को बड़ों की गोली या Aspirin बिल्कुल न दें", "1 साल से छोटे शिशु को शहद न दें"]
-          : ["Never give adult tablets or Aspirin to children", "Never give honey to babies under 1 year"]
+          ? ["बिना डॉक्टर पूछे Loperamide या कोई भी एंटीबायोटिक न लें", "दूध, कैफीन, तली चीज़ें या बाज़ार का खाना न खाएँ"]
+          : ["Do NOT take Loperamide or random antibiotics without medical advice", "Do NOT consume dairy, caffeine, spicy or oily street food"]
       },
-      isHi ? "बच्चे के लिए सुरक्षित सलाह" : "Child / Infant Care",
+      isHi ? "दस्त और पेट खराबी (Loose Motion / Diarrhea)" : "Diarrhea & Loose Motion Care",
       isHi
     );
   }
 
-  if (/\b(pain|ache|hurt|swelling|injury|accident|fall|dard|chot|sujan)\b|दर्द|चोट|सूजन|गिरा/.test(q)) {
+  // 3. Acidity / Gas / GERD / Indigestion
+  if (/\b(acidity|gas|heartburn|indigestion|bloating|badhazmi|acid reflux|belching|pet phoolna|jalan)\b|एसिडिटी|गैस|बदहजमी|सीने में जलन|पेट फूलना/.test(q)) {
     return formatMedicineProfileText(
       {
         medicine: isHi
-          ? "हल्के दर्द के लिए खाने के बाद Ibuprofen 400mg या Paracetamol 500mg + बिना कटी सूजन पर Diclofenac जेल।"
-          : "Ibuprofen 400mg after food (or Paracetamol 500mg if acidity-prone) + topical Diclofenac gel on unbroken skin.",
+          ? "तुरंत राहत के लिए 2 चम्मच एंटासिड जेल (Aluminium-Magnesium Hydroxide + Simethicone, जैसे Digene/Gelusil); लगातार जलन में खाली पेट Pantoprazole 40mg या Rabeprazole 20mg (डॉक्टर/फार्मासिस्ट सलाह से)।"
+          : "Antacid liquid gel (Aluminium-Magnesium Hydroxide + Simethicone, e.g. Digene/Gelusil 2 tsp) for quick relief; Pantoprazole 40mg or Rabeprazole 20mg 30 min before food (pharmacist/doctor advised).",
         sideEffects: isHi
-          ? "खाली पेट Ibuprofen से एसिडिटी/जलन हो सकती है।"
-          : "Ibuprofen on an empty stomach causes acidity/stomach irritation.",
+          ? "एंटासिड से हल्का खड़िया जैसा स्वाद, कब्ज़ या पतला मल हो सकता है; अन्य दवाओं से 2 घंटे का अंतर रखें।"
+          : "Chalky taste; overuse can cause mild constipation or loose stool; separate from other medications by 2 hours.",
         onset: isHi
-          ? "दवा 30–45 मिनट में दर्द कम करती है; हल्की चोट 3–7 दिन में ठीक होती है।"
-          : "Relieves pain in 30–45 min; minor strains settle in 3–7 days.",
+          ? "एंटासिड जेल 10–15 मिनट में सीने और पेट की जलन शांत करता है; Pantoprazole 1–2 घंटे में असर शुरू करता है।"
+          : "Antacid gel relieves burning within 10–15 min; Pantoprazole takes 1–2 hours for systemic acid suppression.",
         afterDos: isHi
-          ? ["चोट वाले हिस्से को स्थिर रखें और बर्फ़ से 15 मिनट सिकाई करें", "खून हो तो साफ़ कपड़े से दबाएँ"]
-          : ["Rest the area and apply cloth-wrapped ice for 15 min", "Press firmly with clean cloth if bleeding"],
+          ? ["दवा के बाद 30–45 मिनट सीधे बैठें और घूँट-घूँट गुनगुना पानी पिएँ", "हल्का, कम तेल-मसाले वाला खाना खाएँ और भोजन के 2 घंटे बाद ही सोएँ"]
+          : ["Stay upright for 30–45 min after taking antacids and sip warm water", "Eat small bland meals and wait 2–3 hours after dinner before sleeping"],
         afterDonts: isHi
-          ? ["ताज़ी चोट की मालिश न करें", "सिर/गर्दन/पीठ की चोट में व्यक्ति को न हिलाएँ (112 बुलाएँ)"]
-          : ["Do NOT massage fresh injuries", "Do NOT move anyone with head/neck/back trauma (call 112)"]
+          ? ["Ibuprofen, Diclofenac या Aspirin जैसी दर्द की गोलियाँ न लें (ये पेट में अल्सर और जलन बढ़ाती हैं)", "चाय, कॉफ़ी, शराब या सिगरेट बिल्कुल न लें"]
+          : ["Do NOT take Ibuprofen/Diclofenac/Aspirin (triggers stomach ulcer & severe burning)", "Do NOT drink tea, coffee, alcohol, or lie down flat right after meals"]
       },
-      isHi ? "चोट और दर्द की सलाह" : "Injury & Pain Care",
+      isHi ? "एसिडिटी, गैस व सीने में जलन" : "Acidity, Gas & Heartburn Relief",
       isHi
     );
   }
 
+  // 4. Headache & Migraine
+  if (/\b(headache|migraine|sar dard|sir dard|adhasisi|head pain)\b|सिर दर्द|सर दर्द|माइग्रेन|आधासीसी/.test(q)) {
+    return formatMedicineProfileText(
+      {
+        medicine: isHi
+          ? "सामान्य सिर दर्द: भोजन के बाद Paracetamol 500mg/650mg या Ibuprofen 400mg। माइग्रेन में: डॉक्टर की सलाह से Naproxen 250–500mg या Sumatriptan।"
+          : "Tension headache: Paracetamol 500mg/650mg or Ibuprofen 400mg (after food). Migraine: Naproxen 250–500mg or Sumatriptan (doctor-prescribed).",
+        sideEffects: isHi
+          ? "खाली पेट Ibuprofen/Naproxen लेने से पेट में एसिडिटी/जलन हो सकती है।"
+          : "NSAIDs on an empty stomach irritate the gastric lining and cause acidity.",
+        onset: isHi
+          ? "दवा 30–45 मिनट में असर शुरू करती है; 2–4 घंटे में दर्द पूरी तरह शांत हो जाता है।"
+          : "Relief begins in 30–45 min; typically resolves in 2–4 hours.",
+        afterDos: isHi
+          ? ["1–2 गिलास पानी पिएँ और कम रोशनी वाले शांत कमरे में 30 मिनट आँखें बंद कर लेटें", "माथे पर ठंडे पानी की गीली पट्टी रखें"]
+          : ["Drink 1–2 large glasses of water and rest in a dark, quiet room", "Apply a cool damp cloth or ice pack wrapped in a towel to forehead"],
+        afterDonts: isHi
+          ? ["खाली पेट दर्द की गोली न खाएँ", "हफ्ते में 2–3 दिन से ज़्यादा लगातार पेनकिलर न लें (दवा बंद करने पर रिबाउंड सिरदर्द होता है)"]
+          : ["Do NOT take painkillers on an empty stomach", "Do NOT use painkillers >2–3 days per week (causes medication overuse rebound headache)"]
+      },
+      isHi ? "सिर दर्द और माइग्रेन (Headache & Migraine)" : "Headache & Migraine Care",
+      isHi
+    );
+  }
+
+  // 5. Fever & Chills
+  if (/\b(fever|bukhar|tapman|chills|shivering|temperature|pyrexia|viral)\b|बुखार|तापमान|ठंड|कंपकंपी|वायरल/.test(q)) {
+    return formatMedicineProfileText(
+      {
+        medicine: isHi
+          ? "भोजन के बाद Paracetamol 500mg/650mg (हर 6 घंटे में ज़रूरत पर, 24 घंटे में अधिकतम 4 बार) + ORS व नारियल पानी।"
+          : "Paracetamol 500mg or 650mg after food (every 6 hours as needed, max 4 doses in 24 hours) + plenty of ORS / fluids.",
+        sideEffects: isHi
+          ? "सामान्य मात्रा में बहुत सुरक्षित; अत्यधिक खुराक या दो बुखार की गोलियाँ मिलाने से लिवर को नुकसान हो सकता है।"
+          : "Very safe at standard dosage; overdose or combining multiple cold/fever brands risks liver damage.",
+        onset: isHi
+          ? "30–45 मिनट में बुखार उतरना शुरू होता है (असर 4–6 घंटे रहता है); वायरल बुखार 2–4 दिन में ठीक होता है।"
+          : "Begins lowering temperature in 30–45 min (lasts 4–6 hours); viral fevers settle in 2–4 days.",
+        afterDos: isHi
+          ? ["माथे, गर्दन और बगल पर गुनगुने पानी की गीली पट्टी करें", "खूब पानी, ORS और सूप पिएँ और आराम करें"]
+          : ["Sponge forehead, neck, and underarms with lukewarm water (not ice)", "Stay hydrated with ORS, coconut water, or light soup and rest"],
+        afterDonts: isHi
+          ? ["डेंगू के शक में Ibuprofen, Aspirin या Diclofenac बिल्कुल न लें (खून बहने का खतरा रहता है)", "बच्चों या किशोरों को कभी Aspirin न दें"]
+          : ["Do NOT take Ibuprofen, Aspirin, or Diclofenac if dengue is possible (bleeding risk)", "Never give Aspirin to children or teenagers"]
+      },
+      isHi ? "बुखार और कंपकंपी (Fever & Temperature)" : "Fever & Temperature Care",
+      isHi
+    );
+  }
+
+  // 6. Cough, Cold, Sore Throat & Congestion
+  if (/\b(cough|khansi|cold|sardi|zukham|throat|gala|tonsil|sneezing|runny nose|congestion|balgam|phlegm)\b|खाँसी|खांसी|जुकाम|सर्दी|गला|टॉन्सिल|बलगम|छींक/.test(q)) {
+    return formatMedicineProfileText(
+      {
+        medicine: isHi
+          ? "छींक/नाक बहना: रात को Cetirizine 10mg या दिन में Fexofenadine 120mg। सूखी खाँसी: Dextromethorphan सिरप; बलगम वाली खाँसी: Ambroxol/Guaifenesin सिरप (डॉक्टर/फार्मासिस्ट सलाह से)। गले में दर्द: गुनगुने नमक-पानी गरारे + Paracetamol 500mg।"
+          : "Runny nose/sneezing: Cetirizine 10mg (night) or Fexofenadine 120mg (day). Dry cough: Dextromethorphan syrup. Wet/chesty cough: Ambroxol/Guaifenesin syrup. Sore throat: Salt-water gargles + Paracetamol 500mg.",
+        sideEffects: isHi
+          ? "Cetirizine और खाँसी के सिरप से सुस्ती/नींद और मुँह सूखना हो सकता है।"
+          : "Cetirizine and cough syrups can cause drowsiness, dizziness, and mild dry mouth.",
+        onset: isHi
+          ? "30–60 मिनट में छींक, नाक और खाँसी में राहत मिलती है; वायरल सर्दी 5–7 दिन में ठीक होती है।"
+          : "Symptom relief starts within 30–60 min; common viral cold clears naturally in 5–7 days.",
+        afterDos: isHi
+          ? ["दिन में 3 बार गुनगुने नमक-पानी से गरारे करें और सादे पानी की भाप लें", "गुनगुना पानी, अदरक-तुलसी की चाय पिएँ"]
+          : ["Gargle with warm salt water 3 times a day and inhale gentle plain water steam", "Drink warm fluids like ginger-tulsi tea and stay rested"],
+        afterDonts: isHi
+          ? ["Cetirizine या नींद वाली खाँसी की दवा लेकर गाड़ी या भारी मशीन न चलाएँ", "4 साल से छोटे बच्चों को बिना बाल-रोग विशेषज्ञ के खाँसी का सिरप न दें"]
+          : ["Do NOT drive or operate heavy machinery after taking Cetirizine or cough syrups", "Do NOT give adult OTC cough syrups to children under 4 years"]
+      },
+      isHi ? "खाँसी, जुकाम व गले में दर्द" : "Cough, Cold & Sore Throat Relief",
+      isHi
+    );
+  }
+
+  // 7. Toothache & Gum Pain
+  if (/\b(tooth|teeth|toothache|dant|daant|gums|cavity|masoode)\b|दाँत|दांत|मसूड़े|कैविटी/.test(q)) {
+    return formatMedicineProfileText(
+      {
+        medicine: isHi
+          ? "दर्द के लिए भोजन के बाद Ibuprofen 400mg (एसिडिटी हो तो Paracetamol 500mg) + रुई के फाहे से लौंग का तेल (Clove oil) दर्द वाले दाँत के गड्ढे में लगाएँ।"
+          : "Ibuprofen 400mg after food (or Paracetamol 500mg if acidity-prone) + apply a drop of Clove Oil on a small cotton pellet directly to the cavity.",
+        sideEffects: isHi
+          ? "खाली पेट Ibuprofen से पेट में जलन हो सकती है; लौंग का तेल जीभ पर हल्का तीखा लगता है।"
+          : "Ibuprofen on an empty stomach causes gastric acidity; clove oil has a strong temporary pungent taste.",
+        onset: isHi
+          ? "30–45 मिनट में दर्द कम होता है (असर 4–6 घंटे); स्थायी आराम के लिए डेंटिस्ट से इलाज ज़रूरी है।"
+          : "Pain reduces in 30–45 min (lasts 4–6 hours); dental treatment is required for permanent cure.",
+        afterDos: isHi
+          ? ["गुनगुने नमक-पानी से मुँह में कुल्ला करें और गाल के बाहर कपड़े में बर्फ़ लपेटकर सिकाई करें", "जितनी जल्दी हो सके दंत चिकित्सक (Dentist) को दिखाएँ"]
+          : ["Rinse mouth with warm salt water and apply cloth-wrapped ice on the outer cheek", "Schedule an in-person dental checkup promptly"],
+        afterDonts: isHi
+          ? ["मसूड़े पर सीधे एस्पिरिन की गोली न रखें (इससे मसूड़ा जलकर छाला बन जाता है)", "दर्द वाली तरफ़ से बहुत गर्म, ठंडा या कड़क खाना न चबाएँ"]
+          : ["Do NOT place an aspirin tablet directly against the gum (causes severe chemical burns)", "Do NOT chew hot, cold, or hard foods on the painful side"]
+      },
+      isHi ? "दाँत दर्द और मसूड़ों की सूजन" : "Toothache & Gum Relief",
+      isHi
+    );
+  }
+
+  // 8. Skin Allergy, Itching, Ringworm, Hives
+  if (/\b(itching|itch|rash|daad|ringworm|fungal|hives|khujli|chhipaki|skin allergy|ghamori)\b|खुजली|दाद|फंगल|चकत्ते|घमौरी|एलर्जी/.test(q)) {
+    return formatMedicineProfileText(
+      {
+        medicine: isHi
+          ? "दाद/फंगल संक्रमण: Clotrimazole 1% या Terbinafine क्रीम (दिन में 2 बार, 2–4 हफ्ते)। एलर्जी/घमौरी की खुजली: Calamine लोशन लगाएँ + Cetirizine 10mg (रात) या Fexofenadine 120mg (दिन)।"
+          : "Fungal Ringworm (Daad): Clotrimazole 1% or Terbinafine cream (2x daily for 2–4 weeks). Heat rash / allergy hives: Calamine lotion locally + Cetirizine 10mg (night) or Fexofenadine 120mg (day).",
+        sideEffects: isHi
+          ? "Cetirizine से नींद/सुस्ती आ सकती है; कटी त्वचा पर क्रीम से हल्की चुभन हो सकती है।"
+          : "Cetirizine causes drowsiness and dry mouth; mild tingling if applied to scratched raw skin.",
+        onset: isHi
+          ? "Calamine 10–15 मिनट में ठंडक देता है; एंटीहिस्टामाइन 30–60 मिनट में खुजली शांत करता है; दाद ठीक होने में 2–4 हफ्ते लगते हैं।"
+          : "Calamine soothes within 10–15 min; antihistamine reduces hives in 30–60 min; fungal infection requires 2–4 weeks of continuous cream.",
+        afterDos: isHi
+          ? ["संक्रमित हिस्से को साफ़ और सूखा रखें, ढीले सूती कपड़े पहनें", "तौलिए और कपड़े गर्म पानी में अलग धोएँ"]
+          : ["Keep skin dry, clean, and wear loose breathable cotton clothing", "Wash personal towels and clothes separately in warm water"],
+        afterDonts: isHi
+          ? ["दाद पर Betnovate, Panderm या Quadriderm जैसी स्टेरॉयड क्रीम बिल्कुल न लगाएँ (ये फंगस को और भड़काती हैं)", "नाखूनों से ज़ोर-ज़ोर से न खरोंचें"]
+          : ["Do NOT apply steroid combination creams (Betnovate/Panderm/Quadriderm) on ringworm (worsens fungal spread)", "Do NOT scratch aggressively with fingernails"]
+      },
+      isHi ? "त्वचा की खुजली, दाद व एलर्जी" : "Skin Itching, Allergy & Ringworm",
+      isHi
+    );
+  }
+
+  // 9. Eye Irritation / Redness / Pain
+  if (/\b(eye|eyes|aankh|conjunctivitis|stye|aankh lal|aankh dard)\b|आँख|आंख|नेत्र|गुहेरी|आँख में जलन/.test(q)) {
+    return formatMedicineProfileText(
+      {
+        medicine: isHi
+          ? "15 मिनट साफ़ पानी या स्टराइल नॉर्मल सेलाइन से धोएँ; हल्की जलन में लुब्रिकेटिंग आई-ड्रॉप (Carboxymethylcellulose 0.5%); इन्फेक्शन में डॉक्टर की सलाह से Moxifloxacin 0.5%।"
+          : "Flush eye with clean water or sterile Normal Saline (0.9%) for 15 min; preservative-free Lubricating Drops (Carboxymethylcellulose 0.5%) for irritation; antibiotic drops ONLY if prescribed by an eye specialist.",
+        sideEffects: isHi
+          ? "हल्का पानी या अस्थायी धुंधलापन; बिना डॉक्टर स्टेरॉयड ड्रॉप डालना आँखों के लिए खतरनाक है।"
+          : "Brief blurring; unprescribed steroid eye drops risk severe corneal damage and glaucoma.",
+        onset: isHi
+          ? "धोने से 5–10 मिनट में धूल/कचरे से राहत मिलती है; कंजंक्टिवाइटिस ठीक होने में 4–7 दिन लगते हैं।"
+          : "Flushing clears dust in 5–10 min; conjunctivitis clears in 4–7 days under medical care.",
+        afterDos: isHi
+          ? ["साफ़ पानी के छींटे हल्के हाथ से मारें या आँखों को साफ़ पानी में झपकाएँ", "तेज़ दर्द या रोशनी से परेशानी हो तो नेत्र विशेषज्ञ (Eye Doctor) को दिखाएँ"]
+          : ["Blink gently under clean running water; wear sunglasses outdoors to ease glare", "Consult an ophthalmologist if severe pain, redness, or discharge continues"],
+        afterDonts: isHi
+          ? ["आँखों को हाथों से बिल्कुल न रगड़ें", "गुलाबजल, शहद, दूध या बिना पर्चे की स्टेरॉयड आई-ड्रॉप न डालें"]
+          : ["Do NOT rub your eyes with hands", "Do NOT instill rosewater, honey, milk, or unprescribed steroid drops"]
+      },
+      isHi ? "आँखों में जलन, लालिमा व दर्द" : "Eye Irritation & Redness Care",
+      isHi
+    );
+  }
+
+  // 10. Ear Pain & Blockage
+  if (/\b(ear|ears|earache|kaan|kan|ear pain|kaan dard)\b|कान|कान दर्द|कान बहना/.test(q)) {
+    return formatMedicineProfileText(
+      {
+        medicine: isHi
+          ? "दर्द के लिए भोजन के बाद Paracetamol 500mg या Ibuprofen 400mg; कान की कोई भी ड्रॉप केवल डॉक्टर द्वारा पर्दा जाँचने के बाद ही डालें।"
+          : "Oral Paracetamol 500mg or Ibuprofen 400mg after food for pain; ear drops ONLY after an ENT doctor checks if the eardrum is intact.",
+        sideEffects: isHi
+          ? "पर्दे में छेद होने पर बिना सलाह की ड्रॉप से सुनने की शक्ति को नुकसान हो सकता है।"
+          : "Instilling drops through a ruptured eardrum can cause permanent hearing impairment.",
+        onset: isHi
+          ? "दर्द निवारक गोली 30–45 मिनट में दर्द शांत करती है।"
+          : "Oral painkiller eases discomfort within 30–45 min.",
+        afterDos: isHi
+          ? ["सीधे बैठकर कान के बाहर हल्का गुनगुना सूखा कपड़ा 10–15 मिनट रखें", "नहाते समय कान को सूखा रखें और डॉक्टर को दिखाएँ"]
+          : ["Hold a warm dry towel outside the ear for 10–15 min; keep ear canal dry while bathing", "See an ENT doctor if fluid, pus, or hearing loss occurs"],
+        afterDonts: isHi
+          ? ["कान में गरम तेल, लहसुन, प्याज का रस या पानी न डालें", "कान के अंदर ईयरबड, तीली या पिन बिल्कुल न डालें"]
+          : ["Do NOT pour hot oil, garlic juice, or water into the ear canal", "Do NOT insert cotton buds, pins, or matchsticks inside the ear"]
+      },
+      isHi ? "कान में दर्द (Earache & Ear Care)" : "Earache & Ear Care",
+      isHi
+    );
+  }
+
+  // 11. Period Pain & Menstrual Cramps
+  if (/\b(period|periods|menstrual|cramps|mahavari|menses|dysmenorrhea)\b|पीरियड|माहवारी|मासिक धर्म|पीरियड्स दर्द/.test(q)) {
+    return formatMedicineProfileText(
+      {
+        medicine: isHi
+          ? "भोजन के बाद Mefenamic Acid 250–500mg (या डॉक्टर/फार्मासिस्ट की सलाह से Mefenamic Acid + Dicyclomine, जैसे Meftal-Spas)।"
+          : "Mefenamic Acid 250–500mg or Mefenamic Acid + Dicyclomine (e.g. Meftal-Spas, pharmacist/doctor advised) after food.",
+        sideEffects: isHi
+          ? "हल्की मतली, पेट में भारीपन या मुँह सूखना हो सकता है।"
+          : "Mild nausea, gastric irritation, or dry mouth.",
+        onset: isHi
+          ? "दवा 30–45 मिनट में ऐंठन और दर्द कम करती है (असर 6–8 घंटे रहता है)।"
+          : "Begins easing uterine spasms within 30–45 min (lasts 6–8 hours).",
+        afterDos: isHi
+          ? ["पेट के निचले हिस्से पर गर्म पानी की थैली (Hot water bottle) से 15–20 मिनट सिकाई करें", "गुनगुना पानी, अदरक की चाय पिएँ और आराम करें"]
+          : ["Apply a hot water bottle or heating pad to the lower abdomen for 15–20 min", "Sip warm water, ginger/chamomile tea, and rest comfortably"],
+        afterDonts: isHi
+          ? ["खाली पेट गोली न लें", "अत्यधिक रक्तस्राव, चक्कर या बेहोशी को नज़रअंदाज़ न करें (डॉक्टर से मिलें)"]
+          : ["Do NOT take painkillers on an empty stomach", "Do NOT ignore excessively heavy bleeding, severe weakness, or fainting"]
+      },
+      isHi ? "माहवारी का दर्द और ऐंठन (Period Pain & Cramps)" : "Period Pain & Cramps Relief",
+      isHi
+    );
+  }
+
+  // 12. Constipation & Piles
+  if (/\b(constipation|kabz|piles|bawasir|hard stool|pet saaf)\b|कब्ज|कब्ज़|बवासीर|पेट साफ/.test(q)) {
+    return formatMedicineProfileText(
+      {
+        medicine: isHi
+          ? "रात को 1 बड़े गिलास गुनगुने पानी में 1–2 चम्मच ईसबगोल (Isabgol / Psyllium husk); हठी कब्ज़ में डॉक्टर/फार्मासिस्ट की सलाह से 15–30 मिली Lactulose सिरप।"
+          : "Isabgol (Psyllium husk 1–2 tsp stirred in a full glass of warm water at bedtime); for stubborn constipation, Lactulose syrup 15–30 ml (pharmacist/doctor advised).",
+        sideEffects: isHi
+          ? "शुरुआत में पेट में हल्की गैस लग सकती है; कम पानी के साथ ईसबगोल लेने से आँतों में रुकावट हो सकती है।"
+          : "Mild bloating or gas initially; taking psyllium husk without adequate water can worsen blockage.",
+        onset: isHi
+          ? "ईसबगोल 12–24 घंटे में और Lactulose 24–48 घंटे में पेट साफ़ करता है।"
+          : "Isabgol produces gentle bowel movement in 12–24 hours; Lactulose works in 24–48 hours.",
+        afterDos: isHi
+          ? ["ईसबगोल पीने के तुरंत बाद 1 गिलास सादा पानी और पिएँ और दिन में 2.5–3 लीटर पानी लें", "पपीता, अमरूद, हरी सब्ज़ियाँ खाएँ और रोज़ 20 मिनट टहलें"]
+          : ["Drink an additional glass of plain water immediately after Isabgol; consume 2.5–3L water daily", "Eat high-fibre foods (papaya, guava, green vegetables, oats) and walk daily"],
+        afterDonts: isHi
+          ? ["सूखा ईसबगोल कम पानी के साथ कभी न निगलें", "शौच के समय बहुत ज़ोर न लगाएँ (इससे बवासीर का खतरा बढ़ता है)"]
+          : ["Never swallow dry Isabgol powder without sufficient water", "Do NOT strain forcefully during bowel movements"]
+      },
+      isHi ? "कब्ज़ और पेट साफ़ न होना" : "Constipation & Bowel Relief",
+      isHi
+    );
+  }
+
+  // 13. Sprains, Moch, Joint & Muscle Pain
+  if (/\b(sprain|moch|ligament|twist|joint pain|knee pain|ankle|sujan|swelling|muscle pain)\b|मोच|जोड़ों में दर्द|घुटने में दर्द|मांसपेशी दर्द|सूजन/.test(q)) {
+    return formatMedicineProfileText(
+      {
+        medicine: isHi
+          ? "बिना कटी त्वचा पर Diclofenac/Ketoprofen जेल लगाएँ + भोजन के बाद Paracetamol 500mg या Ibuprofen 400mg (एसिडिटी न होने पर)।"
+          : "Topical Diclofenac or Ketoprofen gel on unbroken skin + Paracetamol 500mg or Ibuprofen 400mg after food.",
+        sideEffects: isHi
+          ? "जेल को कसी पट्टी से ढकने पर त्वचा लाल हो सकती है; खाली पेट दर्द की गोली से एसिडिटी होती है।"
+          : "Topical gel may cause mild redness if tightly occluded; oral NSAIDs cause stomach upset if taken empty stomach.",
+        onset: isHi
+          ? "30–60 मिनट में दर्द कम होता है; R.I.C.E. विधि से हल्की मोच 5–10 दिन में ठीक होती है।"
+          : "Pain reduces in 30–60 min; mild sprains recover in 5–10 days with R.I.C.E.",
+        afterDos: isHi
+          ? ["R.I.C.E.: आराम (Rest), बर्फ़ से 15 मिनट सिकाई (Ice), हल्की क्रेप पट्टी (Compression), तकिये पर पैर ऊपर उठाना (Elevation)", "पैर पर वज़न न दिया जाए तो एक्स-रे कराएँ"]
+          : ["Practice R.I.C.E.: Rest limb, Ice wrapped in cloth 15 min every 3 hours, light Crepe bandage, Elevate on pillows", "Get an X-ray if unable to bear weight or bone is tender"],
+        afterDonts: isHi
+          ? ["ताज़ी मोच पर पहले 48 घंटे गर्म सिकाई या मालिश बिल्कुल न करें (सूजन बढ़ जाती है)", "क्रेप पट्टी इतनी न कसें कि उँगलियाँ नीली या सुन्न पड़ें"]
+          : ["Do NOT apply hot balms, heat packs, or violent massage in first 48 hours", "Do NOT wrap crepe bandage so tight that toes or fingers turn pale or numb"]
+      },
+      isHi ? "मोच, सूजन व जोड़ों का दर्द" : "Sprains, Moch & Joint Care",
+      isHi
+    );
+  }
+
+  // 14. Minor Cuts, Scrapes & Bleeding
+  if (/\b(cut|minor cut|wound|bleeding|scratch|ghav|chot|khoon)\b|कटा|घाव|चोट|खून बहना|खरोंच/.test(q)) {
+    return formatMedicineProfileText(
+      {
+        medicine: isHi
+          ? "साफ़ पानी और हल्के साबुन से धोएँ, खून रुकने पर Povidone-Iodine (Betadine 5%) मलहम लगाएँ और स्टराइल पट्टी बाँधें।"
+          : "Wash with clean water and mild soap; once bleeding stops, apply Povidone-Iodine (Betadine 5%) ointment + sterile non-stick dressing.",
+        sideEffects: isHi
+          ? "लगाने पर हल्की जलन हो सकती है (आयोडीन एलर्जी में न लगाएँ)।"
+          : "Mild brief stinging upon application; avoid if iodine-allergic.",
+        onset: isHi
+          ? "लगातार दबाव रखने से 5–10 मिनट में खून रुक जाता है; छोटा घाव 4–7 दिन में भरता है।"
+          : "Firm direct pressure halts bleeding in 5–10 min; minor superficial cuts heal in 4–7 days.",
+        afterDos: isHi
+          ? ["साफ़ कपड़े से 5 मिनट लगातार ज़ोर से दबाकर खून रोकें", "गंदी या जंग लगी चीज़ से कटा हो तो 24–48 घंटे में टिटनेस (TT) का टीका लगवाएँ"]
+          : ["Apply firm continuous pressure with a clean cloth for 5 minutes", "Get a Tetanus (TT) booster within 24–48 hours if caused by rusty or soil-contaminated objects"],
+        afterDonts: isHi
+          ? ["घाव में हल्दी, मिट्टी, गोबर, राख या टूथपेस्ट बिल्कुल न भरें", "खून से भीगे पहले कपड़े को न हटाएँ — उसके ऊपर और कपड़ा रखें"]
+          : ["Do NOT put turmeric, mud, ash, or toothpaste inside wounds", "Do NOT remove the first blood-soaked cloth — layer clean pads on top"]
+      },
+      isHi ? "घाव, कट और खून का बहना" : "Minor Cuts, Wounds & Bleeding",
+      isHi
+    );
+  }
+
+  // 15. Burns & Scalds
+  if (/\b(burn|burns|scald|blister|jal gaya|jalna|aag)\b|जल गया|जलन|आग|छाला/.test(q)) {
+    return formatMedicineProfileText(
+      {
+        medicine: isHi
+          ? "पहले 20 मिनट तक नल के सादे बहते पानी से ठंडा करें; फिर Silver Sulfadiazine 1% क्रीम लगाएँ + दर्द के लिए खाने के बाद Paracetamol 500mg।"
+          : "Cool under running tap water for 20 minutes first; then apply Silver Sulfadiazine 1% cream + Paracetamol 500mg after food for pain.",
+        sideEffects: isHi
+          ? "क्रीम से हल्की चुभन हो सकती है (सल्फा दवा की एलर्जी में न लगाएँ)।"
+          : "Mild stinging; avoid Silver Sulfadiazine if allergic to sulfa medications.",
+        onset: isHi
+          ? "ठंडा पानी तुरंत अंदरूनी ऊतकों को जलने से रोकता है; दर्द की दवा 30–45 मिनट में आराम देती है।"
+          : "Cool water stops heat progression immediately; painkiller eases pain in 30–45 min.",
+        afterDos: isHi
+          ? ["20 मिनट तक लगातार ठंडा पानी डालते रहें", "साफ़ क्लिंग फ़िल्म या बिना रेशे वाली सूखी पट्टी से ढीला ढकें"]
+          : ["Keep running cool tap water over the burn for full 20 minutes", "Cover loosely with sterile non-stick dressing or clean cling film"],
+        afterDonts: isHi
+          ? ["टूथपेस्ट, हल्दी, घी, मक्खन, स्याही या बर्फ़ बिल्कुल न लगाएँ", "जले हुए छालों को न फोड़ें और चिपके कपड़े को ज़बरदस्ती न खींचें"]
+          : ["Do NOT apply toothpaste, turmeric, ghee, butter, ink, or ice directly", "Do NOT burst blisters or pull off clothing stuck to the burn"]
+      },
+      isHi ? "आग या गरम पानी से जलना (Burns & Scalds)" : "Burns & Scalds Care",
+      isHi
+    );
+  }
+
+  // 16. High BP, Low BP & Fainting / Dizziness
+  if (/\b(bp|blood pressure|high bp|low bp|chakkar|dizziness|fainting|behoshi)\b|बीपी|ब्लड प्रेशर|चक्कर|बेहोशी/.test(q)) {
+    return formatMedicineProfileText(
+      {
+        medicine: isHi
+          ? "लो बीपी/चक्कर: होश में होने पर ORS या नमक-नींबू पानी पिएँ। हाई बीपी: शांत बैठें, केवल डॉक्टर द्वारा दी गई नियमित बीपी दवा लें (अपने मन से कोई अतिरिक्त गोली न खाएँ)।"
+          : "Low BP / Dizziness: Sip ORS or salted lemon water if fully alert. High BP: Sit quietly, take ONLY regular doctor-prescribed BP medication (never self-administer extra pills).",
+        sideEffects: isHi
+          ? "अपने मन से बीपी की दोहरी गोली लेने से बीपी अचानक बहुत नीचे गिरकर जानलेवा हो सकता है।"
+          : "Taking unprescribed or double BP pills can cause dangerous sudden hypotension.",
+        onset: isHi
+          ? "पैर ऊपर उठाकर लेटने और ORS से लो बीपी 15–30 मिनट में सुधरता है; हाई बीपी में सीने में दर्द या बोलने में लड़खड़ाहट हो तो तुरंत 112 बुलाएँ।"
+          : "Elevating legs and hydration restores low BP in 15–30 min; emergency high BP with chest pain or facial drooping requires 112 immediately.",
+        afterDos: isHi
+          ? ["चक्कर आने पर सपाट लेटकर दोनों पैरों के नीचे तकिया रखकर 15 मिनट ऊपर उठाएँ", "डिजिटल बीपी मशीन से रीडिंग नोट करें"]
+          : ["Lie flat and elevate legs on pillows for 15 minutes to restore cerebral blood flow", "Record BP readings and check FAST stroke signs (Face, Arm, Speech)"],
+        afterDonts: isHi
+          ? ["चक्कर आने पर अचानक तेज़ी से खड़े न हों", "बेहोश या भ्रमित व्यक्ति के मुँह में पानी या गोली न डालें"]
+          : ["Do NOT stand up abruptly after dizzy spells", "Do NOT force water or pills into an unconscious or confused person"]
+      },
+      isHi ? "ब्लड प्रेशर (BP) व चक्कर / बेहोशी" : "Blood Pressure & Dizziness Care",
+      isHi
+    );
+  }
+
+  // 17. Low Sugar / Diabetes
+  if (/\b(sugar|low sugar|hypoglycemia|diabetes|madhumeh|shakkar)\b|शुगर|लो शुगर|डायबिटीज|मधुमेह/.test(q)) {
+    return formatMedicineProfileText(
+      {
+        medicine: isHi
+          ? "पूरे होश में हों तो तुरंत 15–20 ग्राम मीठा: 1 गिलास पानी में 3–4 चम्मच चीनी/ग्लूकोज़ पाउडर या आधा गिलास फलों का जूस।"
+          : "If conscious: 15–20g fast-acting sugar (3–4 tsp sugar in water, Glucose-D, or half glass fruit juice).",
+        sideEffects: isHi
+          ? "बाद में शुगर थोड़ी बढ़ सकती है — 15 मिनट बाद दोबारा ग्लूकोमीटर से जाँच करें।"
+          : "Blood sugar may rise temporarily — recheck in 15 minutes with a glucometer.",
+        onset: isHi
+          ? "10–15 मिनट में पसीना, कंपकंपी और कमज़ोरी में सुधार आने लगता है।"
+          : "Sweating, shaking, and dizziness begin improving within 10–15 minutes.",
+        afterDos: isHi
+          ? ["15 मिनट बाद फिर शुगर नापें; ठीक होने पर रोटी, दाल या बिस्किट जैसा हल्का खाना खाएँ", "बेहोश होने पर तुरंत IV ग्लूकोज़ के लिए 112 बुलाएँ"]
+          : ["Recheck blood sugar in 15 minutes; once normal, eat a light meal (roti, dal, biscuit)", "If unconscious, call 112 immediately for emergency IV Dextrose"],
+        afterDonts: isHi
+          ? ["लो शुगर में इंसुलिन की सुई या डायबिटीज़ की गोली बिल्कुल न लें", "बेहोश व्यक्ति के मुँह में शरबत या पानी न डालें"]
+          : ["Do NOT take insulin or diabetes tablets during low blood sugar episodes", "Do NOT pour liquids into an unconscious person's mouth"]
+      },
+      isHi ? "लो शुगर (Hypoglycemia / Low Sugar)" : "Low Blood Sugar (Hypoglycemia) Care",
+      isHi
+    );
+  }
+
+  // 18. General / Novel / Unmatched Symptoms Fallback
   return formatMedicineProfileText(
     {
       medicine: isHi
-        ? `“${query}” की पक्की जाँच के बिना अनजान गोली या एंटीबायोटिक न लें — दर्द/बुखार में डॉक्टर/फार्मासिस्ट से पूछकर Paracetamol, और कमज़ोरी में ORS ही सुरक्षित है।`
-        : `Avoid guessing pills or antibiotics for "${query}" without diagnosis — only Paracetamol (mild pain/fever) or ORS (hydration) are safe general options after confirming with a doctor/pharmacist.`,
+        ? `“${query}” के लिए पक्की जाँच के बिना कोई अनजान गोली, पेनकिलर या एंटीबायोटिक न लें — हल्के दर्द/बुखार में भोजन के बाद Paracetamol 500mg, और कमज़ोरी में ORS सुरक्षित विकल्प हैं।`
+        : `Avoid taking unprescribed pills or antibiotics for "${query}" without medical evaluation — Paracetamol 500mg after food (mild pain/fever) and ORS (hydration) are the safest supportive OTC measures.`,
       sideEffects: isHi
-        ? "बिना जाँच के गलत दवा लेने से एलर्जी, एसिडिटी या बीमारी बिगड़ने का खतरा रहता है।"
-        : "Taking the wrong unprescribed medicine risks allergy, stomach bleeding, or masking serious symptoms.",
+        ? "बिना डॉक्टरी सलाह के दवा लेने से एलर्जी, पेट में अल्सर या बीमारी के लक्षण छिपने का खतरा रहता है।"
+        : "Unverified medications can trigger severe drug allergies, gastric bleeding, or delay crucial emergency diagnosis.",
       onset: isHi
-        ? "प्राथमिक देखभाल तुरंत शुरू करें; लक्षण 24 घंटे में न सुधरें तो डॉक्टर को दिखाएँ।"
-        : "Start supportive care immediately; consult a doctor if symptoms do not improve within 24 hours.",
+        ? "प्राथमिक देखभाल तुरंत शुरू करें; यदि 24 घंटे में सुधार न दिखे या लक्षण बढ़ें तो डॉक्टर को दिखाएँ।"
+        : "Start supportive hydration and rest immediately; consult a qualified medical professional if symptoms persist beyond 24 hours.",
       afterDos: isHi
-        ? ["मरीज़ की साँस और होश जाँचें — गंभीर हो तो 112 बुलाएँ", "अपने सेव किए गए डॉक्टर या 1075 से सलाह लें"]
-        : ["Check breathing and alertness — call 112 if severe", "Contact your saved Doctor or call 1075 (Health Helpline)"],
+        ? ["मरीज़ की साँस, नब्ज़ और होश पर नज़र रखें — गंभीर स्थिति में तुरंत 112 बुलाएँ", "Aarogya360 में सेव किए गए अपने स्थानीय डॉक्टर से संपर्क करें या 1075 डायल करें"]
+        : ["Monitor breathing and alertness closely — call 112 if condition deteriorates", "Consult your saved local Doctor in Aarogya360 or call national helpline 1075"],
       afterDonts: isHi
-        ? ["बेहोश व्यक्ति को पानी/गोली न दें", "बिना डॉक्टर की सलाह के स्टेरॉयड या एंटीबायोटिक न खाएँ"]
-        : ["Do NOT give food/water to a drowsy/unconscious person", "Do NOT take unprescribed steroids or antibiotics"]
+        ? ["बेहोश व्यक्ति को पानी या गोली न खिलाएँ", "बिना डॉक्टर की सलाह के स्टेरॉयड या एंटीबायोटिक न लें"]
+        : ["Do NOT give food or fluids to a drowsy or unconscious person", "Do NOT start unprescribed antibiotics or steroid medications"]
     },
-    isHi ? `“${query}” के लिए सलाह` : `Guidance for "${query}"`,
+    isHi ? `“${query}” के लिए आपात व प्राथमिक सलाह` : `First-Aid Guidance for "${query}"`,
     isHi
   );
 }

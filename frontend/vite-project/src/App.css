@@ -138,7 +138,7 @@ img {
 .hero-photo-stage,
 .split-media,
 .split-content,
-.faq-split-grid > *,
+.faq-split-grid>*,
 .pillar-card,
 .srv-card,
 .footer-col,
@@ -270,6 +270,7 @@ img {
 }
 
 @keyframes pulseStatusOnline {
+
   0%,
   100% {
     box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.22);
@@ -281,6 +282,7 @@ img {
 }
 
 @keyframes pulseStatusOffline {
+
   0%,
   100% {
     box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.22);
@@ -809,8 +811,8 @@ img {
 
 /* ==================== ELEVATED ASK SURAKSHA CONSOLE ==================== */
 .ask-dock-section {
-  padding: 0 0 36px;
-  margin-top: -46px;
+  padding: 24px 0 36px;
+  margin-top: 0;
   position: relative;
   z-index: 10;
 }
@@ -2991,33 +2993,88 @@ img {
   background: var(--bg);
 }
 
-.testi-card {
-  max-width: 720px;
+.testi-carousel-wrapper {
+  max-width: 740px;
   margin: 0 auto;
+  position: relative;
+}
+
+.testi-card {
   background: var(--bg-soft);
   border: 1px solid var(--border);
   border-radius: 24px;
-  padding: 32px 28px;
-  text-align: center;
+  padding: 30px 28px;
   box-shadow: var(--shadow-sm);
+  transition: box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.testi-card:hover {
+  border-color: rgba(165, 232, 46, 0.45);
+  box-shadow: 0 12px 30px rgba(10, 27, 34, 0.08);
+}
+
+@keyframes testiSlideFade {
+  0% {
+    opacity: 0;
+    transform: translateY(12px) scale(0.99);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.testi-card-animated {
+  animation: testiSlideFade 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.testi-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px dashed rgba(10, 27, 34, 0.1);
 }
 
 .testi-quote-ic {
   color: var(--lime-deep);
-  margin: 0 auto 12px;
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+}
+
+.testi-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: #EAB308;
+}
+
+.testi-badge {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(165, 232, 46, 0.18);
+  color: #2F600A;
 }
 
 .testi-quote {
-  font-size: 17px;
+  font-size: 16.5px;
   font-weight: 600;
   color: var(--obs);
-  line-height: 1.65;
+  line-height: 1.68;
   margin: 0 0 20px;
+  text-align: left;
 }
 
 .testi-author {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 12px;
   text-align: left;
@@ -3033,6 +3090,7 @@ img {
   place-items: center;
   font-weight: 800;
   font-size: 14px;
+  flex-shrink: 0;
 }
 
 .testi-author b {
@@ -3042,15 +3100,46 @@ img {
 }
 
 .testi-author span {
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--muted);
+}
+
+.testi-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.testi-nav-btn {
+  width: 36px;
+  height: 36px;
+  min-height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: #FFFFFF;
+  color: var(--obs);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: 0 2px 6px rgba(10, 27, 34, 0.05);
+}
+
+.testi-nav-btn:hover {
+  background: var(--obs);
+  color: var(--lime);
+  border-color: var(--obs);
+  transform: scale(1.08);
 }
 
 .testi-dots {
   display: flex;
+  align-items: center;
   justify-content: center;
-  gap: 14px;
-  margin-top: 18px;
+  gap: 8px;
 }
 
 .testi-dot {
@@ -3063,18 +3152,20 @@ img {
   border: 0;
   border-radius: 999px;
   background: #CBD5E1;
-  transition: all 0.2s ease;
+  cursor: pointer;
+  transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .testi-dot::after {
   content: "";
   position: absolute;
-  inset: -14px;
+  inset: -8px;
 }
 
 .testi-dot.active {
-  width: 24px;
+  width: 26px;
   background: var(--lime-deep);
+  box-shadow: 0 0 0 2px rgba(165, 232, 46, 0.4);
 }
 
 /* FAQ Accordion + eSanjeevani Dark Card Split */
@@ -3256,6 +3347,7 @@ img {
   font-weight: 800;
   font-size: 15px;
   transition: transform 0.18s var(--ease), background 0.18s ease;
+  margin-bottom: 18px;
 }
 
 .esanjeevani-btn:hover {
@@ -3267,7 +3359,8 @@ img {
   text-align: center;
   font-size: 12px;
   color: #94A3B8;
-  margin: 10px 0 0;
+  margin: 0;
+  line-height: 1.4;
 }
 
 /* ==================== GREEN CTA BANNER + METRICS STRIP ==================== */
@@ -3918,7 +4011,7 @@ img {
     gap: 16px;
   }
 
-  .services-3-grid > .srv-card:last-child {
+  .services-3-grid>.srv-card:last-child {
     grid-column: 1 / -1;
   }
 
@@ -4136,7 +4229,8 @@ img {
 
   /* Elevated Ask Aarogya360 Console Dock on Phone */
   .ask-dock-section {
-    margin-top: -26px;
+    margin-top: 0;
+    padding-top: 16px;
     padding-bottom: 24px;
   }
 
@@ -4206,7 +4300,7 @@ img {
     grid-column: 1 / -1;
   }
 
-  .result-actions > .btn:last-child:nth-child(even) {
+  .result-actions>.btn:last-child:nth-child(even) {
     grid-column: 1 / -1;
   }
 

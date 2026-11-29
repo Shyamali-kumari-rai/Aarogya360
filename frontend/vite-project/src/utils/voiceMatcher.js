@@ -12,6 +12,188 @@ const STOP_WORDS = new Set([
   "है", "हैं", "हो", "रहा", "रही", "रहे", "गया", "गई", "में", "को", "का", "की", "के", "से", "मेरे", "मेरा", "मेरी", "मुझे", "बहुत", "दे", "ने", "लिया", "लग"
 ]);
 
+// Exact canonical topic routing: direct query -> dedicated medical protocol
+const CANONICAL_TOPICS = {
+  burn: "burns",
+  burns: "burns",
+  burning: "burns",
+  scald: "burns",
+  fire: "burns",
+  jalna: "burns",
+  "jal gaya": "burns",
+  "aag se jalna": "burns",
+  "garam pani se jalna": "burns",
+  fever: "fever",
+  bukhar: "fever",
+  "high fever": "fever",
+  "tez bukhar": "fever",
+  temperature: "fever",
+  tapman: "fever",
+  chills: "fever",
+  headache: "headache",
+  "sar dard": "headache",
+  "sir dard": "headache",
+  migraine: "headache",
+  "sar me dard": "headache",
+  "sir me dard": "headache",
+  "stomach pain": "stomach-pain",
+  "stomach ache": "stomach-pain",
+  "pet dard": "stomach-pain",
+  "pet me dard": "stomach-pain",
+  acidity: "stomach-pain",
+  gas: "stomach-pain",
+  heartburn: "stomach-pain",
+  indigestion: "stomach-pain",
+  badhazmi: "stomach-pain",
+  "seene me jalan": "stomach-pain",
+  vomit: "food-poisoning",
+  vomiting: "food-poisoning",
+  ulti: "food-poisoning",
+  "loose motion": "food-poisoning",
+  diarrhea: "food-poisoning",
+  dast: "food-poisoning",
+  "pet kharab": "food-poisoning",
+  "food poisoning": "food-poisoning",
+  cough: "cold-cough",
+  khansi: "cold-cough",
+  cold: "cold-cough",
+  zukham: "cold-cough",
+  sardi: "cold-cough",
+  "sore throat": "cold-cough",
+  throat: "cold-cough",
+  "gala dard": "cold-cough",
+  "gala kharab": "cold-cough",
+  gala: "cold-cough",
+  "gale me dard": "cold-cough",
+  tonsil: "cold-cough",
+  tonsillitis: "cold-cough",
+  khichkhich: "cold-cough",
+  toothache: "toothache",
+  "daant dard": "toothache",
+  "dant dard": "toothache",
+  "tooth pain": "toothache",
+  "teeth pain": "toothache",
+  rash: "skin-rash",
+  "skin rash": "skin-rash",
+  khujli: "skin-rash",
+  itching: "skin-rash",
+  daad: "skin-rash",
+  ringworm: "skin-rash",
+  fungal: "skin-rash",
+  allergy: "allergy",
+  hives: "allergy",
+  chhipaki: "allergy",
+  asthma: "asthma",
+  saans: "asthma",
+  "saans phoolna": "asthma",
+  "saans lene me takleef": "asthma",
+  cramps: "period-pain",
+  period: "period-pain",
+  "period pain": "period-pain",
+  "periods dard": "period-pain",
+  mahavari: "period-pain",
+  constipation: "constipation",
+  kabz: "constipation",
+  "pet saaf": "constipation",
+  uti: "uti",
+  "urine infection": "uti",
+  "peshab me jalan": "uti",
+  eye: "eye",
+  "eye injury": "eye",
+  "eye pain": "eye",
+  "eye infection": "eye",
+  aankh: "eye",
+  "aankh me dard": "eye",
+  "aankh lal": "eye",
+  ear: "ear-pain",
+  "ear pain": "ear-pain",
+  kaan: "ear-pain",
+  "kaan dard": "ear-pain",
+  "kan dard": "ear-pain",
+  "back pain": "back-neck-pain",
+  "kamar dard": "back-neck-pain",
+  "neck pain": "back-neck-pain",
+  "gardan dard": "back-neck-pain",
+  fracture: "fracture",
+  haddi: "fracture",
+  "haddi tootna": "fracture",
+  "bone broken": "fracture",
+  snake: "snake",
+  "snake bite": "snake",
+  saanp: "snake",
+  "saanp kaatna": "snake",
+  "dog bite": "dog-bite",
+  kutta: "dog-bite",
+  "kutta katna": "dog-bite",
+  "kutte ne kaata": "dog-bite",
+  heat: "heat",
+  "heat stroke": "heat",
+  loo: "heat",
+  dehydration: "dehydration",
+  pyaas: "dehydration",
+  bp: "blood-pressure",
+  "blood pressure": "blood-pressure",
+  "high bp": "blood-pressure",
+  "low bp": "blood-pressure",
+  sugar: "lowsugar",
+  "low sugar": "lowsugar",
+  diabetes: "lowsugar",
+  fainting: "fainting",
+  chakkar: "fainting",
+  dizziness: "fainting",
+  behoshi: "fainting",
+  heart: "heart",
+  "heart attack": "heart",
+  "chest pain": "heart",
+  "seene me dard": "heart",
+  sprain: "limb-pain",
+  moch: "limb-pain",
+  "pair mudna": "limb-pain",
+  "ankle sprain": "limb-pain",
+  cut: "minor-cut",
+  "minor cut": "minor-cut",
+  chot: "minor-cut",
+  ghav: "minor-cut",
+  wound: "minor-cut",
+  bleeding: "bleeding",
+  khoon: "bleeding",
+  "khoon behna": "bleeding",
+  chhale: "mouth-ulcer",
+  chala: "mouth-ulcer",
+  "mouth ulcer": "mouth-ulcer",
+  "muh ke chhale": "mouth-ulcer",
+  dengue: "dengue-malaria",
+  malaria: "dengue-malaria",
+  chikungunya: "dengue-malaria",
+  "body pain": "body-pain",
+  "badan dard": "body-pain",
+  "insect sting": "insect-sting",
+  "insect bite": "insect-sting",
+  "bee sting": "insect-sting",
+  bicchu: "insect-sting",
+  scorpion: "insect-sting",
+  dank: "insect-sting",
+  poison: "poison",
+  zeher: "poison",
+  nosebleed: "nosebleed",
+  "nose bleed": "nosebleed",
+  nakseer: "nosebleed",
+  "naak se khoon": "nosebleed",
+  choking: "choking",
+  "gala ghutna": "choking",
+  cpr: "cpr",
+  drown: "drown",
+  doobna: "drown",
+  shock: "shock",
+  "electric shock": "shock",
+  current: "shock",
+  seizure: "seizure",
+  mirgi: "seizure",
+  daura: "seizure",
+  pregnancy: "pregnancy-emergency",
+  garbhavastha: "pregnancy-emergency"
+};
+
 export function normalizeText(text) {
   return (text || "")
     .toLowerCase()
@@ -28,26 +210,42 @@ export function scoreGuide(item, rawQuery) {
   const q = normalizeText(rawQuery);
   if (!q) return 1;
 
+  // 1. Exact Canonical Mapping Boost (+500 points guarantees perfect topic match)
+  if (CANONICAL_TOPICS[q] && CANONICAL_TOPICS[q] === item.id) {
+    return 600;
+  }
+
+  // 2. Direct ID or exact title match
+  if (item.id === q || item.id === q + "s" || item.id + "s" === q) {
+    return 550;
+  }
+
   const en = normalizeText(item.en);
   const hi = normalizeText(item.hi);
   let score = 0;
 
-  if (en === q || hi === q) score += 150;
-  else if (en.startsWith(q) || hi.startsWith(q)) score += 95;
+  if (en === q || hi === q) score += 200;
+  else if (en.startsWith(q) || hi.startsWith(q)) score += 120;
   else if (
     (q.length >= 3 && (en.includes(q) || hi.includes(q))) ||
     (en.length >= 3 && q.includes(en)) ||
     (hi.length >= 2 && q.includes(hi))
   ) {
-    score += 75;
+    score += 85;
   }
 
   if (item.phrases) {
     for (let i = 0; i < item.phrases.length; i++) {
       const ph = normalizeText(item.phrases[i]);
       if (!ph) continue;
-      if (q === ph) score += 140;
-      else if (q.includes(ph) || (q.length >= 4 && ph.includes(q))) score += 90;
+      if (q === ph) {
+        score += 180;
+      } else if (q.includes(ph)) {
+        score += 100;
+      } else if (ph.split(" ").includes(q) && q.length >= 4) {
+        // Only match if 'q' is a whole standalone word in the phrase (e.g. avoid 'burn' matching 'burning')
+        score += 40;
+      }
     }
   }
 
@@ -97,7 +295,7 @@ export function scoreGuide(item, rawQuery) {
       const kw = kwSet[k];
       if (kw === tok) {
         tokenBest = Math.max(tokenBest, isGeneric ? 12 : 50);
-      } else if (!kw.includes(" ") && ((tok.length >= 3 && kw.startsWith(tok)) || (kw.length >= 3 && tok.startsWith(kw)) || (tok.length >= 5 && kw.includes(tok)) || (kw.length >= 5 && tok.includes(kw)))) {
+      } else if (!kw.includes(" ") && ((tok.length >= 3 && kw.startsWith(tok)) || (kw.length >= 3 && tok.startsWith(kw)))) {
         tokenBest = Math.max(tokenBest, isGeneric ? 10 : 28);
       } else if (kw.includes(" ") && kw.split(" ").includes(tok) && !isGeneric) {
         tokenBest = Math.max(tokenBest, 16);
@@ -108,7 +306,6 @@ export function scoreGuide(item, rawQuery) {
       if (!isGeneric) matchedTokens++;
       score += tokenBest;
     } else if (tok.length >= 4 && stepsBlob.includes(tok)) {
-      // Weak tie-breaker only; does not count toward strong multi-keyword match
       score += 3;
     }
   }
