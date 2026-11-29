@@ -386,7 +386,7 @@ export const MEDICINE_PROFILES = {
       afterDonts: ["Do NOT take random antibiotics without a doctor", "Do NOT drink milk/fizzy sodas or gulp large glasses at once"]
     },
     hi: {
-      medicine: "ORS घोल (Electral) + दस्त में Zinc 20mg (डॉक्टर/आशा की सलाह से); तेज़ उल्टी न रुके तो डॉक्टर की सलाह से Ondansetron।",
+      medicine: "ORS घोल (Electral) + दस्त में Zinc 20mg (डॉक्टर की सलाह से); तेज़ उल्टी न रुके तो डॉक्टर की सलाह से Ondansetron।",
       sideEffects: "खाली पेट Zinc लेने से हल्का जी मिचला सकता है; सही पानी में घुला ORS पूरी तरह सुरक्षित है।",
       onset: "ORS 30–60 मिनट में कमज़ोरी घटाता है; ज़्यादातर फ़ूड पॉइज़निंग 24–48 घंटे में ठीक हो जाती है।",
       afterDos: ["हर 5–10 मिनट में छोटे घूँट ORS पिएँ (उल्टी के 20 मिनट बाद)", "आराम होने पर केला, माँड़, दही, खिचड़ी खाएँ"],
@@ -1341,8 +1341,8 @@ export function generateSymptomGuidance(query, forceHindi = false) {
     return formatMedicineProfileText(
       {
         medicine: isHi
-          ? "दस्त/कमज़ोरी में ORS + Zinc, और बुखार में डॉक्टर/आशा द्वारा वजन अनुसार बताई गई Paracetamol ड्रॉप/सिरप ही दें।"
-          : "ORS + Zinc for fluid loss, and ONLY weight-based Paracetamol drops/syrup advised by a doctor/ASHA for fever.",
+          ? "दस्त/कमज़ोरी में ORS + Zinc, और बुखार में डॉक्टर द्वारा वजन अनुसार बताई गई Paracetamol ड्रॉप/सिरप ही दें।"
+          : "ORS + Zinc for fluid loss, and ONLY weight-based Paracetamol drops/syrup advised by a doctor for fever.",
         sideEffects: isHi
           ? "गलत खुराक से बच्चे के लिवर/किडनी पर गंभीर असर पड़ सकता है।"
           : "Incorrect adult doses can severely harm a child's liver or kidneys.",
@@ -1395,10 +1395,10 @@ export function generateSymptomGuidance(query, forceHindi = false) {
         : "Taking the wrong unprescribed medicine risks allergy, stomach bleeding, or masking serious symptoms.",
       onset: isHi
         ? "प्राथमिक देखभाल तुरंत शुरू करें; लक्षण 24 घंटे में न सुधरें तो डॉक्टर को दिखाएँ।"
-        : "Start supportive care immediately; consult a doctor/ASHA if symptoms do not improve within 24 hours.",
+        : "Start supportive care immediately; consult a doctor if symptoms do not improve within 24 hours.",
       afterDos: isHi
-        ? ["मरीज़ की साँस और होश जाँचें — गंभीर हो तो 112 बुलाएँ", "अपने सेव किए गए ASHA / डॉक्टर या 1075 से सलाह लें"]
-        : ["Check breathing and alertness — call 112 if severe", "Contact your saved ASHA / Doctor or call 1075 (Health Helpline)"],
+        ? ["मरीज़ की साँस और होश जाँचें — गंभीर हो तो 112 बुलाएँ", "अपने सेव किए गए डॉक्टर या 1075 से सलाह लें"]
+        : ["Check breathing and alertness — call 112 if severe", "Contact your saved Doctor or call 1075 (Health Helpline)"],
       afterDonts: isHi
         ? ["बेहोश व्यक्ति को पानी/गोली न दें", "बिना डॉक्टर की सलाह के स्टेरॉयड या एंटीबायोटिक न खाएँ"]
         : ["Do NOT give food/water to a drowsy/unconscious person", "Do NOT take unprescribed steroids or antibiotics"]

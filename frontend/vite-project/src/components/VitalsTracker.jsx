@@ -583,12 +583,12 @@ export default function VitalsTracker({ lang, copy, onToast }) {
               {primaryAsha ? (
                 <a className="btn solid" href={`tel:${primaryAsha.phone}`}>
                   <StethoscopeIcon size={16} />
-                  <span>{copy.ashaQuickCallPrefix || "Call ASHA / Doctor"} ({primaryAsha.name})</span>
+                  <span>{copy.ashaQuickCallPrefix || "Call Doctor"} ({primaryAsha.name})</span>
                 </a>
               ) : (
                 <a className="btn" href="#helplines">
                   <StethoscopeIcon size={16} />
-                  <span>{copy.ashaQuickCallPrefix || "Call ASHA / Doctor"}</span>
+                  <span>{copy.ashaQuickCallPrefix || "Call Doctor"}</span>
                 </a>
               )}
             </div>
@@ -601,7 +601,7 @@ export default function VitalsTracker({ lang, copy, onToast }) {
 
         {/* Print-only Header */}
         <div className="print-only vitals-print-header">
-          <h1>{copy.vitalsPrintHeader || "Suraksha — BP & Sugar Clinic Report"}</h1>
+          <h1>{copy.vitalsPrintHeader || "Aarogya360 — BP & Sugar Clinic Report"}</h1>
           <p>
             {activeTab === "bp"
               ? copy.vitalsTabBP || "Blood Pressure"
@@ -668,12 +668,18 @@ export default function VitalsTracker({ lang, copy, onToast }) {
           {/* Pure Inline SVG Chart */}
           {svgChart ? (
             <div className="vitals-svg-wrap">
-              <svg
-                viewBox={`0 0 ${svgChart.W} ${svgChart.H}`}
-                className="vitals-svg-chart"
-                role="img"
-                aria-label="Vitals trend chart"
+              <div
+                className="vitals-svg-scroll"
+                tabIndex={0}
+                role="region"
+                aria-label={copy.vitalsTrendTitle || "Doctor-Ready Trend Chart"}
               >
+                <svg
+                  viewBox={`0 0 ${svgChart.W} ${svgChart.H}`}
+                  className="vitals-svg-chart"
+                  role="img"
+                  aria-label="Vitals trend chart"
+                >
                 {/* Healthy Target Band(s) */}
                 {activeTab === "bp" ? (
                   <>
@@ -844,7 +850,8 @@ export default function VitalsTracker({ lang, copy, onToast }) {
                     })}
                   </>
                 )}
-              </svg>
+                </svg>
+              </div>
 
               {activeTab === "bp" && (
                 <div className="vitals-legend">

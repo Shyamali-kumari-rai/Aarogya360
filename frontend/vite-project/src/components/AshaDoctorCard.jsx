@@ -27,10 +27,10 @@ export default function AshaDoctorCard({
             <StethoscopeIcon size={24} />
           </div>
           <div>
-            <h3>{copy.ashaHeading || "ASHA / Doctor"}</h3>
+            <h3>{copy.ashaHeading || "Local Doctor"}</h3>
             <p className="asha-card-sub">
               {copy.ashaSubtitle ||
-                "Save your village ASHA worker or local doctor for instant 1-tap calling — works offline."}
+                "Save your local or family doctor for instant 1-tap calling — works offline."}
             </p>
           </div>
         </div>
@@ -40,7 +40,7 @@ export default function AshaDoctorCard({
         <div className="asha-empty">
           <p className="asha-empty-text">
             {copy.ashaEmptyDesc ||
-              "In villages, calling your local ASHA health worker or doctor is often faster than waiting for an ambulance. Save their number once for 1-tap offline calling."}
+              "Calling your local or family doctor is often faster than waiting for an ambulance. Save their number once for 1-tap offline calling."}
           </p>
           <button
             type="button"
@@ -49,7 +49,7 @@ export default function AshaDoctorCard({
           >
             <PlusIcon size={17} />
             <span>
-              {(copy.ashaEmptyCta || "+ Save ASHA / Doctor Number").replace(/^\+\s*/, "")}
+              {(copy.ashaEmptyCta || "+ Save Doctor Number").replace(/^\+\s*/, "")}
             </span>
           </button>
         </div>
@@ -60,7 +60,7 @@ export default function AshaDoctorCard({
               const roleLabel =
                 contact.role === "doctor"
                   ? copy.ashaRoleDoctor || "Doctor"
-                  : copy.ashaRoleAsha || "ASHA";
+                  : copy.ashaRoleAsha || "Health Worker";
 
               return (
                 <div key={contact.id} className="asha-contact-item">
