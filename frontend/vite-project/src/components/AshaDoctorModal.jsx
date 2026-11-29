@@ -122,8 +122,8 @@ function AshaDoctorModalDialog({
         <div className="asha-modal-header">
           <h3 id="ashaModalTitle">
             {editingContact
-              ? copy.ashaModalEditTitle || "Edit ASHA / Doctor"
-              : copy.ashaModalAddTitle || "Save ASHA / Doctor"}
+              ? copy.ashaModalEditTitle || "Edit Doctor Contact"
+              : copy.ashaModalAddTitle || "Save Doctor Contact"}
           </h3>
           <button
             type="button"
@@ -148,7 +148,7 @@ function AshaDoctorModalDialog({
                 const label =
                   r === "doctor"
                     ? copy.ashaRoleDoctor || "Doctor"
-                    : copy.ashaRoleAsha || "ASHA";
+                    : copy.ashaRoleAsha || "Health Worker";
                 return (
                   <button
                     key={r}

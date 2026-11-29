@@ -583,12 +583,12 @@ export default function VitalsTracker({ lang, copy, onToast }) {
               {primaryAsha ? (
                 <a className="btn solid" href={`tel:${primaryAsha.phone}`}>
                   <StethoscopeIcon size={16} />
-                  <span>{copy.ashaQuickCallPrefix || "Call ASHA / Doctor"} ({primaryAsha.name})</span>
+                  <span>{copy.ashaQuickCallPrefix || "Call Doctor"} ({primaryAsha.name})</span>
                 </a>
               ) : (
                 <a className="btn" href="#helplines">
                   <StethoscopeIcon size={16} />
-                  <span>{copy.ashaQuickCallPrefix || "Call ASHA / Doctor"}</span>
+                  <span>{copy.ashaQuickCallPrefix || "Call Doctor"}</span>
                 </a>
               )}
             </div>

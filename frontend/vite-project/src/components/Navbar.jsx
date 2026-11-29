@@ -31,7 +31,7 @@ export default function Navbar() {
 
   const navItems = [
     { href: "#ask", label: copy.n1 || "Ask AI" },
-    { href: "#madad", label: copy.nMadad || "Madad SMS" },
+    { href: "#madad", label: copy.nMadad || "Emergency SMS" },
     { href: "#guides", label: copy.n2 || "Emergency Guides" },
     { href: "#vitals", label: copy.nVitals || "BP & Sugar" },
     { href: "#how", label: copy.n3 || "How It Works" },

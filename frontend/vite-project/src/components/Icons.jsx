@@ -55,11 +55,13 @@ export function StopSquareIcon({ size = 16, className = "" }) {
   );
 }
 
-export function StethoscopeIcon({ size = 18, className = "" }) {
+export function StethoscopeIcon({ size = 18, className = "", strokeWidth = 2.1 }) {
   return (
-    <svg {...baseProps(size, className)}>
-      <path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3" />
-      <path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4" />
+    <svg {...baseProps(size, className)} strokeWidth={strokeWidth}>
+      <path d="M11 2v2" />
+      <path d="M5 2v2" />
+      <path d="M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1" />
+      <path d="M8 15a6 6 0 0 0 12 0v-3" />
       <circle cx="20" cy="10" r="2" />
     </svg>
   );

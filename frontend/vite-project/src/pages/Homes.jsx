@@ -57,8 +57,8 @@ const GUIDE_CAT_GROUPS = {
 
 const TESTIMONIALS = [
   {
-    en: "When my neighbour fainted during power cuts with zero mobile tower signal, Suraksha gave us clear step-by-step low-sugar first aid in Hindi and let us call our village ASHA worker in one tap.",
-    hi: "जब बिजली जाने और नेटवर्क न होने पर मेरे पड़ोसी को चक्कर आया, तब सुरक्षा ने हिंदी में साफ़ स्टेप्स दिखाए और एक टैप में गाँव की आशा कार्यकर्ता को कॉल करवा दिया।",
+    en: "When my neighbour fainted during power cuts with zero mobile tower signal, Suraksha gave us clear step-by-step low-sugar first aid in Hindi and let us call our local doctor in one tap.",
+    hi: "जब बिजली जाने और नेटवर्क न होने पर मेरे पड़ोसी को चक्कर आया, तब सुरक्षा ने हिंदी में साफ़ स्टेप्स दिखाए और एक टैप में स्थानीय डॉक्टर को कॉल करवा दिया।",
     name: "Rajeshwar Verma",
     nameHi: "राजेश्वर वर्मा",
     role: "Community Responder, Satna MP",
@@ -66,12 +66,12 @@ const TESTIMONIALS = [
     initials: "RV"
   },
   {
-    en: "The Madad SMS feature with our pinned village road landmark helped family reach us within 15 minutes during a highway emergency, even when mobile data was completely down.",
-    hi: "बिना इंटरनेट के पिन की हुई लोकेशन के साथ मदद SMS भेजने से हाईवे की आपात स्थिति में परिवार 15 मिनट में हम तक पहुँच गया।",
+    en: "The Emergency SMS feature with our pinned village road landmark helped family reach us within 15 minutes during a highway emergency, even when mobile data was completely down.",
+    hi: "बिना इंटरनेट के पिन की हुई लोकेशन के साथ इमरजेंसी SMS भेजने से हाईवे की आपात स्थिति में परिवार 15 मिनट में हम तक पहुँच गया।",
     name: "Sunita Kumari",
     nameHi: "सुनीता कुमारी",
-    role: "ASHA Health Worker, Nalanda",
-    roleHi: "आशा कार्यकर्ता, नालंदा",
+    role: "Community Health Volunteer, Nalanda",
+    roleHi: "स्वास्थ्य सहायक, नालंदा",
     initials: "SK"
   },
   {
@@ -169,7 +169,7 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
     if (ashaContacts.length >= 2) {
       showToast(
         copy.ashaErrMax ||
-          "You can save up to 2 contacts (1 ASHA Worker + 1 Local Doctor)."
+          "You can save up to 2 contacts (1 Health Worker + 1 Local Doctor)."
       );
       return;
     }
@@ -215,8 +215,8 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
     setEditingAshaContact(null);
     showToast(
       wasEditing
-        ? copy.ashaToastUpdated || "ASHA / Doctor contact updated."
-        : copy.ashaToastSaved || "ASHA / Doctor contact saved offline."
+        ? copy.ashaToastUpdated || "Doctor contact updated."
+        : copy.ashaToastSaved || "Doctor contact saved offline."
     );
   };
 
@@ -715,8 +715,8 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
       return;
     }
     const summaryText = isHi
-      ? "सुरक्षा एक ऑफ़लाइन फ़र्स्ट-एड AI है। बिना इंटरनेट भी आप 15 मुख्य आपात गाइड, दवाई की जानकारी, और गाँव की आशा कार्यकर्ता या 112 पर तुरंत कॉल कर सकते हैं।"
-      : "Suraksha is an offline-first emergency care guide. Even without internet, you can search 15 critical protocols, see tailored medicine names and side effects, send GPS SMS alerts, and dial your ASHA doctor or 112 in one tap.";
+      ? "सुरक्षा एक ऑफ़लाइन फ़र्स्ट-एड AI है। बिना इंटरनेट भी आप 15 मुख्य आपात गाइड, दवाई की जानकारी, और स्थानीय डॉक्टर या 112 पर तुरंत कॉल कर सकते हैं।"
+      : "Suraksha is an offline-first emergency care guide. Even without internet, you can search 15 critical protocols, see tailored medicine names and side effects, send GPS SMS alerts, and dial your local doctor or 112 in one tap.";
     const utter = new SpeechSynthesisUtterance(summaryText);
     utter.lang = isHi ? "hi-IN" : "en-IN";
     utter.rate = 0.95;
@@ -842,8 +842,8 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
     showToast(isHi ? `नंबर सेव हो गया: ${name}` : `Number saved: ${name}`);
     setMadadStatus(
       isHi
-        ? `${name} का नंबर सेव है। अब इमरजेंसी में नीचे “मदद SMS भेजो” दबाएँ।`
-        : `${name} saved. In an emergency, tap “Send Madad SMS” below.`
+        ? `${name} का नंबर सेव है। अब इमरजेंसी में नीचे “इमरजेंसी SMS भेजें” दबाएँ।`
+        : `${name} saved. In an emergency, tap “Send Emergency SMS” below.`
     );
   };
 
@@ -869,7 +869,7 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
     const lat = madadLocation?.lat != null ? madadLocation.lat.toFixed(6) : null;
     const lng = madadLocation?.lng != null ? madadLocation.lng.toFixed(6) : null;
 
-    let msg = "MADAD CHAHIYE — EMERGENCY\nMain yahan hoon, please help!";
+    let msg = "EMERGENCY ALERT\nMain yahan hoon, please help!";
     if (lat !== null && lng !== null) {
       msg += `\nLive Location: https://maps.google.com/?q=${lat},${lng}`;
     } else {
@@ -878,7 +878,7 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
     if (madadLandmark && madadLandmark.trim()) {
       msg += `\nLandmark: ${madadLandmark.trim()}`;
     }
-    msg += "\n— Suraksha Madad";
+    msg += "\n— Suraksha Emergency Alert";
 
     const waPhone = recipient ? formatWhatsAppPhone(recipient.phone) : "";
     const waUrl = waPhone
@@ -903,8 +903,8 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
       showToast(isHi ? "पहले परिवार का नंबर सेव करें" : "Save a family number first");
       setMadadStatus(
         isHi
-          ? "पहले ऊपर परिवार / दोस्त का नंबर सेव करें, फिर मदद SMS भेजें।"
-          : "Save a family / friend number above first, then send Madad SMS."
+          ? "पहले ऊपर परिवार / दोस्त का नंबर सेव करें, फिर इमरजेंसी SMS भेजें।"
+          : "Save a family / friend number above first, then send Emergency SMS."
       );
       const madadEl = document.getElementById("madad");
       if (madadEl) madadEl.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -921,7 +921,7 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
     const finishSMS = (lat, lng) => {
       setMadadSending(false);
       const numbers = madadContacts.map((c) => c.phone).join(",");
-      let msg = "Madad chahiye, main yahan hoon";
+      let msg = "Emergency alert, main yahan hoon";
       if (lat !== null && lng !== null) {
         msg += `\nMeri location: https://maps.google.com/?q=${lat},${lng}`;
       } else {
@@ -930,7 +930,7 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
       if (madadLandmark && madadLandmark.trim()) {
         msg += `\nLandmark: ${madadLandmark.trim()}`;
       }
-      msg += "\n— Suraksha Madad SMS";
+      msg += "\n— Suraksha Emergency SMS";
 
       const href = `sms:${numbers}?&body=${encodeURIComponent(msg)}`;
       setMadadStatus(
@@ -1078,19 +1078,18 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
                 src={heroCareImg}
                 alt={
                   isHi
-                    ? "डॉक्टर और आशा कार्यकर्ता क्लिनिक में टैबलेट पर जांच करते हुए"
-                    : "Doctor and community ASHA health worker reviewing emergency care protocol together"
+                    ? "डॉक्टर और स्वास्थ्य कार्यकर्ता क्लिनिक में टैबलेट पर जांच करते हुए"
+                    : "Doctor and community health worker reviewing emergency care protocol together"
                 }
               />
             </div>
 
             <div className="hero-floating-pill">
-              <span className="hero-floating-ic" aria-hidden="true">
-                <StethoscopeIcon size={18} />
-              </span>
-              <div>
-                <strong>{isHi ? "गाँव और घर के लिए तैयार" : "Verified First-Response"}</strong>
-                <span>{isHi ? "आशा कॉल और 1-टैप SMS" : "ASHA Call & 112 Ready"}</span>
+              <div className="hero-floating-ic" aria-hidden="true">
+                <StethoscopeIcon size={20} strokeWidth={2.1} />
+              </div>
+              <div className="hero-floating-text">
+                <strong>{isHi ? "आपका स्वास्थ्य हमारी प्राथमिकता" : "Your Health Our Priority"}</strong>
               </div>
             </div>
           </div>
@@ -1342,7 +1341,7 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
                     >
                       <StethoscopeIcon size={15} />
                       <span>
-                        {copy.ashaQuickCallPrefix || "Call ASHA / Doctor"} ({primaryAshaContact.name})
+                        {copy.ashaQuickCallPrefix || "Call Doctor"} ({primaryAshaContact.name})
                       </span>
                     </a>
                   )}
@@ -1442,7 +1441,7 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
                     >
                       <StethoscopeIcon size={15} />
                       <span>
-                        {copy.ashaQuickCallPrefix || "Call ASHA / Doctor"} ({primaryAshaContact.name})
+                        {copy.ashaQuickCallPrefix || "Call Doctor"} ({primaryAshaContact.name})
                       </span>
                     </a>
                   )}
@@ -1526,7 +1525,7 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
             </span>
             <span className="trust-item">
               <HeartPulseIcon size={18} />
-              <span>ASHA Field Care</span>
+              <span>Doctor Field Care</span>
             </span>
             <span className="trust-item">
               <CpuSparkIcon size={18} />
@@ -1579,11 +1578,11 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
               <div className="pillar-icon" aria-hidden="true">
                 <MapPinIcon size={22} />
               </div>
-              <h3>{isHi ? "मदद SMS और आशा कॉल" : "GPS SMS & ASHA Quick-Call"}</h3>
+              <h3>{isHi ? "मदद SMS और डॉक्टर कॉल" : "GPS SMS & Doctor Quick-Call"}</h3>
               <p>
                 {isHi
-                  ? "बिना इंटरनेट परिवार को सटीक लोकेशन SMS भेजें और गाँव की आशा कार्यकर्ता या डॉक्टर को 1-टैप में कॉल करें।"
-                  : "Send offline emergency SMS alerts with your pinned Google Maps location or call your local village doctor in one tap."}
+                  ? "बिना इंटरनेट परिवार को सटीक लोकेशन SMS भेजें और स्थानीय डॉक्टर को 1-टैप में कॉल करें।"
+                  : "Send offline emergency SMS alerts with your pinned Google Maps location or call your local doctor in one tap."}
               </p>
             </div>
             <a href="#madad" className="pillar-link">
@@ -1608,17 +1607,9 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
                 alt={
                   isHi
                     ? "डॉक्टर और स्वास्थ्य कार्यकर्ता प्राथमिक उपचार मार्गदर्शिका देखते हुए"
-                    : "Indian physicians and ASHA workers reviewing first-aid tablet guide together"
+                    : "Indian physicians and health workers reviewing first-aid tablet guide together"
                 }
               />
-              <button
-                type="button"
-                className="split-play-btn"
-                onClick={handleHeroVoiceOverview}
-                aria-label={isHi ? "आवाज़ में परिचय सुनें" : "Play audio overview"}
-              >
-                {isSpeaking ? <StopSquareIcon size={18} /> : <PlayIcon size={20} />}
-              </button>
             </div>
           </div>
 
@@ -1655,39 +1646,62 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
             </ul>
 
             <a href="#helplines" className="cta-lime">
-              <span>{isHi ? "आशा / डॉक्टर जोड़ें" : "Save ASHA / Doctor Contact"}</span>
+              <span>{isHi ? "डॉक्टर नंबर जोड़ें" : "Save Doctor Contact"}</span>
               <ArrowRightIcon size={16} />
             </a>
           </div>
         </div>
       </section>
 
-      {/* ================= DARK CURVED CORE TOOLKIT BAND ================= */}
+      {/* ================= HOW IT WORKS: 3 SIMPLE STEPS ================= */}
       <section className="dark-band" id="how" data-reveal>
         <div className="wrap">
           <div className="sec-head">
             <span className="kicker on-dark">{isHi ? "आपातकालीन टूलकिट" : "EMERGENCY TOOLKIT"}</span>
-            <h2>{copy.howH || "Everything You Need Under One Roof"}</h2>
+            <h2>{copy.howH || (isHi ? "बस ये 3 आसान स्टेप्स" : "Follow These 3 Simple Steps")}</h2>
             <p>
               {copy.howP ||
-                "From instant AI symptom matching to GPS distress alerts and daily BP/Sugar records — built cleanly for zero-signal emergencies."}
+                (isHi
+                  ? "घबराहट से एक्शन तक, एक मिनट से भी कम में।"
+                  : "From panic to action in under a minute.")}
             </p>
           </div>
 
-          <div className="services-4-grid">
+          <div className="services-3-grid">
             <a href="#ask" className="srv-card">
               <div>
                 <div className="srv-icon" aria-hidden="true">
                   <CpuSparkIcon size={22} />
                 </div>
-                <h3>{copy.st1t || "Voice & Hybrid AI Triage"}</h3>
+                <h3>{copy.st1t || (isHi ? "हमें बताएँ क्या हुआ" : "Tell Us What Happened")}</h3>
                 <p>
                   {copy.st1p ||
-                    "Describe symptoms via voice or text in Hinglish or Hindi to get verified first-aid steps & medicines."}
+                    (isHi
+                      ? "अपनी आपात स्थिति हिंदी, अंग्रेज़ी या हिंग्लिश में लिखकर या बोलकर बताएँ। मेडिकल शब्द ज़रूरी नहीं।"
+                      : "Type or speak your emergency in Hindi, English, or Hinglish. No medical words needed.")}
                 </p>
               </div>
               <span className="srv-arrow">
                 <span>{isHi ? "खोलें" : "Open Ask AI"}</span>
+                <ArrowRightIcon size={14} />
+              </span>
+            </a>
+
+            <a href="#guides" className="srv-card">
+              <div>
+                <div className="srv-icon" aria-hidden="true">
+                  <MedicalCrossIcon size={22} />
+                </div>
+                <h3>{copy.st2t || (isHi ? "तुरंत साफ़ स्टेप्स पाएँ" : "Get Clear Steps Instantly")}</h3>
+                <p>
+                  {copy.st2p ||
+                    (isHi
+                      ? "सुरक्षा आपको साफ़, क्रमवार फ़र्स्ट-एड दिखाती है — क्या करना है और क्या नहीं करना है।"
+                      : "Suraksha shows you simple, step-by-step first-aid — what to do, and what NOT to do.")}
+                </p>
+              </div>
+              <span className="srv-arrow">
+                <span>{isHi ? "गाइड देखें" : "Browse 15 Guides"}</span>
                 <ArrowRightIcon size={14} />
               </span>
             </a>
@@ -1697,51 +1711,16 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
                 <div className="srv-icon" aria-hidden="true">
                   <MessageSquareIcon size={22} />
                 </div>
-                <h3>{copy.nMadad || "Madad SOS SMS & Map"}</h3>
+                <h3>{copy.st3t || (isHi ? "तेज़ी से काम करें और मदद पाएँ" : "Act Fast & Get Help")}</h3>
                 <p>
-                  {isHi
-                    ? "मैप पर सटीक पिन सेट करके बिना इंटरनेट परिवार को GPS लोकेशन SMS भेजें।"
-                    : "Pin exact GPS coordinates on the interactive map and send offline SOS SMS or WhatsApp alerts."}
+                  {copy.st3p ||
+                    (isHi
+                      ? "स्टेप्स अपनाएँ, ज़रूरत पड़ने पर 112 बुलाएँ, या इमरजेंसी SMS से परिवार को लोकेशन भेजें।"
+                      : "Follow the steps, call 112 if needed, or send your location to family with Emergency SMS.")}
                 </p>
               </div>
               <span className="srv-arrow">
-                <span>{isHi ? "लोकेशन पिन करें" : "Open Locator"}</span>
-                <ArrowRightIcon size={14} />
-              </span>
-            </a>
-
-            <a href="#vitals" className="srv-card">
-              <div>
-                <div className="srv-icon" aria-hidden="true">
-                  <HeartPulseIcon size={22} />
-                </div>
-                <h3>{copy.nVitals || "BP & Sugar Chart"}</h3>
-                <p>
-                  {isHi
-                    ? "रोज़ की बीपी-शुगर रीडिंग सेव करें और डॉक्टर को प्रिंट या व्हाट्सऐप रिपोर्ट दिखाएँ।"
-                    : "Log daily blood pressure & glucose locally with automated warning flags and doctor-ready charts."}
-                </p>
-              </div>
-              <span className="srv-arrow">
-                <span>{isHi ? "रिकॉर्ड देखें" : "Track Vitals"}</span>
-                <ArrowRightIcon size={14} />
-              </span>
-            </a>
-
-            <a href="#helplines" className="srv-card">
-              <div>
-                <div className="srv-icon" aria-hidden="true">
-                  <StethoscopeIcon size={22} />
-                </div>
-                <h3>{copy.ashaHeading || "ASHA & 112 Calling"}</h3>
-                <p>
-                  {isHi
-                    ? "गाँव की आशा कार्यकर्ता, स्थानीय डॉक्टर और सभी राष्ट्रीय हेल्पलाइन पर 1-टैप कॉल।"
-                    : "Save rural ASHA worker & family doctor numbers alongside instant 112, 108, and 1098 dialers."}
-                </p>
-              </div>
-              <span className="srv-arrow">
-                <span>{isHi ? "नंबर जोड़ें" : "Direct Dialers"}</span>
+                <span>{isHi ? "इमरजेंसी SMS भेजें" : "Open Emergency SMS"}</span>
                 <ArrowRightIcon size={14} />
               </span>
             </a>
@@ -1927,7 +1906,7 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
                   >
                     <StethoscopeIcon size={15} />
                     <span>
-                      {copy.ashaQuickCallPrefix || "Call ASHA / Doctor"} ({primaryAshaContact.name})
+                      {copy.ashaQuickCallPrefix || "Call Doctor"} ({primaryAshaContact.name})
                     </span>
                   </a>
                 )}
@@ -1993,7 +1972,7 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
         <div className="wrap">
           <div className="sec-head">
             <span className="kicker">{isHi ? "ऑफ़लाइन इमरजेंसी अलर्ट" : "OFFLINE DISTRESS SYSTEM"}</span>
-            <h2>{copy.madadH || "Madad SMS — One Tap Help"}</h2>
+            <h2>{copy.madadH || (isHi ? "इमरजेंसी SMS — एक टैप में मदद" : "Emergency SMS — One Tap Help")}</h2>
             <p>
               {copy.madadP ||
                 "In an accident or emergency, one tap sends an SMS with your exact pinned location to your family — works completely offline."}
@@ -2009,7 +1988,9 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
                 <h3>{copy.madadCardT || "Save your family number"}</h3>
                 <p>
                   {copy.madadCardP ||
-                    "Save trusted family numbers once. During an emergency, tap Send Madad SMS below to launch a pre-filled GPS distress alert."}
+                    (isHi
+                      ? "पहले किसी भरोसेमंद परिवार / दोस्त का नंबर सेव करें। आपात स्थिति में नीचे वाला बड़ा बटन दबाते ही SMS ऐप खुलेगा — मैसेज और आपकी GPS लोकेशन तैयार मिलेगी, बस Send दबाना है।"
+                      : "Save trusted family numbers once. During an emergency, tap Send Emergency SMS below to launch a pre-filled GPS distress alert.")}
                 </p>
               </div>
             </div>
@@ -2041,7 +2022,9 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
             {madadContacts.length === 0 ? (
               <div id="madadEmpty" className="madad-empty">
                 {copy.madadEmpty ||
-                  "No number saved yet. Save a family number above — that number will be used for Madad SMS."}
+                  (isHi
+                    ? "अभी कोई नंबर सेव नहीं है। ऊपर अपने परिवार के सदस्य का नंबर सेव करें — वही नंबर इमरजेंसी SMS के लिए इस्तेमाल होगा।"
+                    : "No number saved yet. Save a family number above — that number will be used for Emergency SMS.")}
               </div>
             ) : (
               <div className="madad-list" id="madadList" aria-live="polite">
@@ -2098,7 +2081,7 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
                     ? isHi
                       ? "लोकेशन ले रहे हैं…"
                       : "Getting location…"
-                    : copy.madadSend || "Send Madad SMS"}
+                    : copy.madadSend || (isHi ? "इमरजेंसी SMS भेजें" : "Send Emergency SMS")}
                 </span>
               </button>
 
@@ -2284,7 +2267,7 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
                 <p>
                   {isHi
                     ? "हाँ। Ask बॉक्स, दवाई की जानकारी और सभी 15 मुख्य गाइड इसी डिवाइस पर चलते हैं — एयरप्लेन मोड में भी सब काम करता है। सिर्फ़ फ़ोन कॉल के लिए नेटवर्क चाहिए।"
-                    : "Yes. Ask Suraksha, medicine profiles, Vitals logging, ASHA contacts, and all 15 guides run locally on your device — even in airplane mode."}
+                    : "Yes. Ask Suraksha, medicine profiles, Vitals logging, Doctor contacts, and all 15 guides run locally on your device — even in airplane mode."}
                 </p>
               </details>
 
@@ -2314,7 +2297,7 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
 
               <details className="faq-item">
                 <summary>
-                  <span>{isHi ? (I18N.hi?.q7 || "मदद SMS बिना इंटरनेट कैसे काम करता है?") : "How does Madad SMS work without data?"}</span>
+                  <span>{isHi ? (I18N.hi?.q7 || "इमरजेंसी SMS बिना इंटरनेट कैसे काम करता है?") : "How does Emergency SMS work without data?"}</span>
                   <ChevronDownIcon size={17} className="faq-chevron" />
                 </summary>
                 <p>
@@ -2389,80 +2372,6 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
         </div>
       </section>
 
-      {/* ================= GREEN READINESS BANNER + METRICS STRIP ================= */}
-      <section className="green-banner-section" data-reveal>
-        <div className="wrap">
-          <div className="green-cta-banner">
-            <div className="green-banner-content">
-              <h2>
-                {isHi
-                  ? "हर घर और गाँव के लिए हर वक्त तैयार मदद।"
-                  : "Always Stay Prepared for Home & Community Care."}
-              </h2>
-              <p>
-                {isHi
-                  ? "अपने परिवार का नंबर मदद SMS में सेव करें और गाँव की आशा कार्यकर्ता या डॉक्टर को अभी जोड़ें ताकि आपात स्थिति में एक भी सेकंड बर्बाद न हो।"
-                  : "Save your family contact in Madad SMS and store your village ASHA worker's number today so every second is covered offline."}
-              </p>
-              <div className="green-banner-actions">
-                <a href="#helplines" className="btn-dark-pill">
-                  <StethoscopeIcon size={15} />
-                  <span>{isHi ? "आशा नंबर सेव करें" : "Save ASHA Contact"}</span>
-                </a>
-                <a href="#madad" className="btn-dark-pill" style={{ background: "#FFFFFF", color: "var(--obs)" }}>
-                  <MapPinIcon size={15} />
-                  <span>{isHi ? "लोकेशन पिन करें" : "Pin GPS Location"}</span>
-                </a>
-              </div>
-            </div>
-
-            <div className="green-banner-media">
-              <img
-                src={clinicBannerImg}
-                alt={
-                  isHi
-                    ? "साफ़ और शांत प्राथमिक स्वास्थ्य केंद्र कक्ष"
-                    : "Calm sunlit primary health care consultation lounge"
-                }
-              />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="metrics-strip" data-reveal>
-        <div className="wrap metrics-4-grid">
-          <div className="metric-item">
-            <div className="metric-ic" aria-hidden="true"><MedicalCrossIcon size={20} /></div>
-            <div>
-              <b>15</b>
-              <span>{isHi ? "मुख्य आपात गाइड" : "Core First-Aid Guides"}</span>
-            </div>
-          </div>
-          <div className="metric-item">
-            <div className="metric-ic" aria-hidden="true"><PillIcon size={20} /></div>
-            <div>
-              <b>30+</b>
-              <span>{isHi ? "दवाई और लक्षण प्रोटोकॉल" : "Medicine Profiles"}</span>
-            </div>
-          </div>
-          <div className="metric-item">
-            <div className="metric-ic" aria-hidden="true"><CheckCircleIcon size={20} /></div>
-            <div>
-              <b>100%</b>
-              <span>{isHi ? "ऑफ़लाइन और मुफ़्त" : "Offline & Free Access"}</span>
-            </div>
-          </div>
-          <div className="metric-item">
-            <div className="metric-ic" aria-hidden="true"><PhoneCallIcon size={20} /></div>
-            <div>
-              <b>24/7</b>
-              <span>{isHi ? "112 और आशा डायल" : "ASHA & 112 Access"}</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* ================= PHONE BOTTOM QUICK-ACCESS NAVIGATION BAR ================= */}
       <nav className="mobile-bottom-nav no-print" aria-label="Mobile Quick Emergency Bar">
         <a href="#ask" className="mbn-item">
@@ -2471,7 +2380,7 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
         </a>
         <a href="#madad" className="mbn-item">
           <MessageSquareIcon size={18} />
-          <span>{isHi ? "मदद SMS" : "Madad"}</span>
+          <span>{isHi ? "इमरजेंसी" : "Emergency"}</span>
         </a>
         <a href="#guides" className="mbn-item">
           <MedicalCrossIcon size={18} />
@@ -2608,7 +2517,7 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
                 <p>
                   {isHi
                     ? "सुरक्षा भारत के लिए एक ऑफ़लाइन-फ़र्स्ट फ़र्स्ट-एड फ़ील्ड मैनुअल है। यह 15 मुख्य आपात स्थितियों व दवाई जानकारी के लिए साफ़, क्रमवार मदद देता है — हिंदी और अंग्रेज़ी में — सीधे आपके डिवाइस पर, बिना इंटरनेट, बिना लॉगिन और बिना इंतज़ार। किसी भी गंभीर आपात स्थिति में पहले 112 बुलाएँ।"
-                    : "Suraksha is an offline-first first-aid field manual for India. It gives clear, step-by-step guidance, tailored medicine details, GPS SOS SMS, and ASHA quick calling right on your device — with zero login and zero network dependency. Always dial 112 first in serious emergencies."}
+                    : "Suraksha is an offline-first first-aid field manual for India. It gives clear, step-by-step guidance, tailored medicine details, GPS SOS SMS, and doctor quick calling right on your device — with zero login and zero network dependency. Always dial 112 first in serious emergencies."}
                 </p>
               </div>
               <details open>

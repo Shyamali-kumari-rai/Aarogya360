@@ -61,9 +61,9 @@ export default function Footer({ onOpenAboutFaq }) {
           <div className="footer-col">
             <h4>{isHi ? "आपात टूल्स" : "Care Tools"}</h4>
             <ul>
-              <li><a href="#madad">{copy.nMadad || "Madad SOS SMS"}</a></li>
+              <li><a href="#madad">{copy.nMadad || "Emergency SOS SMS"}</a></li>
               <li><a href="#vitals">{copy.nVitals || "BP & Sugar Log"}</a></li>
-              <li><a href="#helplines">{copy.ashaHeading || "ASHA / Doctor Call"}</a></li>
+              <li><a href="#helplines">{copy.ashaHeading || "Local Doctor Call"}</a></li>
               <li><a href="#esanjeevani">{isHi ? "मुफ़्त डॉक्टर OPD" : "eSanjeevani OPD"}</a></li>
             </ul>
           </div>
