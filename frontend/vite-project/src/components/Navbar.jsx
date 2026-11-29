@@ -41,8 +41,15 @@ export default function Navbar() {
     const onKey = (e) => {
       if (e.key === "Escape") setMenuOpen(false);
     };
+    const onResize = () => {
+      if (window.innerWidth >= 1024) setMenuOpen(false);
+    };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("resize", onResize);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("resize", onResize);
+    };
   }, []);
 
   const navItems = [
@@ -119,7 +126,7 @@ export default function Navbar() {
             <MedicalCrossIcon size={19} />
           </span>
           <span className="brand-text">
-            Suraksha<span className="brand-dot">.</span>
+            Aarogya360
           </span>
         </a>
 
@@ -196,6 +203,14 @@ export default function Navbar() {
       {menuOpen && (
         <div className="mobile-drawer" role="navigation" aria-label="Mobile Menu">
           <div className="wrap mobile-drawer-inner">
+            <div className={`mobile-drawer-status ${isOnline ? "is-online" : "is-offline"}`}>
+              <span className="status-dot" aria-hidden="true"></span>
+              <span>
+                {isOnline
+                  ? (copy.onlineReady || "Online Ready • Hybrid AI")
+                  : (copy.offlineReady || "Offline Ready • 15 Protocols Active")}
+              </span>
+            </div>
             <div className="mobile-drawer-links">
               {navItems.map((item) => (
                 <a

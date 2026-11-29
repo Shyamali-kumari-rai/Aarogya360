@@ -57,8 +57,8 @@ const GUIDE_CAT_GROUPS = {
 
 const TESTIMONIALS = [
   {
-    en: "When my neighbour fainted during power cuts with zero mobile tower signal, Suraksha gave us clear step-by-step low-sugar first aid in Hindi and let us call our local doctor in one tap.",
-    hi: "जब बिजली जाने और नेटवर्क न होने पर मेरे पड़ोसी को चक्कर आया, तब सुरक्षा ने हिंदी में साफ़ स्टेप्स दिखाए और एक टैप में स्थानीय डॉक्टर को कॉल करवा दिया।",
+    en: "When my neighbour fainted during power cuts with zero mobile tower signal, Aarogya360 gave us clear step-by-step low-sugar first aid in Hindi and let us call our local doctor in one tap.",
+    hi: "जब बिजली जाने और नेटवर्क न होने पर मेरे पड़ोसी को चक्कर आया, तब आरोग्य360 ने हिंदी में साफ़ स्टेप्स दिखाए और एक टैप में स्थानीय डॉक्टर को कॉल करवा दिया।",
     name: "Rajeshwar Verma",
     nameHi: "राजेश्वर वर्मा",
     role: "Community Responder, Satna MP",
@@ -128,7 +128,7 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
           }
         });
       },
-      { threshold: 0.08, rootMargin: "0px 0px -24px 0px" }
+      { threshold: 0.01, rootMargin: "0px 0px 40px 0px" }
     );
     els.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
@@ -715,8 +715,8 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
       return;
     }
     const summaryText = isHi
-      ? "सुरक्षा एक ऑफ़लाइन फ़र्स्ट-एड AI है। बिना इंटरनेट भी आप 15 मुख्य आपात गाइड, दवाई की जानकारी, और स्थानीय डॉक्टर या 112 पर तुरंत कॉल कर सकते हैं।"
-      : "Suraksha is an offline-first emergency care guide. Even without internet, you can search 15 critical protocols, see tailored medicine names and side effects, send GPS SMS alerts, and dial your local doctor or 112 in one tap.";
+      ? "आरोग्य360 एक ऑफ़लाइन फ़र्स्ट-एड AI है। बिना इंटरनेट भी आप 15 मुख्य आपात गाइड, दवाई की जानकारी, और स्थानीय डॉक्टर या 112 पर तुरंत कॉल कर सकते हैं।"
+      : "Aarogya360 is an offline-first emergency care guide. Even without internet, you can search 15 critical protocols, see tailored medicine names and side effects, send GPS SMS alerts, and dial your local doctor or 112 in one tap.";
     const utter = new SpeechSynthesisUtterance(summaryText);
     utter.lang = isHi ? "hi-IN" : "en-IN";
     utter.rate = 0.95;
@@ -724,13 +724,13 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
     utter.onerror = () => setIsSpeaking(false);
     window.speechSynthesis.speak(utter);
     setIsSpeaking(true);
-    showToast(isHi ? "सुरक्षा परिचय सुनें…" : "Playing audio overview…");
+    showToast(isHi ? "आरोग्य360 परिचय सुनें…" : "Playing audio overview…");
   };
 
   // Copy Steps to Clipboard
   const handleCopySteps = (guide) => {
     const st = getGuideSteps(guide);
-    const txt = `Suraksha — ${getGuideTitle(guide)}\n${getGuideTitle(guide)}. ${st.map((s, i) => `${i + 1}. ${s}`).join("\n")}\n\nDo NOT: ${getGuideDont(guide)}\n\nIn serious emergency, call 112 immediately.`;
+    const txt = `Aarogya360 — ${getGuideTitle(guide)}\n${getGuideTitle(guide)}. ${st.map((s, i) => `${i + 1}. ${s}`).join("\n")}\n\nDo NOT: ${getGuideDont(guide)}\n\nIn serious emergency, call 112 immediately.`;
 
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(txt).then(
@@ -878,7 +878,7 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
     if (madadLandmark && madadLandmark.trim()) {
       msg += `\nLandmark: ${madadLandmark.trim()}`;
     }
-    msg += "\n— Suraksha Emergency Alert";
+    msg += "\n— Aarogya360 Emergency Alert";
 
     const waPhone = recipient ? formatWhatsAppPhone(recipient.phone) : "";
     const waUrl = waPhone
@@ -930,7 +930,7 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
       if (madadLandmark && madadLandmark.trim()) {
         msg += `\nLandmark: ${madadLandmark.trim()}`;
       }
-      msg += "\n— Suraksha Emergency SMS";
+      msg += "\n— Aarogya360 Emergency SMS";
 
       const href = `sms:${numbers}?&body=${encodeURIComponent(msg)}`;
       setMadadStatus(
@@ -1033,12 +1033,12 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
 
             <p className="hero-lead">
               {copy.lead ||
-                "Suraksha — offline-first medical care companion for India. Ask in Hindi, Hinglish, or English to get verified emergency steps, medicine guidance, and local doctor calling without internet."}
+                "Aarogya360 — offline-first medical care companion for India. Ask in Hindi, Hinglish, or English to get verified emergency steps, medicine guidance, and local doctor calling without internet."}
             </p>
 
             <div className="hero-ctas">
               <a href="#ask" className="cta-lime">
-                <span>{isHi ? "सुरक्षा से पूछें" : "Ask Suraksha"}</span>
+                <span>{isHi ? "आरोग्य360 से पूछें" : "Ask Aarogya360"}</span>
                 <ArrowRightIcon size={16} />
               </a>
               <a href="#guides" className="cta-outline-dark">
@@ -1048,7 +1048,7 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
                 type="button"
                 className="cta-play-circle"
                 onClick={handleHeroVoiceOverview}
-                aria-label={isHi ? "परिचय सुनें" : "Listen to Suraksha overview"}
+                aria-label={isHi ? "परिचय सुनें" : "Listen to Aarogya360 overview"}
                 title={isHi ? "परिचय सुनें" : "Listen to audio overview"}
               >
                 {isSpeaking ? <StopSquareIcon size={15} /> : <PlayIcon size={16} />}
@@ -1089,7 +1089,8 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
                 <StethoscopeIcon size={20} strokeWidth={2.1} />
               </div>
               <div className="hero-floating-text">
-                <strong>{isHi ? "आपका स्वास्थ्य हमारी प्राथमिकता" : "Your Health Our Priority"}</strong>
+                <strong>{isHi ? "तुरंत फ़र्स्ट-एड सहायता" : "Instant First-Aid Help"}</strong>
+                <span>{isHi ? "आपका स्वास्थ्य, हमारी प्राथमिकता।" : "Your Health, Our Priority."}</span>
               </div>
             </div>
           </div>
@@ -1112,7 +1113,7 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
                 <span className="shield" aria-hidden="true">
                   <MedicalCrossIcon size={17} />
                 </span>
-                <span>{copy.askTitle || "Ask Suraksha"}</span>
+                <span>{copy.askTitle || "Ask Aarogya360"}</span>
               </span>
               <span className="pill-status">
                 <span className="status-dot" aria-hidden="true"></span>
@@ -1389,7 +1390,7 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
                 {aiResponse && (
                   <div className="ai-response-box">
                     <div className="ai-response-header">
-                      <span className="ai-response-title">Suraksha AI Guidance</span>
+                      <span className="ai-response-title">Aarogya360 AI Guidance</span>
                       <span className={aiResponse.badgeClass}>{aiResponse.badgeText}</span>
                     </div>
                     <p className="ai-response-text" style={{ whiteSpace: "pre-wrap" }}>
@@ -1403,8 +1404,8 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
                 <h3>
                   {aiLoading
                     ? isHi
-                      ? "सुरक्षा AI से जवाब लाया जा रहा है..."
-                      : "Asking Suraksha AI..."
+                      ? "आरोग्य360 AI से जवाब लाया जा रहा है..."
+                      : "Asking Aarogya360 AI..."
                     : aiResponse
                     ? isHi
                       ? `AI सहायता: "${noMatchQuery}"`
@@ -1474,7 +1475,7 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
                 {aiLoading && !aiResponse && (
                   <div className="ai-response-box">
                     <p className="ai-response-text">
-                      {isHi ? "सुरक्षा AI मार्गदर्शन तैयार कर रहा है…" : "Preparing Suraksha first-aid guidance…"}
+                      {isHi ? "आरोग्य360 AI मार्गदर्शन तैयार कर रहा है…" : "Preparing Aarogya360 first-aid guidance…"}
                     </p>
                   </div>
                 )}
@@ -1482,7 +1483,7 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
                 {aiResponse && (
                   <div className="ai-response-box">
                     <div className="ai-response-header">
-                      <span className="ai-response-title">Suraksha AI Guidance</span>
+                      <span className="ai-response-title">Aarogya360 AI Guidance</span>
                       <span className={aiResponse.badgeClass}>{aiResponse.badgeText}</span>
                     </div>
                     <p className="ai-response-text" style={{ whiteSpace: "pre-wrap" }}>
@@ -1546,7 +1547,7 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
               <h3>{copy.r1t || "Works 24/7, Fully Offline"}</h3>
               <p>
                 {copy.r1p ||
-                  "No mobile signal in a village, highway, or basement? Suraksha answers in seconds because verified protocols live right on your device."}
+                  "No mobile signal in a village, highway, or basement? Aarogya360 answers in seconds because verified protocols live right on your device."}
               </p>
             </div>
             <a href="#guides" className="pillar-link">
@@ -1568,7 +1569,7 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
               </p>
             </div>
             <a href="#ask" className="pillar-link">
-              <span>{isHi ? "AI से पूछें" : "Try Ask Suraksha"}</span>
+              <span>{isHi ? "AI से पूछें" : "Try Ask Aarogya360"}</span>
               <ArrowRightIcon size={15} />
             </a>
           </div>
@@ -1614,7 +1615,7 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
           </div>
 
           <div className="split-content">
-            <span className="kicker">{isHi ? "सुरक्षा क्यों चुनें" : "WHY SURAKSHA"}</span>
+            <span className="kicker">{isHi ? "आरोग्य360 क्यों चुनें" : "WHY AAROGYA360"}</span>
             <h2>
               {isHi
                 ? "सरल, भरोसेमंद मार्गदर्शन। जब हर सेकंड कीमती हो।"
@@ -1696,8 +1697,8 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
                 <p>
                   {copy.st2p ||
                     (isHi
-                      ? "सुरक्षा आपको साफ़, क्रमवार फ़र्स्ट-एड दिखाती है — क्या करना है और क्या नहीं करना है।"
-                      : "Suraksha shows you simple, step-by-step first-aid — what to do, and what NOT to do.")}
+                      ? "आरोग्य360 आपको साफ़, क्रमवार फ़र्स्ट-एड दिखाती है — क्या करना है और क्या नहीं करना है।"
+                      : "Aarogya360 shows you simple, step-by-step first-aid — what to do, and what NOT to do.")}
                 </p>
               </div>
               <span className="srv-arrow">
@@ -1954,7 +1955,7 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
               {aiResponse && (
                 <div className="ai-response-box">
                   <div className="ai-response-header">
-                    <span className="ai-response-title">Suraksha AI Guidance</span>
+                    <span className="ai-response-title">Aarogya360 AI Guidance</span>
                     <span className={aiResponse.badgeClass}>{aiResponse.badgeText}</span>
                   </div>
                   <p className="ai-response-text" style={{ whiteSpace: "pre-wrap" }}>
@@ -2261,13 +2262,13 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
             <div className="faq-accordion-list">
               <details className="faq-item" open>
                 <summary>
-                  <span>{isHi ? (I18N.hi?.q1 || "क्या सुरक्षा सच में बिना इंटरनेट के काम करती है?") : "Does Suraksha really work without internet?"}</span>
+                  <span>{isHi ? (I18N.hi?.q1 || "क्या आरोग्य360 सच में बिना इंटरनेट के काम करती है?") : "Does Aarogya360 really work without internet?"}</span>
                   <ChevronDownIcon size={17} className="faq-chevron" />
                 </summary>
                 <p>
                   {isHi
                     ? "हाँ। Ask बॉक्स, दवाई की जानकारी और सभी 15 मुख्य गाइड इसी डिवाइस पर चलते हैं — एयरप्लेन मोड में भी सब काम करता है। सिर्फ़ फ़ोन कॉल के लिए नेटवर्क चाहिए।"
-                    : "Yes. Ask Suraksha, medicine profiles, Vitals logging, Doctor contacts, and all 15 guides run locally on your device — even in airplane mode."}
+                    : "Yes. Ask Aarogya360, medicine profiles, Vitals logging, Doctor contacts, and all 15 guides run locally on your device — even in airplane mode."}
                 </p>
               </details>
 
@@ -2285,13 +2286,13 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
 
               <details className="faq-item">
                 <summary>
-                  <span>{isHi ? (I18N.hi?.q3 || "क्या सुरक्षा डॉक्टर की जगह लेती है?") : "Does Suraksha replace a qualified doctor?"}</span>
+                  <span>{isHi ? (I18N.hi?.q3 || "क्या आरोग्य360 डॉक्टर की जगह लेती है?") : "Does Aarogya360 replace a qualified doctor?"}</span>
                   <ChevronDownIcon size={17} className="faq-chevron" />
                 </summary>
                 <p>
                   {isHi
-                    ? (I18N.hi?.a3 || "नहीं। सुरक्षा डॉक्टर या एम्बुलेंस आने से पहले शुरुआती मिनटों की फ़र्स्ट-एड मदद देती है। किसी भी गंभीर स्थिति में तुरंत 112 बुलाएँ।")
-                    : "No. Suraksha guides you safely through the first critical minutes before a clinician reaches you. In serious emergencies, always dial 112 first."}
+                    ? (I18N.hi?.a3 || "नहीं। आरोग्य360 डॉक्टर या एम्बुलेंस आने से पहले शुरुआती मिनटों की फ़र्स्ट-एड मदद देती है। किसी भी गंभीर स्थिति में तुरंत 112 बुलाएँ।")
+                    : "No. Aarogya360 guides you safely through the first critical minutes before a clinician reaches you. In serious emergencies, always dial 112 first."}
                 </p>
               </details>
 
@@ -2510,22 +2511,22 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
             <div className="faqwrap">
               <div className="sec-head" style={{ marginBottom: "18px", paddingTop: "4px" }}>
                 <h2 id="aboutFaqHeading">{copy.faqH || "About & FAQ"}</h2>
-                <p>{copy.aboutSub || "What Suraksha is, how it works offline, and answers to common questions."}</p>
+                <p>{copy.aboutSub || "What Aarogya360 is, how it works offline, and answers to common questions."}</p>
               </div>
               <div className="about-card">
-                <h3>{copy.aboutT || "About Suraksha"}</h3>
+                <h3>{copy.aboutT || "About Aarogya360"}</h3>
                 <p>
                   {isHi
-                    ? "सुरक्षा भारत के लिए एक ऑफ़लाइन-फ़र्स्ट फ़र्स्ट-एड फ़ील्ड मैनुअल है। यह 15 मुख्य आपात स्थितियों व दवाई जानकारी के लिए साफ़, क्रमवार मदद देता है — हिंदी और अंग्रेज़ी में — सीधे आपके डिवाइस पर, बिना इंटरनेट, बिना लॉगिन और बिना इंतज़ार। किसी भी गंभीर आपात स्थिति में पहले 112 बुलाएँ।"
-                    : "Suraksha is an offline-first first-aid field manual for India. It gives clear, step-by-step guidance, tailored medicine details, GPS SOS SMS, and doctor quick calling right on your device — with zero login and zero network dependency. Always dial 112 first in serious emergencies."}
+                    ? "आरोग्य360 भारत के लिए एक ऑफ़लाइन-फ़र्स्ट फ़र्स्ट-एड फ़ील्ड मैनुअल है। यह 15 मुख्य आपात स्थितियों व दवाई जानकारी के लिए साफ़, क्रमवार मदद देता है — हिंदी और अंग्रेज़ी में — सीधे आपके डिवाइस पर, बिना इंटरनेट, बिना लॉगिन और बिना इंतज़ार। किसी भी गंभीर आपात स्थिति में पहले 112 बुलाएँ।"
+                    : "Aarogya360 is an offline-first first-aid field manual for India. It gives clear, step-by-step guidance, tailored medicine details, GPS SOS SMS, and doctor quick calling right on your device — with zero login and zero network dependency. Always dial 112 first in serious emergencies."}
                 </p>
               </div>
               <details open>
-                <summary>{isHi ? (I18N.hi?.q1 || "क्या सुरक्षा सच में बिना इंटरनेट के काम करती है?") : "Does Suraksha really work without internet?"}</summary>
+                <summary>{isHi ? (I18N.hi?.q1 || "क्या आरोग्य360 सच में बिना इंटरनेट के काम करती है?") : "Does Aarogya360 really work without internet?"}</summary>
                 <p>
                   {isHi
                     ? "हाँ। Ask बॉक्स और सभी गाइड इसी डिवाइस पर चलते हैं — पेज लोड होने के बाद एयरप्लेन मोड में भी सब काम करता है।"
-                    : "Yes. Ask Suraksha and all protocols run on-device — switch to airplane mode anytime and everything continues working."}
+                    : "Yes. Ask Aarogya360 and all protocols run on-device — switch to airplane mode anytime and everything continues working."}
                 </p>
               </details>
               <details>
@@ -2537,11 +2538,11 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
                 </p>
               </details>
               <details>
-                <summary>{isHi ? (I18N.hi?.q3 || "क्या सुरक्षा डॉक्टर की जगह लेती है?") : "Does Suraksha replace a doctor?"}</summary>
+                <summary>{isHi ? (I18N.hi?.q3 || "क्या आरोग्य360 डॉक्टर की जगह लेती है?") : "Does Aarogya360 replace a doctor?"}</summary>
                 <p>
                   {isHi
-                    ? (I18N.hi?.a3 || "नहीं। सुरक्षा मदद पहुँचने से पहले शुरुआती मिनटों की सुरक्षित देखभाल बताती है। गंभीर स्थिति में हमेशा पहले 112 बुलाएँ।")
-                    : "No. Suraksha helps during the first minutes before medical professionals reach you. Always dial 112 or visit a hospital for serious illness or trauma."}
+                    ? (I18N.hi?.a3 || "नहीं। आरोग्य360 मदद पहुँचने से पहले शुरुआती मिनटों की सुरक्षित देखभाल बताती है। गंभीर स्थिति में हमेशा पहले 112 बुलाएँ।")
+                    : "No. Aarogya360 helps during the first minutes before medical professionals reach you. Always dial 112 or visit a hospital for serious illness or trauma."}
                 </p>
               </details>
               <details>

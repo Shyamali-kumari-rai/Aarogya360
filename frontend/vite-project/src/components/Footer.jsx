@@ -27,7 +27,7 @@ export default function Footer({ onOpenAboutFaq }) {
                 <MedicalCrossIcon size={18} />
               </span>
               <span className="brand-text">
-                Suraksha<span className="brand-dot">.</span>
+                Aarogya360
               </span>
             </a>
             <p className="footer-tagline">
@@ -50,7 +50,7 @@ export default function Footer({ onOpenAboutFaq }) {
           <div className="footer-col">
             <h4>{isHi ? "त्वरित लिंक" : "Quick Links"}</h4>
             <ul>
-              <li><a href="#ask">{copy.n1 || "Ask Suraksha AI"}</a></li>
+              <li><a href="#ask">{copy.n1 || "Ask Aarogya360 AI"}</a></li>
               <li><a href="#guides">{copy.n2 || "Emergency Guides"}</a></li>
               <li><a href="#how">{copy.n3 || "How It Works"}</a></li>
               <li><a href="#faq">{isHi ? "आम सवाल" : "FAQ & Guidance"}</a></li>

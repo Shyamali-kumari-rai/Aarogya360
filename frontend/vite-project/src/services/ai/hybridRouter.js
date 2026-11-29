@@ -101,4 +101,5 @@ export async function askSurakshaHybrid(query, options = {}) {
   };
 }
 
-export default askSurakshaHybrid;
+export const askAarogya360Hybrid = askSurakshaHybrid;
+export default askAarogya360Hybrid;

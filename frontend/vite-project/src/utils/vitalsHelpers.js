@@ -161,7 +161,7 @@ export function formatVitalsSummaryText(readings, activeTab, copy, isHi) {
       })${tagsStr}`;
     });
     return [
-      `🩺 Suraksha — ${copy.vitalsTabBP || "Blood Pressure"} (${subset.length} readings)`,
+      `🩺 Aarogya360 — ${copy.vitalsTabBP || "Blood Pressure"} (${subset.length} readings)`,
       `Average: ${avgSys}/${avgDia} mmHg`,
       "",
       ...lines,
@@ -187,7 +187,7 @@ export function formatVitalsSummaryText(readings, activeTab, copy, isHi) {
     }${tagsStr}`;
   });
   return [
-    `🩺 Suraksha — ${copy.vitalsTabSugar || "Blood Sugar"} (${subset.length} readings)`,
+    `🩺 Aarogya360 — ${copy.vitalsTabSugar || "Blood Sugar"} (${subset.length} readings)`,
     `Average: ${avg} mg/dL | Lowest: ${min} | Highest: ${max}`,
     "",
     ...lines,
