@@ -10,6 +10,17 @@ import {
   formatReadingDateTime,
   formatVitalsSummaryText
 } from "../utils/vitalsHelpers";
+import {
+  HeartPulseIcon,
+  DropletIcon,
+  PlusIcon,
+  AlertTriangleIcon,
+  PhoneCallIcon,
+  StethoscopeIcon,
+  CopyIcon,
+  PrinterIcon,
+  CheckIcon
+} from "./Icons";
 
 const TAG_OPTIONS = [
   { key: "meds_taken", copyKey: "vitalsTagMeds", fallback: "Took medicine" },
@@ -402,7 +413,8 @@ export default function VitalsTracker({ lang, copy, onToast }) {
               setJustSavedCritical(null);
             }}
           >
-            🩺 {copy.vitalsTabBP || "Blood Pressure"}
+            <HeartPulseIcon size={17} />
+            <span>{copy.vitalsTabBP || "Blood Pressure"}</span>
           </button>
           <button
             type="button"
@@ -415,7 +427,8 @@ export default function VitalsTracker({ lang, copy, onToast }) {
               setJustSavedCritical(null);
             }}
           >
-            🩸 {copy.vitalsTabSugar || "Blood Sugar"}
+            <DropletIcon size={17} />
+            <span>{copy.vitalsTabSugar || "Blood Sugar"}</span>
           </button>
         </div>
 
@@ -522,8 +535,8 @@ export default function VitalsTracker({ lang, copy, onToast }) {
                       className={`vitals-tag-chip ${active ? "on" : ""}`}
                       onClick={() => toggleTag(t.key)}
                     >
-                      {active ? "✓ " : "+ "}
-                      {copy[t.copyKey] || t.fallback}
+                      {active ? <CheckIcon size={13} /> : <PlusIcon size={13} />}
+                      <span>{copy[t.copyKey] || t.fallback}</span>
                     </button>
                   );
                 })}
@@ -532,7 +545,8 @@ export default function VitalsTracker({ lang, copy, onToast }) {
           </div>
 
           <button type="submit" className="vitals-save-btn">
-            ✚ {copy.vitalsSaveBtn || "Save Reading"}
+            <PlusIcon size={18} />
+            <span>{copy.vitalsSaveBtn || "Save Reading"}</span>
           </button>
         </form>
 
@@ -540,7 +554,9 @@ export default function VitalsTracker({ lang, copy, onToast }) {
         {criticalReading && (
           <div className="vitals-critical-banner no-print" role="alert">
             <div className="vitals-critical-head">
-              <span className="vitals-critical-icon" aria-hidden="true">🚨</span>
+              <span className="vitals-critical-icon" aria-hidden="true">
+                <AlertTriangleIcon size={24} />
+              </span>
               <div>
                 <strong>
                   {criticalReading.type === "bp"
@@ -561,15 +577,18 @@ export default function VitalsTracker({ lang, copy, onToast }) {
             </div>
             <div className="vitals-critical-actions">
               <a className="btn red" href="tel:112">
-                📞 {copy.call || "Call 112"}
+                <PhoneCallIcon size={16} />
+                <span>{copy.call || "Call 112"}</span>
               </a>
               {primaryAsha ? (
                 <a className="btn solid" href={`tel:${primaryAsha.phone}`}>
-                  🩺 {copy.ashaQuickCallPrefix || "Call ASHA / Doctor"} ({primaryAsha.name})
+                  <StethoscopeIcon size={16} />
+                  <span>{copy.ashaQuickCallPrefix || "Call ASHA / Doctor"} ({primaryAsha.name})</span>
                 </a>
               ) : (
                 <a className="btn" href="#helplines">
-                  🩺 {copy.ashaQuickCallPrefix || "Call ASHA / Doctor"}
+                  <StethoscopeIcon size={16} />
+                  <span>{copy.ashaQuickCallPrefix || "Call ASHA / Doctor"}</span>
                 </a>
               )}
             </div>
@@ -847,10 +866,12 @@ export default function VitalsTracker({ lang, copy, onToast }) {
           {/* 5. Doctor Sharing & Clinic Print */}
           <div className="vitals-share-actions no-print">
             <button type="button" className="btn solid" onClick={handleCopySummary}>
-              ⧉ {copy.vitalsCopyBtn || "Copy for Doctor / WhatsApp"}
+              <CopyIcon size={16} />
+              <span>{copy.vitalsCopyBtn || "Copy for Doctor / WhatsApp"}</span>
             </button>
             <button type="button" className="btn" onClick={handlePrintSheet}>
-              🖨 {copy.vitalsPrintBtn || "Print Clinic Sheet"}
+              <PrinterIcon size={16} />
+              <span>{copy.vitalsPrintBtn || "Print Clinic Sheet"}</span>
             </button>
           </div>
         </div>
@@ -878,7 +899,10 @@ export default function VitalsTracker({ lang, copy, onToast }) {
                             : `${r.value} mg/dL`}
                         </strong>
                         {r.type === "bp" && r.pulse && (
-                          <span className="vitals-pulse-badge">♥ {r.pulse} BPM</span>
+                          <span className="vitals-pulse-badge">
+                            <HeartPulseIcon size={12} />
+                            <span>{r.pulse} BPM</span>
+                          </span>
                         )}
                         {r.type === "sugar" && (
                           <span className="vitals-meal-badge">
