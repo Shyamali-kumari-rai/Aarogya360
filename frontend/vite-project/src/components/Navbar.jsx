@@ -14,6 +14,22 @@ export default function Navbar() {
   const isHi = lang === "hi";
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [isOnline, setIsOnline] = useState(() =>
+    typeof navigator !== "undefined" ? navigator.onLine : true
+  );
+
+  useEffect(() => {
+    const handleOnline = () => setIsOnline(true);
+    const handleOffline = () => setIsOnline(false);
+
+    window.addEventListener("online", handleOnline);
+    window.addEventListener("offline", handleOffline);
+
+    return () => {
+      window.removeEventListener("online", handleOnline);
+      window.removeEventListener("offline", handleOffline);
+    };
+  }, []);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 18);
@@ -44,28 +60,52 @@ export default function Navbar() {
       <div className="top-util-bar">
         <div className="wrap top-util-inner">
           <div className="top-util-left">
-            <span className="pill-status">
+            <span
+              className={`pill-status ${isOnline ? "is-online" : "is-offline"}`}
+              title={
+                isOnline
+                  ? (copy.utilStatusOnlineTip || "Online Ready • Hybrid AI + Offline Protocols active")
+                  : (copy.utilStatusOfflineTip || "Offline Ready • On-Device Gemini Nano + 15 Offline Protocols active")
+              }
+              role="status"
+              aria-live="polite"
+            >
               <span className="status-dot" aria-hidden="true"></span>
-              <span>{copy.ready || "OFFLINE READY"}</span>
+              <span>
+                {isOnline
+                  ? (copy.onlineReady || "ONLINE READY")
+                  : (copy.offlineReady || "OFFLINE READY")}
+              </span>
             </span>
           </div>
           <div className="top-util-right">
-            <a href="tel:112" className="util-item">
+            <a
+              href="tel:112"
+              className="util-item"
+              title={isHi ? "112 राष्ट्रीय आपातकालीन नंबर पर कॉल करें" : "Call 112 National Emergency Helpline"}
+            >
               <span className="util-ic" aria-hidden="true">
                 <PhoneCallIcon size={14} />
               </span>
               <span>
-                <small>{isHi ? "आपात हेल्पलाइन" : "Emergency 24/7"}</small>
-                <strong>112 &bull; 108</strong>
+                <small>{copy.utilEmergEyebrow || (isHi ? "24×7 आपात मदद" : "24×7 Emergency")}</small>
+                <strong>{copy.utilEmergValue || (isHi ? "112 या 108 कॉल करें" : "Tap 112 or 108")}</strong>
               </span>
             </a>
-            <div className="util-item">
+            <div
+              className="util-item"
+              title={
+                isHi
+                  ? "ऑन-डिवाइस जेमिनी नैनो और ऑफ़लाइन ट्रायज द्वारा तुरंत आपात सहायता"
+                  : "Zero-wait instant emergency steps powered by on-device Gemini Nano & offline triage"
+              }
+            >
               <span className="util-ic" aria-hidden="true">
                 <ClockIcon size={14} />
               </span>
               <span>
-                <small>{isHi ? "ऑन-डिवाइस सहायता" : "On-Device Mode"}</small>
-                <strong>{isHi ? "0 KB इंटरनेट" : "Works 100% Offline"}</strong>
+                <small>{copy.utilEngineEyebrow || (isHi ? "तुरंत फ़र्स्ट-एड" : "Instant First Aid")}</small>
+                <strong>{copy.utilEngineValue || (isHi ? "बिना इंटरनेट भी" : "Even Offline")}</strong>
               </span>
             </div>
           </div>
@@ -92,9 +132,26 @@ export default function Navbar() {
         </nav>
 
         <div className="nav-actions">
-          <span className="mobile-status-pill" aria-label={copy.ready || "Offline Ready"}>
+          <span
+            className={`mobile-status-pill ${isOnline ? "is-online" : "is-offline"}`}
+            title={
+              isOnline
+                ? (copy.utilStatusOnlineTip || "Online Ready • Hybrid AI + Offline Protocols active")
+                : (copy.utilStatusOfflineTip || "Offline Ready • On-Device Gemini Nano + 15 Offline Protocols active")
+            }
+            aria-label={
+              isOnline
+                ? (copy.onlineReady || "ONLINE READY")
+                : (copy.offlineReady || "OFFLINE READY")
+            }
+            role="status"
+          >
             <span className="status-dot" aria-hidden="true"></span>
-            <span className="mobile-status-txt">{isHi ? "ऑफ़लाइन" : "Offline Ready"}</span>
+            <span className="mobile-status-txt">
+              {isOnline
+                ? (isHi ? "ऑनलाइन तैयार" : "Online Ready")
+                : (isHi ? "ऑफ़लाइन तैयार" : "Offline Ready")}
+            </span>
           </span>
 
           <div className="lang" role="group" aria-label="Language selection">
