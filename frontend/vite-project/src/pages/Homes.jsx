@@ -4,6 +4,13 @@ import { GUIDES, I18N } from "../utils/data";
 import { ALL_ASK_PROTOCOLS, getMedicineProfile } from "../utils/askProtocols";
 import { findBestMatches, scoreGuide } from "../utils/voiceMatcher";
 import { askSurakshaHybrid } from "../services/ai/hybridRouter";
+import {
+  EMERGENCY_SMS_TEMPLATES,
+  DEFAULT_PREVIEW_COORDS,
+  formatEmergencyAlertMessage,
+  loadSavedSmsTemplate,
+  saveSmsTemplate
+} from "../utils/emergencyTemplates";
 import MadadLocationTracker from "../components/MadadLocationTracker";
 import AshaDoctorCard from "../components/AshaDoctorCard";
 import AshaDoctorModal from "../components/AshaDoctorModal";
@@ -53,6 +60,13 @@ const GUIDE_CAT_GROUPS = {
   trauma: ["bite", "burn", "wound", "bone", "eye"],
   critical: ["airway", "heart", "neuro", "metabolic"],
   hazards: ["heat", "electric", "water", "poison"]
+};
+
+const SMS_TEMPLATE_ICONS = {
+  general: BeaconAlertIcon,
+  medical: HeartPulseIcon,
+  accident: AlertTriangleIcon,
+  unsafe: ShieldPulseIcon
 };
 
 const TESTIMONIALS = [
@@ -825,6 +839,15 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
     }
   });
 
+  const [selectedSmsTemplate, setSelectedSmsTemplate] = useState(() =>
+    loadSavedSmsTemplate()
+  );
+
+  const handleSelectSmsTemplate = (templateId) => {
+    setSelectedSmsTemplate(templateId);
+    saveSmsTemplate(templateId);
+  };
+
   const handleSetMadadLocation = (coords) => {
     setMadadLocation(coords);
     try {
@@ -905,19 +928,15 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
 
   const handleSendWhatsApp = (targetContact = null) => {
     const recipient = targetContact || madadContacts[0] || null;
-    const lat = madadLocation?.lat != null ? madadLocation.lat.toFixed(6) : null;
-    const lng = madadLocation?.lng != null ? madadLocation.lng.toFixed(6) : null;
+    const lat = madadLocation?.lat != null ? madadLocation.lat : null;
+    const lng = madadLocation?.lng != null ? madadLocation.lng : null;
 
-    let msg = "EMERGENCY ALERT\nMain yahan hoon, please help!";
-    if (lat !== null && lng !== null) {
-      msg += `\nLive Location: https://maps.google.com/?q=${lat},${lng}`;
-    } else {
-      msg += "\nLocation link: Please call me right now to check where I am.";
-    }
-    if (madadLandmark && madadLandmark.trim()) {
-      msg += `\nLandmark: ${madadLandmark.trim()}`;
-    }
-    msg += "\n— Aarogya360 Emergency Alert";
+    const msg = formatEmergencyAlertMessage({
+      templateId: selectedSmsTemplate,
+      lat,
+      lng,
+      landmark: madadLandmark
+    });
 
     const waPhone = recipient ? formatWhatsAppPhone(recipient.phone) : "";
     const waUrl = waPhone
@@ -960,16 +979,12 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
     const finishSMS = (lat, lng) => {
       setMadadSending(false);
       const numbers = madadContacts.map((c) => c.phone).join(",");
-      let msg = "Emergency alert, main yahan hoon";
-      if (lat !== null && lng !== null) {
-        msg += `\nMeri location: https://maps.google.com/?q=${lat},${lng}`;
-      } else {
-        msg += "\n(Meri location nahi mil payi — please mujhe call karke poochhein main kahan hoon)";
-      }
-      if (madadLandmark && madadLandmark.trim()) {
-        msg += `\nLandmark: ${madadLandmark.trim()}`;
-      }
-      msg += "\n— Aarogya360 Emergency SMS";
+      const msg = formatEmergencyAlertMessage({
+        templateId: selectedSmsTemplate,
+        lat,
+        lng,
+        landmark: madadLandmark
+      });
 
       const href = `sms:${numbers}?&body=${encodeURIComponent(msg)}`;
       setMadadStatus(
@@ -1044,6 +1059,16 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
   const activeGuideObj = DIRECTORY_GUIDES.find((g) => g.id === currentGuideId) || null;
   const activeAskObj = ALL_ASK_PROTOCOLS.find((g) => g.id === currentAskId) || null;
   const activeTestiObj = TESTIMONIALS[activeTestimonial] || TESTIMONIALS[0];
+
+  const hasLiveCoords =
+    madadLocation && madadLocation.lat != null && madadLocation.lng != null;
+  const previewCoords = hasLiveCoords ? madadLocation : DEFAULT_PREVIEW_COORDS;
+  const liveSmsPreview = formatEmergencyAlertMessage({
+    templateId: selectedSmsTemplate,
+    lat: previewCoords.lat,
+    lng: previewCoords.lng,
+    landmark: madadLandmark
+  });
 
   return (
     <main id="top">
@@ -2106,6 +2131,83 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
               setLandmark={handleSetMadadLandmark}
               onToast={showToast}
             />
+
+            {/* Choose Emergency Message (4 Ready Templates + Live Preview) */}
+            <fieldset className="madad-msg-picker">
+              <legend className="visually-hidden">
+                {isHi ? "आपातकालीन संदेश चुनें" : "Choose Emergency Message"}
+              </legend>
+
+              <div className="madad-msg-head">
+                <div className="madad-msg-title-wrap">
+                  <span className="madad-msg-title">
+                    {isHi ? "आपातकालीन संदेश चुनें" : "Choose Emergency Message"}
+                  </span>
+                  <span className="madad-msg-sub">
+                    {isHi
+                      ? "नीचे से 1 स्थिति चुनें — SMS व WhatsApp में यही संदेश जाएगा"
+                      : "Pick 1 ready message below — sent automatically via SMS & WhatsApp"}
+                  </span>
+                </div>
+                <span className="madad-msg-badge">
+                  {isHi ? "4 तैयार विकल्प" : "4 Ready Templates"}
+                </span>
+              </div>
+
+              <div className="madad-msg-grid">
+                {EMERGENCY_SMS_TEMPLATES.map((tpl) => {
+                  const isSelected = selectedSmsTemplate === tpl.id;
+                  const IconComp = SMS_TEMPLATE_ICONS[tpl.id] || BeaconAlertIcon;
+                  const inputId = `madadTpl_${tpl.id}`;
+
+                  return (
+                    <label
+                      key={tpl.id}
+                      htmlFor={inputId}
+                      className={`madad-msg-card ${isSelected ? "selected" : ""}`}
+                    >
+                      <input
+                        id={inputId}
+                        type="radio"
+                        name="emergencySmsTemplate"
+                        value={tpl.id}
+                        checked={isSelected}
+                        onChange={() => handleSelectSmsTemplate(tpl.id)}
+                        className="visually-hidden madad-msg-radio"
+                      />
+                      <span className="madad-msg-card-ic" aria-hidden="true">
+                        <IconComp size={18} />
+                      </span>
+                      <span className="madad-msg-card-text">
+                        <strong>{isHi ? tpl.labelHi : tpl.labelEn}</strong>
+                        <small>{isHi ? tpl.hintHi : tpl.hintEn}</small>
+                      </span>
+                      <span className="madad-msg-check" aria-hidden="true">
+                        {isSelected && <CheckIcon size={14} />}
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+
+              <div className="madad-msg-preview" aria-live="polite">
+                <div className="madad-msg-preview-head">
+                  <span className="madad-msg-preview-label">
+                    {isHi ? "लाइव संदेश पूर्वावलोकन" : "Live Message Preview"}
+                  </span>
+                  <span className={`madad-msg-loc-badge ${hasLiveCoords ? "is-live" : ""}`}>
+                    {hasLiveCoords
+                      ? isHi
+                        ? "लाइव GPS लिंक शामिल"
+                        : "Live GPS Link Attached"
+                      : isHi
+                      ? "डिफ़ॉल्ट मैप पिन (GPS से अपडेट होगा)"
+                      : "Map Pin Preview (Updates with GPS)"}
+                  </span>
+                </div>
+                <pre className="madad-msg-preview-body">{liveSmsPreview}</pre>
+              </div>
+            </fieldset>
 
             <div className="madad-cta-row">
               <button
