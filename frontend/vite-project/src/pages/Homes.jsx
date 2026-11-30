@@ -4,6 +4,7 @@ import { GUIDES, I18N } from "../utils/data";
 import { ALL_ASK_PROTOCOLS, getMedicineProfile } from "../utils/askProtocols";
 import { findBestMatches, scoreGuide } from "../utils/voiceMatcher";
 import { askSurakshaHybrid } from "../services/ai/hybridRouter";
+import { getGeminiNanoAvailability } from "../services/ai/geminiNano";
 import {
   EMERGENCY_SMS_TEMPLATES,
   DEFAULT_PREVIEW_COORDS,
@@ -322,6 +323,21 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
   const [aiLoading, setAiLoading] = useState(false);
   const [aiResponse, setAiResponse] = useState(null);
   const [noMatchQuery, setNoMatchQuery] = useState("");
+  const [nanoStatus, setNanoStatus] = useState("checking");
+
+  useEffect(() => {
+    let active = true;
+    getGeminiNanoAvailability()
+      .then((status) => {
+        if (active) setNanoStatus(status);
+      })
+      .catch(() => {
+        if (active) setNanoStatus("unavailable");
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleAskAI = async (queryText) => {
     const q = (queryText || askInput || "Emergency first aid guidance").trim();
@@ -398,8 +414,11 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
     const matches = findBestMatches(trimmed, ALL_ASK_PROTOCOLS);
     const best = matches.length > 0 ? matches[0] : null;
     const bestScore = best ? scoreGuide(best, trimmed) : 0;
+    const wordCount = trimmed.split(/\s+/).filter(Boolean).length;
 
-    if (best && bestScore >= 20) {
+    // Show instant verified guide card for direct emergency/condition queries;
+    // route multi-symptom sentences & novel issues through Firebase Hybrid AI (Gemini 2.5 Flash / Gemini Nano)
+    if (best && (bestScore >= 120 || (bestScore >= 35 && wordCount <= 3))) {
       handleSelectGuide(best.id, false);
     } else {
       setCurrentAskId(null);
@@ -1142,8 +1161,8 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
                 src={heroCareImg}
                 alt={
                   isHi
-                    ? "डॉक्टर और स्वास्थ्य कार्यकर्ता क्लिनिक में टैबलेट पर जांच करते हुए"
-                    : "Doctor and community health worker reviewing emergency care protocol together"
+                    ? "ऑपरेशन थिएटर लाइट्स के नीचे मास्क और स्टेथोस्कोप पहने भारतीय डॉक्टर"
+                    : "Doctor in surgical cap, mask, and stethoscope under medical lighting"
                 }
               />
             </div>
@@ -1179,9 +1198,19 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
                 </span>
                 <span>{copy.askTitle || "Ask Aarogya360"}</span>
               </span>
-              <span className="pill-status">
+              <span className={`pill-status ${isOnline ? "is-online" : "is-offline"}`}>
                 <span className="status-dot" aria-hidden="true"></span>
-                <span>{copy.ondevice || "ON-DEVICE • OFFLINE"}</span>
+                <span>
+                  {isOnline
+                    ? isHi
+                      ? "हाइब्रिड AI • GEMINI 2.5"
+                      : "HYBRID AI • GEMINI 2.5"
+                    : nanoStatus === "available"
+                      ? isHi
+                        ? "ऑफ़लाइन • GEMINI NANO तैयार"
+                        : "OFFLINE • GEMINI NANO READY"
+                      : (copy.ondevice || "ON-DEVICE • OFFLINE")}
+                </span>
               </span>
             </div>
 
