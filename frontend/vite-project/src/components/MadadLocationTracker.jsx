@@ -13,8 +13,10 @@ import {
 const PRESET_STORAGE_KEYS = {
   home: "aarogya360_landmark_home",
   office: "aarogya360_landmark_office",
+  general: "aarogya360_landmark_general",
   homeCoords: "aarogya360_coords_home",
   officeCoords: "aarogya360_coords_office",
+  normalCoords: "suraksha_madad_location",
   active: "aarogya360_landmark_preset"
 };
 
@@ -55,52 +57,113 @@ export default function MadadLocationTracker({
   const [gpsWarning, setGpsWarning] = useState("");
   const [lastUpdatedLabel, setLastUpdatedLabel] = useState("just now");
 
+  const activePresetRef = useRef(activePreset);
+  activePresetRef.current = activePreset;
+
   // Home / Office Quick Presets (Stored offline in localStorage)
-  const [homeAddress, setHomeAddress] = useState(() => {
+  const [generalLandmark, setGeneralLandmark] = useState(() => {
     try {
-      return localStorage.getItem(PRESET_STORAGE_KEYS.home) || (activePreset === "home" ? landmark : "") || "";
+      return (
+        localStorage.getItem(PRESET_STORAGE_KEYS.general) ||
+        localStorage.getItem("suraksha_madad_landmark") ||
+        (!activePreset ? landmark : "") ||
+        ""
+      );
     } catch {
       return landmark || "";
     }
   });
 
+  const [homeAddress, setHomeAddress] = useState(() => {
+    try {
+      return (
+        localStorage.getItem(PRESET_STORAGE_KEYS.home) ||
+        (activePreset === "home" ? landmark : "") ||
+        ""
+      );
+    } catch {
+      return "";
+    }
+  });
+
   const [officeAddress, setOfficeAddress] = useState(() => {
     try {
-      return localStorage.getItem(PRESET_STORAGE_KEYS.office) || (activePreset === "office" ? landmark : "") || "";
+      return (
+        localStorage.getItem(PRESET_STORAGE_KEYS.office) ||
+        (activePreset === "office" ? landmark : "") ||
+        ""
+      );
     } catch {
       return "";
     }
   });
 
   const handleSelectPreset = (key) => {
-    if (onPresetChange) onPresetChange(key);
+    // If clicking the active preset, deselect it (toggle off)
+    const nextKey = activePreset === key ? "" : key;
+    if (onPresetChange) onPresetChange(nextKey);
     try {
-      localStorage.setItem(PRESET_STORAGE_KEYS.active, key);
+      if (nextKey) {
+        localStorage.setItem(PRESET_STORAGE_KEYS.active, nextKey);
+      } else {
+        localStorage.removeItem(PRESET_STORAGE_KEYS.active);
+      }
     } catch {}
 
-    const addressVal = key === "home" ? homeAddress : officeAddress;
-    setLandmark(addressVal);
+    if (nextKey === "home") {
+      setLandmark(homeAddress);
+      const coordKey = PRESET_STORAGE_KEYS.homeCoords;
+      try {
+        const raw = localStorage.getItem(coordKey);
+        if (raw) {
+          const savedCoords = JSON.parse(raw);
+          if (savedCoords && savedCoords.lat != null && savedCoords.lng != null) {
+            setLocation(savedCoords);
+            if (markerRef.current) markerRef.current.setLatLng([savedCoords.lat, savedCoords.lng]);
+            if (mapInstanceRef.current) mapInstanceRef.current.setView([savedCoords.lat, savedCoords.lng], 16, { animate: true });
+          }
+        }
+      } catch {}
 
-    // Coordinate handling for the selected preset
-    const coordKey = key === "home" ? PRESET_STORAGE_KEYS.homeCoords : PRESET_STORAGE_KEYS.officeCoords;
-    let savedCoords = null;
-    try {
-      const raw = localStorage.getItem(coordKey);
-      if (raw) savedCoords = JSON.parse(raw);
-    } catch {}
+      if (onToast) {
+        onToast(isHi ? "घर का पता चुना गया (SMS में जुड़ेगा)" : "Home address selected (added to SMS)");
+      }
+    } else if (nextKey === "office") {
+      setLandmark(officeAddress);
+      const coordKey = PRESET_STORAGE_KEYS.officeCoords;
+      try {
+        const raw = localStorage.getItem(coordKey);
+        if (raw) {
+          const savedCoords = JSON.parse(raw);
+          if (savedCoords && savedCoords.lat != null && savedCoords.lng != null) {
+            setLocation(savedCoords);
+            if (markerRef.current) markerRef.current.setLatLng([savedCoords.lat, savedCoords.lng]);
+            if (mapInstanceRef.current) mapInstanceRef.current.setView([savedCoords.lat, savedCoords.lng], 16, { animate: true });
+          }
+        }
+      } catch {}
 
-    if (savedCoords && savedCoords.lat != null && savedCoords.lng != null) {
-      setLocation(savedCoords);
-      if (markerRef.current) markerRef.current.setLatLng([savedCoords.lat, savedCoords.lng]);
-      if (mapInstanceRef.current) mapInstanceRef.current.setView([savedCoords.lat, savedCoords.lng], 16, { animate: true });
-    }
+      if (onToast) {
+        onToast(isHi ? "दफ़्तर का पता चुना गया (SMS में जुड़ेगा)" : "Office address selected (added to SMS)");
+      }
+    } else {
+      // DESELECTED -> Switch back to normal mode (general landmark & normal location)
+      setLandmark(generalLandmark);
+      try {
+        const raw = localStorage.getItem(PRESET_STORAGE_KEYS.normalCoords);
+        if (raw) {
+          const savedCoords = JSON.parse(raw);
+          if (savedCoords && savedCoords.lat != null && savedCoords.lng != null) {
+            setLocation(savedCoords);
+            if (markerRef.current) markerRef.current.setLatLng([savedCoords.lat, savedCoords.lng]);
+            if (mapInstanceRef.current) mapInstanceRef.current.setView([savedCoords.lat, savedCoords.lng], 16, { animate: true });
+          }
+        }
+      } catch {}
 
-    if (onToast) {
-      onToast(
-        key === "home"
-          ? isHi ? "घर का पता व लोकेशन चुनी गई" : "Home address & location selected"
-          : isHi ? "दफ़्तर का पता व लोकेशन चुनी गई" : "Office address & location selected"
-      );
+      if (onToast) {
+        onToast(isHi ? "सामान्य मोड: करंट लाइव GPS लोकेशन भेजी जाएगी" : "Normal mode: Current live GPS will be sent");
+      }
     }
   };
 
@@ -115,6 +178,12 @@ export default function MadadLocationTracker({
       setOfficeAddress(val);
       try {
         localStorage.setItem(PRESET_STORAGE_KEYS.office, val);
+      } catch {}
+    } else {
+      setGeneralLandmark(val);
+      try {
+        localStorage.setItem(PRESET_STORAGE_KEYS.general, val);
+        localStorage.setItem("suraksha_madad_landmark", val);
       } catch {}
     }
   };
@@ -159,10 +228,13 @@ export default function MadadLocationTracker({
       setGpsWarning("");
       setLastUpdatedLabel(isHi ? "अभी" : "just now");
 
+      const currentPreset = activePresetRef.current;
       const coordKey =
-        activePreset === "office"
+        currentPreset === "office"
           ? PRESET_STORAGE_KEYS.officeCoords
-          : PRESET_STORAGE_KEYS.homeCoords;
+          : currentPreset === "home"
+          ? PRESET_STORAGE_KEYS.homeCoords
+          : PRESET_STORAGE_KEYS.normalCoords;
       try {
         localStorage.setItem(coordKey, JSON.stringify(next));
       } catch {}
@@ -180,10 +252,13 @@ export default function MadadLocationTracker({
       setGpsWarning("");
       setLastUpdatedLabel(isHi ? "अभी" : "just now");
 
+      const currentPreset = activePresetRef.current;
       const coordKey =
-        activePreset === "office"
+        currentPreset === "office"
           ? PRESET_STORAGE_KEYS.officeCoords
-          : PRESET_STORAGE_KEYS.homeCoords;
+          : currentPreset === "home"
+          ? PRESET_STORAGE_KEYS.homeCoords
+          : PRESET_STORAGE_KEYS.normalCoords;
       try {
         localStorage.setItem(coordKey, JSON.stringify(next));
       } catch {}
@@ -196,8 +271,8 @@ export default function MadadLocationTracker({
     mapInstanceRef.current = map;
     markerRef.current = marker;
 
-    // Attempt initial GPS lock silently if in a secure context
-    if (navigator.geolocation && window.isSecureContext) {
+    // Attempt initial GPS lock silently
+    if (navigator.geolocation) {
       requestLiveGPS(true);
     }
 
@@ -234,18 +309,9 @@ export default function MadadLocationTracker({
         setGpsWarning(
           isHi
             ? "इस डिवाइस पर GPS उपलब्ध नहीं है — मैप पर टैप करके पिन सेट करें।"
-            : "GPS is not available on this device — tap the map or search your area."
+            : "GPS is not available on this device — tap the map to set your pin."
         );
       }
-      return;
-    }
-
-    if (!window.isSecureContext) {
-      const msg = isHi
-        ? "मोबाइल पर HTTP लिंक होने के कारण ब्राउज़र लाइव GPS ब्लॉक कर सकता है। मैप पर टैप/ड्रैग करें या नीचे अपना इलाका/पिनकोड खोजें।"
-        : "Browser blocks live GPS on non-HTTPS Wi-Fi links. Tap/drag the map pin or search your area/pincode below.";
-      setGpsWarning(msg);
-      if (!silent) onToast(msg);
       return;
     }
 
@@ -270,21 +336,20 @@ export default function MadadLocationTracker({
         setLocating(false);
         setLastUpdatedLabel(isHi ? "लाइव" : "live");
         if (!silent) {
-          const coordKey =
-            activePreset === "office"
-              ? PRESET_STORAGE_KEYS.officeCoords
-              : PRESET_STORAGE_KEYS.homeCoords;
+          const currentPreset = activePresetRef.current;
+          if (currentPreset && onPresetChange) {
+            onPresetChange("");
+            try {
+              localStorage.removeItem(PRESET_STORAGE_KEYS.active);
+            } catch {}
+          }
           try {
-            localStorage.setItem(coordKey, JSON.stringify(next));
+            localStorage.setItem(PRESET_STORAGE_KEYS.normalCoords, JSON.stringify(next));
           } catch {}
           onToast(
-            activePreset === "home"
-              ? isHi
-                ? "घर की लोकेशन GPS से लॉक हो गई!"
-                : "Home location locked via GPS!"
-              : isHi
-                ? "दफ़्तर की लोकेशन GPS से लॉक हो गई!"
-                : "Office location locked via GPS!"
+            isHi
+              ? "करंट लाइव GPS लोकेशन लॉक हो गई!"
+              : "Current live GPS location locked!"
           );
         }
 
@@ -307,18 +372,18 @@ export default function MadadLocationTracker({
         setLocating(false);
         if (!silent) {
           const msg =
-            err.code === 1
+            err?.code === 1
               ? isHi
-                ? "लोकेशन की अनुमति नहीं मिली। ब्राउज़र में Location Allow करें या मैप पर पिन सेट करें।"
-                : "Location permission denied. Allow GPS in browser settings or tap the map to pin."
+                ? "लोकेशन की अनुमति नहीं मिली। कृपया ब्राउज़र में Location 'Allow' करें।"
+                : "Location permission denied. Please allow location access in your browser."
               : isHi
-              ? "GPS सिग्नल नहीं मिला। मैप पर पिन सेट करें या इलाका खोजें।"
-              : "Could not get GPS signal. Tap the map or search your area below.";
+              ? "GPS सिग्नल नहीं मिला। मैप पर टैप करके सटीक पिन सेट करें।"
+              : "Could not get GPS signal. Tap the map to set exact pin.";
           setGpsWarning(msg);
           onToast(msg);
         }
       },
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 5000 }
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
     );
   };
 
@@ -342,6 +407,10 @@ export default function MadadLocationTracker({
       ? isHi
         ? "लाइव GPS"
         : "Live GPS"
+      : locSource === "ip"
+      ? isHi
+        ? "नेटवर्क GPS"
+        : "Network GPS"
       : locSource === "pin" || locSource === "search" || locSource === "saved"
       ? isHi
         ? "सटीक पिन सेट"
@@ -469,6 +538,15 @@ export default function MadadLocationTracker({
               className={`madad-preset-btn ${activePreset === "home" ? "active" : ""}`}
               onClick={() => handleSelectPreset("home")}
               aria-pressed={activePreset === "home"}
+              title={
+                activePreset === "home"
+                  ? isHi
+                    ? "हटाने के लिए दोबारा टैप करें"
+                    : "Tap again to deselect"
+                  : isHi
+                  ? "घर का पता चुनें"
+                  : "Select Home"
+              }
             >
               <HomeIcon size={13} />
               <span>{isHi ? "घर" : "Home"}</span>
@@ -479,6 +557,15 @@ export default function MadadLocationTracker({
               className={`madad-preset-btn ${activePreset === "office" ? "active" : ""}`}
               onClick={() => handleSelectPreset("office")}
               aria-pressed={activePreset === "office"}
+              title={
+                activePreset === "office"
+                  ? isHi
+                    ? "हटाने के लिए दोबारा टैप करें"
+                    : "Tap again to deselect"
+                  : isHi
+                  ? "दफ़्तर का पता चुनें"
+                  : "Select Office"
+              }
             >
               <BuildingOfficeIcon size={13} />
               <span>{isHi ? "दफ़्तर" : "Office"}</span>
@@ -489,7 +576,13 @@ export default function MadadLocationTracker({
 
         <div className="madad-landmark-input-wrap">
           <span className="madad-landmark-input-icon" aria-hidden="true">
-            {activePreset === "home" ? <HomeIcon size={16} /> : <BuildingOfficeIcon size={16} />}
+            {activePreset === "home" ? (
+              <HomeIcon size={16} />
+            ) : activePreset === "office" ? (
+              <BuildingOfficeIcon size={16} />
+            ) : (
+              <MapPinIcon size={16} />
+            )}
           </span>
           <input
             id="madadLandmark"
@@ -501,9 +594,13 @@ export default function MadadLocationTracker({
                 ? isHi
                   ? "घर का पता (जैसे मकान नं 12, शिव मंदिर के पास, खड़गपुर)"
                   : "Home address (e.g. Flat 302, Green Park, Near Station Road)"
-                : isHi
+                : activePreset === "office"
+                ? isHi
                   ? "दफ़्तर का पता (जैसे टेक पार्क, ब्लॉक बी, 2nd फ्लोर)"
                   : "Office address (e.g. Tech Park, Block B, Sector 62)"
+                : isHi
+                ? "जैसे स्टेशन रोड के पास, सेक्टर 4, खड़गपुर"
+                : "e.g. Near Station Road, Sector 4, Kharagpur"
             }
           />
         </div>
@@ -512,11 +609,15 @@ export default function MadadLocationTracker({
           <span>
             {activePreset === "home"
               ? isHi
-                ? "✓ घर का पता ऑफ़लाइन सुरक्षित है • स्विच करने के लिए बटन टैप करें"
-                : "✓ Home address saved offline • Tap Office to switch"
+                ? "✓ घर का पता चुना गया • हटाने के लिए दोबारा Home दबाएँ (करंट GPS चलेगा)"
+                : "✓ Home address selected • Tap Home again to deselect & use live GPS"
+              : activePreset === "office"
+              ? isHi
+                ? "✓ दफ़्तर का पता चुना गया • हटाने के लिए दोबारा Office दबाएँ (करंट GPS चलेगा)"
+                : "✓ Office address selected • Tap Office again to deselect & use live GPS"
               : isHi
-                ? "✓ दफ़्तर का पता ऑफ़लाइन सुरक्षित है • स्विच करने के लिए बटन टैप करें"
-                : "✓ Office address saved offline • Tap Home to switch"}
+              ? "करंट लाइव GPS सक्रिय है • सेव किया पता भेजने के लिए Home या Office चुनें"
+              : "Live GPS mode active • Tap Home or Office to send a saved preset"}
           </span>
         </div>
       </div>
