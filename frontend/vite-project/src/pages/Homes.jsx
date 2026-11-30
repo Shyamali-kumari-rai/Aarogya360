@@ -922,7 +922,7 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
     const phone = cleanPhone(raw);
 
     if (!name) {
-      showToast(isHi ? "पहले नाम लिखें — जैसे माँ, भैया" : "Add a name first — e.g. Maa, Bhaiya");
+      showToast(isHi ? "पहले नाम लिखें" : "Add a name first");
       return;
     }
     if (!isValidPhone(phone)) {
@@ -2212,7 +2212,7 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
                 autoComplete="name"
                 value={madadName}
                 onChange={(e) => setMadadName(e.target.value)}
-                placeholder={isHi ? "नाम — जैसे माँ, भैया" : "Name — e.g. Maa, Bhaiya"}
+                placeholder={isHi ? "नाम" : "Name"}
               />
               <input
                 id="madadPhone"
@@ -2221,7 +2221,7 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
                 inputMode="tel"
                 value={madadPhone}
                 onChange={(e) => setMadadPhone(e.target.value)}
-                placeholder={isHi ? "मोबाइल नंबर — जैसे 98765 43210" : "Mobile number — e.g. 98765 43210"}
+                placeholder={isHi ? "मोबाइल नंबर" : "Mobile number"}
               />
               <button type="submit" className="madad-add" id="madadAddBtn">
                 <PlusIcon size={16} />
