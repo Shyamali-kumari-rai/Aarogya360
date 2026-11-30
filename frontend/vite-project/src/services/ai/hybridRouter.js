@@ -63,30 +63,41 @@ export async function askSurakshaHybrid(query, options = {}) {
     };
   }
 
-  // Tier 1: Try Gemini Nano (On-Device, only runs if already downloaded & ready)
+  const isOnline = typeof navigator === "undefined" || navigator.onLine !== false;
+
+  // Tier 1 (Online): Firebase AI Hybrid with gemini-2.5-flash (Cloud first -> auto Chrome Gemini Nano fallback)
+  if (isOnline) {
+    try {
+      const hybridRes = await withTimeout(askFirebaseAI(query), 9000, "Firebase Hybrid AI");
+      if (hybridRes && hybridRes.text) {
+        const looksMedical = /💊|112|paracetamol|ibuprofen|ors|antacid|cetirizine|doctor|hospital|medicine|दवाई|इलाज|डॉक्टर/i.test(hybridRes.text);
+        return {
+          ...hybridRes,
+          isNonMedical: !looksMedical && !hasHealthIntent(query),
+          statusType: looksMedical || hasHealthIntent(query) ? "medical" : "off-topic"
+        };
+      }
+    } catch (cloudErr) {
+      console.warn("Firebase Hybrid AI failed or unavailable, trying on-device Gemini Nano:", cloudErr.message);
+    }
+  }
+
+  // Tier 2 (Offline / Cloud Unavailable): On-Device Gemini Nano (LanguageModel / window.ai)
   try {
     const nanoRes = await withTimeout(askGeminiNano(query), 6000, "Gemini Nano");
     if (nanoRes && nanoRes.text) {
-      return nanoRes;
+      const looksMedical = /💊|112|paracetamol|ibuprofen|ors|antacid|cetirizine|doctor|hospital|medicine|दवाई|इलाज|डॉक्टर/i.test(nanoRes.text);
+      return {
+        ...nanoRes,
+        isNonMedical: !looksMedical && !hasHealthIntent(query),
+        statusType: looksMedical || hasHealthIntent(query) ? "medical" : "off-topic"
+      };
     }
   } catch (nanoErr) {
-    console.info("Tier 1 Gemini Nano not available on this device:", nanoErr.message);
+    console.info("On-device Gemini Nano not ready on this device:", nanoErr.message);
   }
 
-  // Tier 2: Try Firebase Cloud AI (gemini-2.5-flash) when online
-  const isOnline = typeof navigator === "undefined" || navigator.onLine !== false;
-  if (isOnline) {
-    try {
-      const cloudRes = await withTimeout(askFirebaseAI(query), 8000, "Firebase Cloud AI");
-      if (cloudRes && cloudRes.text) {
-        return cloudRes;
-      }
-    } catch (cloudErr) {
-      console.warn("Tier 2 Firebase Cloud AI failed or unavailable, falling back to on-device protocols:", cloudErr.message);
-    }
-  }
-
-  // Tier 3: Verified Offline Rule-Based + Symptom Guidance Fallback
+  // Tier 3: Verified On-Device Clinical Engine (Protocol Dataset + Symptom-Specific Guidance)
   const matches = findBestMatches(query, ALL_ASK_PROTOCOLS);
   const topMatch = matches.length > 0 ? matches[0] : null;
   const topScore = topMatch ? scoreGuide(topMatch, query) : 0;

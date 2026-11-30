@@ -1878,33 +1878,108 @@ export function generateSymptomGuidance(query, forceHindi = false) {
     );
   }
 
-  // 23. Unmatched Non-Medical / Gibberish Guard
-  if (!hasHealthIntent(query)) {
-    return isHi
-      ? `“${query}” से कोई स्पष्ट स्वास्थ्य समस्या या लक्षण समझ नहीं आया।\n\nआरोग्य360 केवल फ़र्स्ट-एड, बीमारी के लक्षणों और प्राथमिक दवाई की जानकारी देता है। कृपया अपनी स्वास्थ्य समस्या साफ़ लिखें (जैसे: बुखार, सिर दर्द, पेट गैस, जलना, कट, दाद-खुजली, या मोच)।`
-      : `I couldn't detect a specific medical symptom or first-aid issue in "${query}".\n\nAarogya360 is dedicated strictly to health symptoms, emergencies, and OTC first-aid guidance. Please describe the symptom or problem (e.g., fever, burn, headache, loose motion, skin rash, or snake bite) so I can help accurately.`;
+  // 23. Loss of Appetite & Poor Digestion (bhook nhi lagna)
+  if (/\b(bhook|bhookh|bhukh|bhookha|appetite|hunger|hazam|pachna|pachan|anorexia)\b|भूख|अपच|खाने का मन/.test(q)) {
+    return formatMedicineProfileText(
+      {
+        medicine: isHi
+          ? "भूख न लगने व अपच के लिए डॉक्टर/फार्मासिस्ट की सलाह से डाइजेस्टिव एंजाइम सिरप (जैसे Alpha-Amylase + Pepsin — Aristozyme/Vitazyme) या Vitamin B-Complex; यदि 1 हफ्ते से ज़्यादा रहे तो लिवर (LFT), पेट के कीड़े (Deworming) व थायरॉइड की जाँच कराएँ।"
+          : "Digestive enzyme syrup (Alpha-Amylase + Pepsin, e.g. Aristozyme/Vitazyme) or Vitamin B-Complex after confirming with a doctor/pharmacist; if persistent >1 week, consult a doctor to check for liver (LFT), thyroid, acidity, or intestinal worms (Albendazole deworming).",
+        sideEffects: isHi
+          ? "बिना सलाह के भूख बढ़ाने वाली स्टेरॉयड गोलियाँ (जैसे Cyproheptadine + Dexamethasone) सूजन, शुगर और लिवर को भारी नुकसान करती हैं।"
+          : "Overuse of enzyme syrups has minimal effects, but unprescribed appetite-stimulant steroids (like Dexamethasone mixes) harm liver, bones, and blood sugar.",
+        onset: isHi
+          ? "एंजाइम सिरप और हल्के भोजन से 2–3 दिनों में पाचन सुधरने लगता है; असली कारण के इलाज से 1–2 हफ्ते में भूख लौटती है।"
+          : "Digestive support eases fullness within 2–3 days; treating underlying cause restores normal appetite in 1–2 weeks.",
+        afterDos: isHi
+          ? ["दिन में 3 भारी भोजन के बजाय 5–6 छोटे, हल्के व ताज़े भोजन (मूँग खिचड़ी, दही, सूप, फल) लें", "भोजन के 30 मिनट बाद गुनगुना जीरा-अजवाइन पानी पिएँ और रोज़ 20 मिनट टहलें"]
+          : ["Eat 5–6 small, light nutritious meals instead of skipping food or forcing heavy meals", "Sip warm cumin/ajwain water, walk gently 20 min daily, and stay hydrated"],
+        afterDonts: isHi
+          ? ["बिना डॉक्टर पूछे मोटा होने या भूख बढ़ाने की स्टेरॉयड गोली/टॉनिक बिल्कुल न लें", "जंक फूड, अधिक चाय-कॉफ़ी या लंबे समय तक खाली पेट न रहें"]
+          : ["Do NOT take unprescribed appetite-boosting steroids or weight-gain tablets", "Avoid heavy oily/spicy junk food, excessive tea/coffee, or skipping fluids"]
+      },
+      isHi ? "भूख न लगना व पाचन कमज़ोरी (Loss of Appetite)" : "Loss of Appetite & Digestion Care",
+      isHi
+    );
   }
 
-  // 24. General / Novel Verified Health Symptom Fallback (only reached when health intent IS detected)
+  // 24. Hair Fall & Dandruff
+  if (/\b(hair fall|hairfall|hairloss|bald|dandruff|roosi|baal|jhadna|scalp)\b|बाल झड़ना|रूसी|डैंड्रफ/.test(q)) {
+    return formatMedicineProfileText(
+      {
+        medicine: isHi
+          ? "रूसी (Dandruff) के लिए हफ्ते में 2 बार Ketoconazole 2% मेडिकेटेड शैम्पू; बाल झड़ने के सही कारण (Iron/Ferritin, Vitamin D, B12, Thyroid) के लिए खून की जाँच के बाद डॉक्टर की सलाह से Biotin या Iron/Vitamin सप्लीमेंट्स।"
+          : "For dandruff/flaky scalp: Ketoconazole 2% medicated anti-dandruff shampoo twice weekly (leave 5 min before rinsing). For hair fall: test Ferritin/Iron, Thyroid (TSH), Vitamin D & B12 before starting Biotin/nutritional supplements.",
+        sideEffects: isHi
+          ? "Ketoconazole शैम्पू ज़्यादा इस्तेमाल से बाल थोड़े रूखे हो सकते हैं।"
+          : "Ketoconazole shampoo may cause mild scalp dryness; excessive Biotin before lab tests can skew thyroid results.",
+        onset: isHi
+          ? "रूसी 2–3 हफ्तों में कंट्रोल होती है; बाल झड़ना कम होने में पोषण व इलाज से 6–12 हफ्ते लगते हैं।"
+          : "Dandruff improves in 2–3 weeks; hair fall reduction takes 6–12 weeks of consistent care.",
+        afterDos: isHi
+          ? ["प्रोटीन (दाल, अंडा, पनीर, मूँगफली) और हरी सब्ज़ियाँ बढ़ाएँ", "गुनगुने पानी से बाल धोएँ और हल्के हाथों से सिर की मालिश करें"]
+          : ["Increase dietary protein (dal, paneer, eggs, nuts) and iron-rich greens", "Wash scalp gently with lukewarm water and manage sleep/stress"],
+        afterDonts: isHi
+          ? ["बिना डॉक्टर के हार्मोन या स्टेरॉयड लोशन सिर पर न लगाएँ", "गीले बालों में तेज़ कंघी या बहुत गर्म हेयर ड्रायर का उपयोग न करें"]
+          : ["Do NOT apply unprescribed steroid lotions or harsh chemical treatments", "Avoid combing wet hair aggressively or excess heat styling"]
+      },
+      isHi ? "बाल झड़ना व रूसी (Hair Fall & Dandruff)" : "Hair Fall & Scalp Care",
+      isHi
+    );
+  }
+
+  // 25. Tingling, Numbness, Burning Feet/Hands
+  if (/\b(numb|numbness|tingling|neuropathy|sunn|jhanjhanahat|jhunjhunahat|pair me jalan)\b|सुन्न|झनझनाहट|तलवों में जलन/.test(q)) {
+    return formatMedicineProfileText(
+      {
+        medicine: isHi
+          ? "नसों में झनझनाहट या सुन्नपन के लिए ब्लड शुगर और Vitamin B12 की जाँच कराएँ; डॉक्टर/फार्मासिस्ट की सलाह से Methylcobalamin (Vitamin B12) या Neurobion सप्लीमेंट्स लिए जा सकते हैं।"
+          : "Check Fasting Blood Sugar and Vitamin B12 levels first; doctor/pharmacist may advise Methylcobalamin (Vitamin B12) supplement. Urgent 112 if sudden one-sided numbness with facial droop or slurred speech.",
+        sideEffects: isHi
+          ? "Vitamin B12 आमतौर पर सुरक्षित है; चेहरे/एक तरफ़ का अचानक सुन्नपन स्ट्रोक का संकेत हो सकता है।"
+          : "Vitamin B12 is safe at recommended dose, but sudden one-sided numbness is a stroke emergency.",
+        onset: isHi
+          ? "नसों की कमज़ोरी को बी12 व शुगर नियंत्रण से सुधरने में 2–4 हफ्ते लगते हैं।"
+          : "Vitamin/nerve symptoms improve gradually over 2–4 weeks once deficiency or sugar is managed.",
+        afterDos: isHi
+          ? ["हाथ-पैर को हल्के गुनगुने पानी में 10 मिनट डुबोएँ और आरामदायक जूते पहनें", "शक्कर, B12 और थायरॉइड की जाँच डॉक्टर से कराएँ"]
+          : ["Soak feet/hands gently in lukewarm (not hot) water and wear cushioned footwear", "Test Blood Sugar and Vitamin B12 promptly"],
+        afterDonts: isHi
+          ? ["एक ही मुद्रा में देर तक पालथी या पैर मोड़कर न बैठें", "शराब व धूम्रपान से बचें (ये नसों को नुकसान पहुँचाते हैं)"]
+          : ["Do NOT ignore sudden one-sided weakness/slurred speech (call 112)", "Avoid prolonged tight sitting postures and alcohol"]
+      },
+      isHi ? "हाथ-पैर सुन्न होना व झनझनाहट" : "Numbness, Tingling & Nerve Care",
+      isHi
+    );
+  }
+
+  // 26. Unmatched Non-Medical / Gibberish Guard
+  if (!hasHealthIntent(query)) {
+    return isHi
+      ? `“${query}” से कोई स्पष्ट स्वास्थ्य समस्या या लक्षण समझ नहीं आया।\n\nआरोग्य360 केवल फ़र्स्ट-एड, बीमारी के लक्षणों और प्राथमिक दवाई की जानकारी देता है। कृपया अपनी स्वास्थ्य समस्या साफ़ लिखें (जैसे: बुखार, भूख न लगना, सिर दर्द, पेट गैस, जलना, कट, दाद-खुजली, या मोच)।`
+      : `I couldn't detect a specific medical symptom or first-aid issue in "${query}".\n\nAarogya360 is dedicated strictly to health symptoms, emergencies, and OTC first-aid guidance. Please describe the symptom or problem (e.g., fever, loss of appetite, burn, headache, loose motion, skin rash, or snake bite) so I can help accurately.`;
+  }
+
+  // 27. General Verified Health Query Guidance (tailored reminder without forcing wrong medicine)
   return formatMedicineProfileText(
     {
       medicine: isHi
-        ? `“${query}” की पक्की जाँच के बिना कोई अनजान गोली या एंटीबायोटिक न लें — हल्के दर्द/बुखार में भोजन के बाद Paracetamol 500mg, और कमज़ोरी में ORS सुरक्षित विकल्प हैं।`
-        : `Avoid taking unprescribed pills or antibiotics for "${query}" without medical evaluation — Paracetamol 500mg after food (mild pain/fever) and ORS (hydration) are the safest supportive OTC measures.`,
+        ? `“${query}” के सटीक इलाज के लिए पहले नज़दीकी डॉक्टर या फार्मासिस्ट से सलाह लें (बिना पक्की जाँच के एंटीबायोटिक, स्टेरॉयड या तेज़ पेनकिलर न खाएँ); कमज़ोरी/पानी की कमी में ORS सुरक्षित है।`
+        : `Consult a qualified doctor or pharmacist for a targeted prescription for "${query}" before taking antibiotics, steroids, or strong painkillers; ORS hydration and rest are safe supportive steps meanwhile.`,
       sideEffects: isHi
-        ? "बिना डॉक्टरी सलाह के दवा लेने से एलर्जी, पेट में अल्सर या बीमारी के लक्षण छिपने का खतरा रहता है।"
-        : "Unverified medications can trigger severe drug allergies, gastric bleeding, or delay crucial emergency diagnosis.",
+        ? "बिना जाँच के गलत दवाई लेने से एलर्जी, एसिडिटी या बीमारी के लक्षण बिगड़ने का खतरा रहता है।"
+        : "Unverified medications risk drug allergies, gastric bleeding, or masking the real underlying cause.",
       onset: isHi
-        ? "प्राथमिक देखभाल तुरंत शुरू करें; यदि 24 घंटे में सुधार न दिखे या लक्षण बढ़ें तो डॉक्टर को दिखाएँ।"
-        : "Start supportive hydration and rest immediately; consult a qualified medical professional if symptoms persist beyond 24 hours.",
+        ? "प्राथमिक देखभाल तुरंत शुरू करें; यदि 24–48 घंटे में आराम न मिले या लक्षण बढ़ें तो डॉक्टर को दिखाएँ।"
+        : "Start supportive rest and hydration now; consult a physician if symptoms persist beyond 24–48 hours or worsen.",
       afterDos: isHi
-        ? ["मरीज़ की साँस, नब्ज़ और होश पर नज़र रखें — गंभीर स्थिति में तुरंत 112 बुलाएँ", "Aarogya360 में सेव किए गए अपने स्थानीय डॉक्टर से संपर्क करें या 1075 डायल करें"]
-        : ["Monitor breathing and alertness closely — call 112 if condition deteriorates", "Consult your saved local Doctor in Aarogya360 or call national helpline 1075"],
+        ? ["मरीज़ के बुखार, साँस और होश पर नज़र रखें — गंभीर स्थिति में तुरंत 112 बुलाएँ", "आरोग्य360 में सेव किए गए अपने डॉक्टर से बात करें या राष्ट्रीय हेल्पलाइन 1075 डायल करें"]
+        : ["Monitor vitals, fever, and alertness closely — call 112 if any emergency signs appear", "Contact your saved Doctor in Aarogya360 or call 1075 (National Health Helpline)"],
       afterDonts: isHi
-        ? ["बेहोश व्यक्ति को पानी या गोली न खिलाएँ", "बिना डॉक्टर की सलाह के स्टेरॉयड या एंटीबायोटिक न लें"]
-        : ["Do NOT give food or fluids to a drowsy or unconscious person", "Do NOT start unprescribed antibiotics or steroid medications"]
+        ? ["बेहोश या सुस्त व्यक्ति को मुँह से पानी या गोली न दें", "किसी की सुनी-सुनाई पर स्टेरॉयड या एंटीबायोटिक शुरू न करें"]
+        : ["Do NOT give food or fluids to a drowsy or unconscious person", "Do NOT self-start unprescribed antibiotics or steroid tablets"]
     },
-    isHi ? `“${query}” के लिए आपात व प्राथमिक सलाह` : `First-Aid Guidance for "${query}"`,
+    isHi ? `“${query}” के लिए स्वास्थ्य सलाह` : `Health Guidance for "${query}"`,
     isHi
   );
 }
