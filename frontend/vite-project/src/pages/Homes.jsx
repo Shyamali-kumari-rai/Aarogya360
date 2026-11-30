@@ -1123,8 +1123,8 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
 
             <div className="hero-micro-stats">
               <div className="hero-micro-stat">
-                <b>15 + 30</b>
-                <span>{isHi ? "सत्यापित प्रोटोकॉल और दवाइयाँ" : "Guides & Medicine Profiles"}</span>
+                <b>15+</b>
+                <span>{isHi ? "सत्यापित प्राथमिक उपचार गाइड" : "First-Aid Guides"}</span>
               </div>
               <div className="hero-micro-stat">
                 <b>0 KB</b>
