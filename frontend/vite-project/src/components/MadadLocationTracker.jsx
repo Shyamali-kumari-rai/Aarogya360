@@ -1,7 +1,22 @@
 import React, { useState, useEffect, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { MapPinIcon, HospitalIcon, CopyIcon, ArrowUpRightIcon } from "./Icons";
+import {
+  MapPinIcon,
+  HospitalIcon,
+  CopyIcon,
+  ArrowUpRightIcon,
+  HomeIcon,
+  BuildingOfficeIcon
+} from "./Icons";
+
+const PRESET_STORAGE_KEYS = {
+  home: "aarogya360_landmark_home",
+  office: "aarogya360_landmark_office",
+  homeCoords: "aarogya360_coords_home",
+  officeCoords: "aarogya360_coords_office",
+  active: "aarogya360_landmark_preset"
+};
 
 const DEFAULT_COORDS = { lat: 22.3149, lng: 87.3105 }; // Default India center / Kharagpur
 
@@ -23,6 +38,8 @@ export default function MadadLocationTracker({
   setLocation,
   landmark,
   setLandmark,
+  activePreset = "home",
+  onPresetChange,
   onToast
 }) {
   const mapContainerRef = useRef(null);
@@ -34,10 +51,73 @@ export default function MadadLocationTracker({
   const [locSource, setLocSource] = useState(location ? "saved" : "unset"); // 'gps' | 'pin' | 'search' | 'saved' | 'unset'
   const [accuracy, setAccuracy] = useState(null);
   const [zoomLevel, setZoomLevel] = useState(16);
-  const [searchText, setSearchText] = useState("");
-  const [searching, setSearching] = useState(false);
+
   const [gpsWarning, setGpsWarning] = useState("");
   const [lastUpdatedLabel, setLastUpdatedLabel] = useState("just now");
+
+  // Home / Office Quick Presets (Stored offline in localStorage)
+  const [homeAddress, setHomeAddress] = useState(() => {
+    try {
+      return localStorage.getItem(PRESET_STORAGE_KEYS.home) || (activePreset === "home" ? landmark : "") || "";
+    } catch {
+      return landmark || "";
+    }
+  });
+
+  const [officeAddress, setOfficeAddress] = useState(() => {
+    try {
+      return localStorage.getItem(PRESET_STORAGE_KEYS.office) || (activePreset === "office" ? landmark : "") || "";
+    } catch {
+      return "";
+    }
+  });
+
+  const handleSelectPreset = (key) => {
+    if (onPresetChange) onPresetChange(key);
+    try {
+      localStorage.setItem(PRESET_STORAGE_KEYS.active, key);
+    } catch {}
+
+    const addressVal = key === "home" ? homeAddress : officeAddress;
+    setLandmark(addressVal);
+
+    // Coordinate handling for the selected preset
+    const coordKey = key === "home" ? PRESET_STORAGE_KEYS.homeCoords : PRESET_STORAGE_KEYS.officeCoords;
+    let savedCoords = null;
+    try {
+      const raw = localStorage.getItem(coordKey);
+      if (raw) savedCoords = JSON.parse(raw);
+    } catch {}
+
+    if (savedCoords && savedCoords.lat != null && savedCoords.lng != null) {
+      setLocation(savedCoords);
+      if (markerRef.current) markerRef.current.setLatLng([savedCoords.lat, savedCoords.lng]);
+      if (mapInstanceRef.current) mapInstanceRef.current.setView([savedCoords.lat, savedCoords.lng], 16, { animate: true });
+    }
+
+    if (onToast) {
+      onToast(
+        key === "home"
+          ? isHi ? "घर का पता व लोकेशन चुनी गई" : "Home address & location selected"
+          : isHi ? "दफ़्तर का पता व लोकेशन चुनी गई" : "Office address & location selected"
+      );
+    }
+  };
+
+  const handleLandmarkChange = (val) => {
+    setLandmark(val);
+    if (activePreset === "home") {
+      setHomeAddress(val);
+      try {
+        localStorage.setItem(PRESET_STORAGE_KEYS.home, val);
+      } catch {}
+    } else if (activePreset === "office") {
+      setOfficeAddress(val);
+      try {
+        localStorage.setItem(PRESET_STORAGE_KEYS.office, val);
+      } catch {}
+    }
+  };
 
   const activeCoords = location || DEFAULT_COORDS;
 
@@ -78,6 +158,14 @@ export default function MadadLocationTracker({
       setAccuracy(null);
       setGpsWarning("");
       setLastUpdatedLabel(isHi ? "अभी" : "just now");
+
+      const coordKey =
+        activePreset === "office"
+          ? PRESET_STORAGE_KEYS.officeCoords
+          : PRESET_STORAGE_KEYS.homeCoords;
+      try {
+        localStorage.setItem(coordKey, JSON.stringify(next));
+      } catch {}
     });
 
     map.on("click", (e) => {
@@ -91,6 +179,14 @@ export default function MadadLocationTracker({
       setAccuracy(null);
       setGpsWarning("");
       setLastUpdatedLabel(isHi ? "अभी" : "just now");
+
+      const coordKey =
+        activePreset === "office"
+          ? PRESET_STORAGE_KEYS.officeCoords
+          : PRESET_STORAGE_KEYS.homeCoords;
+      try {
+        localStorage.setItem(coordKey, JSON.stringify(next));
+      } catch {}
     });
 
     map.on("zoomend", () => {
@@ -174,7 +270,22 @@ export default function MadadLocationTracker({
         setLocating(false);
         setLastUpdatedLabel(isHi ? "लाइव" : "live");
         if (!silent) {
-          onToast(isHi ? "सटीक GPS लोकेशन मिल गई!" : "Exact GPS location locked!");
+          const coordKey =
+            activePreset === "office"
+              ? PRESET_STORAGE_KEYS.officeCoords
+              : PRESET_STORAGE_KEYS.homeCoords;
+          try {
+            localStorage.setItem(coordKey, JSON.stringify(next));
+          } catch {}
+          onToast(
+            activePreset === "home"
+              ? isHi
+                ? "घर की लोकेशन GPS से लॉक हो गई!"
+                : "Home location locked via GPS!"
+              : isHi
+                ? "दफ़्तर की लोकेशन GPS से लॉक हो गई!"
+                : "Office location locked via GPS!"
+          );
         }
 
         // Start continuous watch for exact live tracking
@@ -209,199 +320,6 @@ export default function MadadLocationTracker({
       },
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 5000 }
     );
-  };
-
-  // Search area, pincode, or pasted lat, lng
-  const handleSearchArea = async (e) => {
-    if (e) e.preventDefault();
-    const raw = searchText.trim();
-    if (!raw) return;
-
-    // 1. Check if user pasted "lat, lng" directly
-    const coordMatch = raw.match(/^\s*(-?\d+(?:\.\d+)?)\s*[,\s]\s*(-?\d+(?:\.\d+)?)\s*$/);
-    if (coordMatch) {
-      const lat = Number(parseFloat(coordMatch[1]).toFixed(6));
-      const lng = Number(parseFloat(coordMatch[2]).toFixed(6));
-      if (lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) {
-        setLocation({ lat, lng });
-        setLocSource("pin");
-        setAccuracy(null);
-        setGpsWarning("");
-        setLastUpdatedLabel(isHi ? "अभी" : "just now");
-        if (markerRef.current) markerRef.current.setLatLng([lat, lng]);
-        if (mapInstanceRef.current) mapInstanceRef.current.setView([lat, lng], 16, { animate: true });
-        onToast(isHi ? "पिन सटीक कोऑर्डिनेट्स पर सेट हो गया" : "Pin moved to exact coordinates");
-        return;
-      }
-    }
-
-    // 2. Geocode via fast CORS-friendly Photon + Indian Postal PIN Code API + Nominatim fallback
-    setSearching(true);
-    try {
-      const cleanPincode = raw.replace(/\s+|-/g, "");
-      const isIndianPincode = /^\d{6}$/.test(cleanPincode);
-
-      let postalDistrict = "";
-      let postalState = "";
-      let postalOffice = "";
-
-      // Step A: If 6-digit Indian pincode, query postal pincode API for district & post office
-      if (isIndianPincode) {
-        try {
-          const pinRes = await fetch(`https://api.postalpincode.in/pincode/${cleanPincode}`);
-          if (pinRes.ok) {
-            const pinData = await pinRes.json();
-            if (Array.isArray(pinData) && pinData[0]?.Status === "Success" && pinData[0]?.PostOffice?.length > 0) {
-              const po = pinData[0].PostOffice[0];
-              postalOffice = po.Name || "";
-              postalDistrict = po.District || "";
-              postalState = po.State || "";
-            }
-          }
-        } catch {
-          /* ignore postal API network error */
-        }
-      }
-
-      let found = null;
-
-      // Step B: Photon API search (high-speed OSM search with open CORS)
-      const photonQueries = [];
-      if (isIndianPincode) {
-        photonQueries.push(`${cleanPincode} India`);
-        if (postalDistrict) {
-          photonQueries.push(`${cleanPincode} ${postalDistrict} ${postalState}`);
-          photonQueries.push(`${postalOffice} ${postalDistrict} ${postalState} India`);
-        }
-        photonQueries.push(cleanPincode);
-      } else {
-        photonQueries.push(raw);
-        photonQueries.push(`${raw} India`);
-      }
-
-      for (const q of photonQueries) {
-        try {
-          const pRes = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=3`);
-          if (pRes.ok) {
-            const pData = await pRes.json();
-            if (Array.isArray(pData?.features) && pData.features.length > 0) {
-              const match =
-                pData.features.find(
-                  (f) =>
-                    f.properties?.countrycode === "IN" ||
-                    f.properties?.country === "India" ||
-                    (f.geometry?.coordinates?.[1] >= 6 &&
-                      f.geometry?.coordinates?.[1] <= 38 &&
-                      f.geometry?.coordinates?.[0] >= 68 &&
-                      f.geometry?.coordinates?.[0] <= 98)
-                ) || pData.features[0];
-
-              if (match?.geometry?.coordinates) {
-                const lng = Number(match.geometry.coordinates[0].toFixed(6));
-                const lat = Number(match.geometry.coordinates[1].toFixed(6));
-                const nameParts = [
-                  postalOffice || match.properties?.name,
-                  postalDistrict || match.properties?.city || match.properties?.county,
-                  postalState || match.properties?.state
-                ].filter(Boolean);
-
-                found = {
-                  lat,
-                  lng,
-                  label: nameParts.join(", ") || (isIndianPincode ? `PIN ${cleanPincode}` : raw)
-                };
-                break;
-              }
-            }
-          }
-        } catch {
-          /* continue to next fallback */
-        }
-      }
-
-      // Step C: Fallback to OpenStreetMap Nominatim
-      if (!found) {
-        const nomUrls = [];
-        if (isIndianPincode) {
-          nomUrls.push(
-            `https://nominatim.openstreetmap.org/search?format=json&countrycodes=in&postalcode=${encodeURIComponent(cleanPincode)}`
-          );
-          nomUrls.push(
-            `https://nominatim.openstreetmap.org/search?format=json&countrycodes=in&limit=1&q=${encodeURIComponent(cleanPincode + ", India")}`
-          );
-        } else {
-          nomUrls.push(
-            `https://nominatim.openstreetmap.org/search?format=json&countrycodes=in&limit=1&q=${encodeURIComponent(raw)}`
-          );
-          nomUrls.push(
-            `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(raw)}`
-          );
-        }
-
-        for (const url of nomUrls) {
-          try {
-            const res = await fetch(url);
-            if (res.ok) {
-              const data = await res.json();
-              if (Array.isArray(data) && data.length > 0) {
-                found = {
-                  lat: Number(parseFloat(data[0].lat).toFixed(6)),
-                  lng: Number(parseFloat(data[0].lon).toFixed(6)),
-                  label: data[0].display_name
-                };
-                break;
-              }
-            }
-          } catch {
-            /* continue */
-          }
-        }
-      }
-
-      // Step D: Apply found location to map, marker & state
-      if (found) {
-        const { lat, lng, label } = found;
-        setLocation({ lat, lng });
-        setLocSource("search");
-        setAccuracy(null);
-        setGpsWarning("");
-        setLastUpdatedLabel(isHi ? "अभी" : "just now");
-
-        if (markerRef.current) {
-          markerRef.current.setLatLng([lat, lng]);
-        }
-        if (mapInstanceRef.current) {
-          mapInstanceRef.current.setView([lat, lng], 16, { animate: true });
-        }
-
-        // Auto-fill landmark field if user hasn't set one yet
-        if ((!landmark || !landmark.trim()) && (postalOffice || postalDistrict)) {
-          const autoLandmark = [postalOffice, postalDistrict, postalState].filter(Boolean).join(", ");
-          if (autoLandmark) setLandmark(autoLandmark);
-        }
-
-        const shortLabel = label && label.length > 35 ? label.slice(0, 35) + "..." : label;
-        onToast(
-          isHi
-            ? `${shortLabel ? shortLabel + " — " : ""}मैप पिन अपडेट हो गया`
-            : `${shortLabel ? shortLabel + " — " : ""}Area found — map pin updated`
-        );
-      } else {
-        onToast(
-          isHi
-            ? "यह जगह नहीं मिली — कृपया सही पिनकोड या आसपास का बड़ा इलाका लिखें"
-            : "Area not found — try a 6-digit pincode or nearby landmark"
-        );
-      }
-    } catch {
-      onToast(
-        isHi
-          ? "ऑफ़लाइन हैं — मैप पर टैप करके या lat, lng लिखकर पिन सेट करें"
-          : "Offline — tap the map or paste lat, lng directly"
-      );
-    } finally {
-      setSearching(false);
-    }
   };
 
   const handleCopyLocation = () => {
@@ -535,54 +453,72 @@ export default function MadadLocationTracker({
         </button>
       </div>
 
-      {/* Area / Pincode / Lat,Lng Search */}
-      <form className="madad-loc-search" onSubmit={handleSearchArea}>
-        <label htmlFor="madadAreaSearch" className="madad-loc-label">
-          {isHi
-            ? "सटीक इलाका, पिनकोड खोजें या lat, lng पेस्ट करें (जैसे 721302, IIT Gate)"
-            : "Search exact area, pincode, or paste lat, lng (e.g. 721302, IIT Gate)"}
-        </label>
-        <div className="madad-loc-search-row">
+
+
+      {/* Offline Backup Landmark with Home / Office Quick Presets */}
+      <div className="madad-loc-landmark">
+        <div className="madad-landmark-head">
+          <label htmlFor="madadLandmark" className="madad-loc-label">
+            {isHi
+              ? "बैकअप पहचान / पता (डिवाइस पर ऑफ़लाइन सेव रहता है)"
+              : "Backup landmark / address (saved offline on device)"}
+          </label>
+          <div className="madad-presets-row" role="group" aria-label="Home and Office address presets">
+            <button
+              type="button"
+              className={`madad-preset-btn ${activePreset === "home" ? "active" : ""}`}
+              onClick={() => handleSelectPreset("home")}
+              aria-pressed={activePreset === "home"}
+            >
+              <HomeIcon size={13} />
+              <span>{isHi ? "घर" : "Home"}</span>
+              {homeAddress?.trim() && <span className="madad-preset-dot" title={isHi ? "पता सहेजा हुआ है" : "Address saved"} />}
+            </button>
+            <button
+              type="button"
+              className={`madad-preset-btn ${activePreset === "office" ? "active" : ""}`}
+              onClick={() => handleSelectPreset("office")}
+              aria-pressed={activePreset === "office"}
+            >
+              <BuildingOfficeIcon size={13} />
+              <span>{isHi ? "दफ़्तर" : "Office"}</span>
+              {officeAddress?.trim() && <span className="madad-preset-dot" title={isHi ? "पता सहेजा हुआ है" : "Address saved"} />}
+            </button>
+          </div>
+        </div>
+
+        <div className="madad-landmark-input-wrap">
+          <span className="madad-landmark-input-icon" aria-hidden="true">
+            {activePreset === "home" ? <HomeIcon size={16} /> : <BuildingOfficeIcon size={16} />}
+          </span>
           <input
-            id="madadAreaSearch"
+            id="madadLandmark"
             type="text"
-            value={searchText}
-            onChange={(e) => setSearchText(e.target.value)}
+            value={landmark}
+            onChange={(e) => handleLandmarkChange(e.target.value)}
             placeholder={
-              isHi
-                ? "इलाका, पिनकोड या lat, lng लिखें..."
-                : "Search exact area, pincode, or paste lat, lng (e.g. 721302, IIT Gate)"
+              activePreset === "home"
+                ? isHi
+                  ? "घर का पता (जैसे मकान नं 12, शिव मंदिर के पास, खड़गपुर)"
+                  : "Home address (e.g. Flat 302, Green Park, Near Station Road)"
+                : isHi
+                  ? "दफ़्तर का पता (जैसे टेक पार्क, ब्लॉक बी, 2nd फ्लोर)"
+                  : "Office address (e.g. Tech Park, Block B, Sector 62)"
             }
           />
-          <button
-            type="submit"
-            className="madad-find-btn"
-            disabled={searching}
-            aria-label={searching ? (isHi ? "खोज रहे हैं..." : "Searching location...") : isHi ? "स्थान खोजें" : "Find Location"}
-          >
-            {searching ? (isHi ? "खोज रहे हैं..." : "Searching...") : isHi ? "खोजें" : "Find"}
-          </button>
         </div>
-      </form>
 
-      {/* Offline Backup Landmark */}
-      <div className="madad-loc-landmark">
-        <label htmlFor="madadLandmark" className="madad-loc-label">
-          {isHi
-            ? "बैकअप पहचान / पता (डिवाइस पर ऑफ़लाइन सेव रहता है)"
-            : "Backup landmark / address (saved offline on device)"}
-        </label>
-        <input
-          id="madadLandmark"
-          type="text"
-          value={landmark}
-          onChange={(e) => setLandmark(e.target.value)}
-          placeholder={
-            isHi
-              ? "जैसे स्टेशन रोड के पास, सेक्टर 4, खड़गपुर"
-              : "e.g. Near Station Road, Sector 4, Kharagpur"
-          }
-        />
+        <div className="madad-preset-hint">
+          <span>
+            {activePreset === "home"
+              ? isHi
+                ? "✓ घर का पता ऑफ़लाइन सुरक्षित है • स्विच करने के लिए बटन टैप करें"
+                : "✓ Home address saved offline • Tap Office to switch"
+              : isHi
+                ? "✓ दफ़्तर का पता ऑफ़लाइन सुरक्षित है • स्विच करने के लिए बटन टैप करें"
+                : "✓ Office address saved offline • Tap Home to switch"}
+          </span>
+        </div>
       </div>
     </div>
   );
