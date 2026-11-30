@@ -7,9 +7,11 @@ const STOP_WORDS = new Set([
   "hai", "hain", "ho", "raha", "rahi", "rahe", "gaya", "gayi", "gaye",
   "me", "mein", "ko", "ka", "ki", "ke", "se", "par", "pe", "mere", "mera",
   "meri", "mujhe", "bahut", "thoda", "de", "kar", "karo", "kya", "hua",
-  "lag", "rahi", "aa", "liye", "liya", "ne", "wala", "wali",
-  "i", "am", "is", "are", "have", "has", "my", "the", "a", "an", "in", "on", "to", "for", "of", "with", "what", "do", "how", "someone",
-  "है", "हैं", "हो", "रहा", "रही", "रहे", "गया", "गई", "में", "को", "का", "की", "के", "से", "मेरे", "मेरा", "मेरी", "मुझे", "बहुत", "दे", "ने", "लिया", "लग"
+  "lag", "aa", "liye", "liya", "ne", "wala", "wali", "batao", "bataye", "bataiye",
+  "kuch", "bhi", "nahi", "nhi", "toh", "aur", "aur", "sir", "madam", "bhai", "dost",
+  "i", "am", "is", "are", "have", "has", "had", "my", "the", "a", "an", "in", "on", "to", "for", "of", "with", "what", "do", "does", "how", "why", "who", "when", "where", "which", "someone", "please", "pls", "tell", "give", "me", "about", "want", "need", "feeling", "getting", "having", "can", "you",
+  "hello", "hi", "hey", "hlo", "helo", "namaste", "namaskar", "aarogya", "aarogya360", "suraksha",
+  "है", "हैं", "हो", "रहा", "रही", "रहे", "गया", "गई", "में", "को", "का", "की", "के", "से", "मेरे", "मेरा", "मेरी", "मुझे", "बहुत", "दे", "ने", "लिया", "लग", "क्या", "बताओ", "बताएं", "कृपया", "नमस्ते", "आरोग्य", "आरोग्य360"
 ]);
 
 // Exact canonical topic routing: direct query -> dedicated medical protocol
@@ -206,13 +208,95 @@ export function hasDevanagari(text) {
   return /[\u0900-\u097F]/.test(text || "");
 }
 
+const HEALTH_INTENT_REGEX = new RegExp(
+  [
+    // General medical / symptom / OTC words (EN + Hinglish)
+    "\\b(pain|ache|hurt|hurting|swelling|swollen|fever|temperature|chills|shiver|shivering|cold|cough|sore|throat|tonsil|tonsillitis|vomit|vomiting|nausea|diarrhea|diarrhoea|loose motion|loose motions|dysentery|acidity|gas|gastric|heartburn|reflux|indigestion|bloating|constipation|piles|ulcer|canker|blister|rash|itch|itching|hives|allergy|allergic|anaphylaxis|fungal|ringworm|boil|abscess|pimple|pus|infection|infected|burn|burns|scald|cut|bleed|bleeding|blood|wound|scrape|graze|bruise|fracture|sprain|strain|cramp|cramps|period|periods|menstrual|pregnant|pregnancy|labour|delivery|miscarriage|headache|migraine|dizzy|dizziness|vertigo|faint|fainting|unconscious|seizure|fits|having a fit|epilepsy|convulsion|choking|choke|cpr|drown|drowning|shock|stroke|paralysis|heart|chest|asthma|inhaler|wheezing|breathless|breathing|apnea|sugar|diabetes|glucose|insulin|hypoglycemia|bp|blood pressure|hypertension|hypotension|pulse|vitals|dehydration|dehydrated|fatigue|weakness|weak|tired|anemia|anaemia|hemoglobin|hb|vitamin|calcium|iron|deficiency|thyroid|tsh|pcod|pcos|jaundice|hepatitis|liver|kidney|stone|typhoid|dengue|malaria|chikungunya|flu|corona|covid|pneumonia|bronchitis|sinus|sinusitis|arthritis|gout|sciatica|insomnia|sleepless|stress|anxiety|panic|depression|snake|dog|cat|monkey|rat|mosquito|bee|wasp|scorpion|spider|bite|bitten|sting|poison|poisoning|toxic|overdose|chemical|pesticide|rabies|tetanus|vaccine|injection|medicine|med|pill|pills|tablet|tablets|capsule|syrup|ointment|cream|lotion|drops|ors|paracetamol|ibuprofen|aspirin|cetirizine|antacid|pantoprazole|antibiotic|bandage|first aid|first-aid|emergency|ambulance|doctor|clinic|hospital|opd|symptom|symptoms|disease|illness|sick|sickness|remedy|treatment|dosage|dose|side effect|eye|eyes|ear|ears|nose|nosebleed|tooth|teeth|toothache|gum|gums|mouth|tongue|lip|lips|neck|back|spine|shoulder|arm|hand|wrist|finger|stomach|belly|abdomen|leg|knee|ankle|foot|toe|skin|scalp|hair|urine|urinary|uti|stool|bowel)\\b",
+    // Hinglish common health terms
+    "\\b(dard|bukhar|bukhaar|tapman|thand|kampkampi|sardi|zukham|zukam|jukam|khansi|gala|kharash|khichkhich|ulti|dast|pechis|paachis|pet|pait|badhazmi|jalan|kabz|bawasir|chhale|khujli|daad|khaj|ghamori|ghamauri|phoda|phunsi|mawad|jalna|jal|jala|chot|ghaav|ghav|khoon|haddi|moch|akdan|mahavari|sar|sir|adhasisi|chakkar|behosh|behoshi|mirgi|daura|jhatka|saans|dama|dil|seene|lakwa|lakva|sugar|pasina|kamzori|thakan|piliya|pathri|motijhara|saanp|saap|saamp|kutta|kutte|bandar|bichhu|bichhoo|madhumakkhi|tataiya|dank|zeher|zahar|dawa|dawai|dawaiyan|goli|malham|patti|tika|ilaj|ilaaj|bimari|rog|takleef|mariz|mareez|aankh|kaan|kan|naak|nak|nakseer|daant|dant|masoode|jeebh|kamar|peeth|gardan|pair|haath|ghutna|takhna|twacha|peshab|neend|ghabrahat|bechaini|garbh|garbhvati|prasav|bacha|baccha|shishu)\\b",
+    // Medical suffixes (catch uncommon clinical terms like sciatica, dermatitis, neuralgia, etc.)
+    "\\b[a-z]{4,}(itis|osis|emia|pathy|algia|oma|phobia|rrhea|pnea)\\b",
+    // Hindi Devanagari medical characters/roots
+    "(दर्द|बुखार|जुकाम|सर्दी|खाँसी|खांसी|उल्टी|मतली|दस्त|पेट|गैस|एसिडिटी|कब्ज|कब्ज़|बवासीर|छाले|खुजली|दाद|फोड़ा|फुंसी|जलन|जल गया|आग|चोट|खून|हड्डी|मोच|सिर|सर|माइग्रेन|चक्कर|बेहोशी|बेहोश|मिर्गी|दौरा|साँस|अस्थमा|दमा|दिल|सीने|स्ट्रोक|लकवा|शुगर|बीपी|ब्लड प्रेशर|कमज़ोरी|कमजोरी|पीलिया|पथरी|डेंगू|मलेरिया|टाइफाइड|आँख|आंख|कान|नाक|नकसीर|दाँत|दांत|गला|टॉन्सिल|कमर|गर्दन|पेशाब|साँप|सांप|कुत्ता|बिच्छू|मधुमक्खी|डंक|ज़हर|जहर|दवा|दवाई|गोली|इलाज|बीमारी|डॉक्टर|अस्पताल|नींद|घबराहट|माहवारी|पीरियड|गर्भवती|प्रसव)"
+  ].join("|"),
+  "i"
+);
+
+const GREETING_PHRASES = new Set([
+  "hi", "hello", "hey", "hlo", "helo", "hola", "hii", "hiii",
+  "namaste", "namaskar", "pranam", "salaam", "salam",
+  "good morning", "good afternoon", "good evening", "good night", "gm", "gn",
+  "hello aarogya", "hi aarogya", "hey aarogya", "hello aarogya360", "hi aarogya360",
+  "hello suraksha", "hi suraksha", "namaste aarogya", "namaste aarogya360",
+  "how are you", "how r u", "kaise ho", "kaisa hai", "kaisi ho", "kya haal", "kya haal hai", "kya hal hai", "sab theek",
+  "who are you", "what is your name", "whats your name", "tum kaun ho", "aap kaun ho", "what can you do",
+  "thanks", "thank you", "thank u", "thx", "shukriya", "dhanyawad",
+  "ok", "okay", "bye", "goodbye", "good bye", "test", "testing", "hello world",
+  "नमस्ते", "नमस्कार", "हेलो", "हाय", "प्रणाम", "कैसे हो", "कैसे हैं", "आप कौन हो", "धन्यवाद", "शुक्रिया"
+]);
+
+const CLEAR_OFFTOPIC_REGEX = /\b(python|javascript|java|c\+\+|html|css|react|coding|programming|algorithm|sql|cricket|ipl|football|fifa|match score|movie|song|lyrics|joke|jokes|shayari|poem|story|recipe|pizza|biryani|burger|politics|election|prime minister|president|capital of|weather|forecast|temperature outside|stock market|bitcoin|crypto|iphone|laptop|price of|salary|exam|homework|essay|math|algebra|calculus|fitness tips|stay fit|gym workout|dating|horoscope|astrology|lottery)\b/i;
+
+export function hasHealthIntent(rawQuery) {
+  const q = normalizeText(rawQuery);
+  if (!q) return false;
+  if (CANONICAL_TOPICS[q]) return true;
+  if (HEALTH_INTENT_REGEX.test(q) || HEALTH_INTENT_REGEX.test(rawQuery || "")) return true;
+  return false;
+}
+
+export function classifyQueryIntent(rawQuery) {
+  const q = normalizeText(rawQuery);
+  if (!q) return "empty";
+
+  const health = hasHealthIntent(rawQuery);
+  if (health) return "medical";
+
+  if (GREETING_PHRASES.has(q)) return "greeting";
+
+  // Conversational openers like "hello sir", "hi friend", "how are you today" without medical terms
+  if (/^(hello|hi|hey|hlo|helo|namaste|namaskar|good morning|good evening|good afternoon|how are you|kaise ho|kaisa hai|who are you)\b/.test(q) && q.split(" ").length <= 5) {
+    return "greeting";
+  }
+
+  // Random numbers / punctuation / single-character / repeated or keyboard gibberish
+  if (
+    /^\d+$/.test(q) ||
+    q.length <= 2 ||
+    /^(.)\1{2,}$/.test(q) ||
+    (!hasDevanagari(q) && /^[a-z\s]{5,}$/.test(q) && !/[aeiouy]/.test(q)) ||
+    /\b(asdf[a-z]*|qwerty[a-z]*|zxcv[a-z]*)\b/i.test(q)
+  ) {
+    return "off-topic";
+  }
+
+  if (CLEAR_OFFTOPIC_REGEX.test(q)) {
+    return "off-topic";
+  }
+
+  return "unknown";
+}
+
 export function scoreGuide(item, rawQuery) {
   const q = normalizeText(rawQuery);
   if (!q) return 1;
 
-  // 1. Exact Canonical Mapping Boost (+500 points guarantees perfect topic match)
+  const intent = classifyQueryIntent(rawQuery);
+  if (intent === "greeting" || intent === "off-topic") {
+    return 0;
+  }
+
+  // 1. Exact Canonical Mapping Boost (+580/+600 points guarantees perfect topic match)
   if (CANONICAL_TOPICS[q] && CANONICAL_TOPICS[q] === item.id) {
     return 600;
+  }
+
+  const tokens = q.split(" ").filter(function (t) {
+    return t.length > 1 && !STOP_WORDS.has(t);
+  });
+  const stripped = tokens.join(" ");
+  if (stripped && CANONICAL_TOPICS[stripped] && CANONICAL_TOPICS[stripped] === item.id) {
+    return 580;
   }
 
   // 2. Direct ID or exact title match
@@ -225,11 +309,11 @@ export function scoreGuide(item, rawQuery) {
   let score = 0;
 
   if (en === q || hi === q) score += 200;
-  else if (en.startsWith(q) || hi.startsWith(q)) score += 120;
+  else if (q.length >= 4 && (en.startsWith(q) || hi.startsWith(q))) score += 120;
   else if (
-    (q.length >= 3 && (en.includes(q) || hi.includes(q))) ||
-    (en.length >= 3 && q.includes(en)) ||
-    (hi.length >= 2 && q.includes(hi))
+    (q.length >= 4 && (en.includes(q) || hi.includes(q))) ||
+    (en.length >= 4 && q.includes(en)) ||
+    (hi.length >= 3 && q.includes(hi))
   ) {
     score += 85;
   }
@@ -249,10 +333,6 @@ export function scoreGuide(item, rawQuery) {
     }
   }
 
-  const tokens = q.split(" ").filter(function (t) {
-    return t.length > 1 && !STOP_WORDS.has(t);
-  });
-
   const keywordsList = item.kw || item.keywords || [];
   const kwSet = keywordsList.map(normalizeText).filter(Boolean);
   const stepItems = (item.enSteps || item.steps || []).concat(item.hiSteps || item.stepsHi || []);
@@ -268,7 +348,7 @@ export function scoreGuide(item, rawQuery) {
 
   if (tokens.length === 0) {
     for (let i = 0; i < kwSet.length; i++) {
-      if (kwSet[i].includes(q) || q.includes(kwSet[i])) score += 25;
+      if (kwSet[i] === q) score += 50;
     }
     return score;
   }
@@ -284,8 +364,8 @@ export function scoreGuide(item, rawQuery) {
     const isGeneric = GENERIC_WORDS.has(tok);
 
     if (
-      enWords.some((w) => w === tok || (tok.length >= 3 && w.startsWith(tok))) ||
-      hiWords.some((w) => w === tok || (tok.length >= 3 && w.startsWith(tok))) ||
+      enWords.some((w) => w === tok || (tok.length >= 4 && w.length >= 4 && w.startsWith(tok))) ||
+      hiWords.some((w) => w === tok || (tok.length >= 4 && w.length >= 4 && w.startsWith(tok))) ||
       (tok.length >= 5 && (en.includes(tok) || hi.includes(tok)))
     ) {
       tokenBest = Math.max(tokenBest, isGeneric ? 10 : 35);
@@ -295,7 +375,12 @@ export function scoreGuide(item, rawQuery) {
       const kw = kwSet[k];
       if (kw === tok) {
         tokenBest = Math.max(tokenBest, isGeneric ? 12 : 50);
-      } else if (!kw.includes(" ") && ((tok.length >= 3 && kw.startsWith(tok)) || (kw.length >= 3 && tok.startsWith(kw)))) {
+      } else if (
+        !kw.includes(" ") &&
+        tok.length >= 4 &&
+        kw.length >= 4 &&
+        (kw.startsWith(tok) || tok.startsWith(kw))
+      ) {
         tokenBest = Math.max(tokenBest, isGeneric ? 10 : 28);
       } else if (kw.includes(" ") && kw.split(" ").includes(tok) && !isGeneric) {
         tokenBest = Math.max(tokenBest, 16);
@@ -305,7 +390,7 @@ export function scoreGuide(item, rawQuery) {
     if (tokenBest > 0) {
       if (!isGeneric) matchedTokens++;
       score += tokenBest;
-    } else if (tok.length >= 4 && stepsBlob.includes(tok)) {
+    } else if (tok.length >= 5 && stepsBlob.split(" ").includes(tok)) {
       score += 3;
     }
   }

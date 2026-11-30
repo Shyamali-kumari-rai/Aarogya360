@@ -25,8 +25,8 @@ export async function askGeminiNano(query) {
           ? await LM.availability()
           : (await LM.capabilities?.())?.available;
 
-      if (availability === "unavailable" || availability === "no") {
-        throw new Error("Gemini Nano model not available on this device");
+      if (availability !== "available" && availability !== "readily") {
+        throw new Error(`Gemini Nano model not ready on this device (${availability || "unavailable"})`);
       }
 
       session = await LM.create({
@@ -34,11 +34,14 @@ export async function askGeminiNano(query) {
       });
 
       const text = await session.prompt(query);
+      if (!text || !text.trim()) {
+        throw new Error("Gemini Nano returned an empty response");
+      }
       return {
         source: "ON-DEVICE",
         badgeClass: "badge-ondevice",
         badgeText: "ON-DEVICE • AI",
-        text
+        text: text.trim()
       };
     }
 
@@ -53,8 +56,8 @@ export async function askGeminiNano(query) {
     }
 
     const capabilities = await aiObj.languageModel.capabilities();
-    if (capabilities.available === "no") {
-      throw new Error("Gemini Nano model not downloaded or not available on device");
+    if (capabilities?.available !== "readily" && capabilities?.available !== "available") {
+      throw new Error(`Gemini Nano model not downloaded on device (${capabilities?.available || "no"})`);
     }
 
     session = await aiObj.languageModel.create({
@@ -62,17 +65,22 @@ export async function askGeminiNano(query) {
     });
 
     const text = await session.prompt(query);
+    if (!text || !text.trim()) {
+      throw new Error("Gemini Nano returned an empty response");
+    }
     return {
       source: "ON-DEVICE",
       badgeClass: "badge-ondevice",
       badgeText: "ON-DEVICE • AI",
-      text
+      text: text.trim()
     };
   } finally {
     if (session && typeof session.destroy === "function") {
       try {
         session.destroy();
-      } catch {}
+      } catch {
+        /* ignore session cleanup errors */
+      }
     }
   }
 }
