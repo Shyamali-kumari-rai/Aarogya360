@@ -213,7 +213,7 @@ export default function MadadLocationTracker({
 
   // Search area, pincode, or pasted lat, lng
   const handleSearchArea = async (e) => {
-    e.preventDefault();
+    if (e) e.preventDefault();
     const raw = searchText.trim();
     if (!raw) return;
 
@@ -228,33 +228,177 @@ export default function MadadLocationTracker({
         setAccuracy(null);
         setGpsWarning("");
         setLastUpdatedLabel(isHi ? "अभी" : "just now");
+        if (markerRef.current) markerRef.current.setLatLng([lat, lng]);
+        if (mapInstanceRef.current) mapInstanceRef.current.setView([lat, lng], 16, { animate: true });
         onToast(isHi ? "पिन सटीक कोऑर्डिनेट्स पर सेट हो गया" : "Pin moved to exact coordinates");
         return;
       }
     }
 
-    // 2. Otherwise search via OpenStreetMap Nominatim (when online)
+    // 2. Geocode via fast CORS-friendly Photon + Indian Postal PIN Code API + Nominatim fallback
     setSearching(true);
     try {
-      const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(
-        raw
-      )}`;
-      const res = await fetch(url);
-      const data = await res.json();
-      if (Array.isArray(data) && data.length > 0) {
-        const lat = Number(parseFloat(data[0].lat).toFixed(6));
-        const lng = Number(parseFloat(data[0].lon).toFixed(6));
+      const cleanPincode = raw.replace(/\s+|-/g, "");
+      const isIndianPincode = /^\d{6}$/.test(cleanPincode);
+
+      let postalDistrict = "";
+      let postalState = "";
+      let postalOffice = "";
+
+      // Step A: If 6-digit Indian pincode, query postal pincode API for district & post office
+      if (isIndianPincode) {
+        try {
+          const pinRes = await fetch(`https://api.postalpincode.in/pincode/${cleanPincode}`);
+          if (pinRes.ok) {
+            const pinData = await pinRes.json();
+            if (Array.isArray(pinData) && pinData[0]?.Status === "Success" && pinData[0]?.PostOffice?.length > 0) {
+              const po = pinData[0].PostOffice[0];
+              postalOffice = po.Name || "";
+              postalDistrict = po.District || "";
+              postalState = po.State || "";
+            }
+          }
+        } catch {
+          /* ignore postal API network error */
+        }
+      }
+
+      let found = null;
+
+      // Step B: Photon API search (high-speed OSM search with open CORS)
+      const photonQueries = [];
+      if (isIndianPincode) {
+        photonQueries.push(`${cleanPincode} India`);
+        if (postalDistrict) {
+          photonQueries.push(`${cleanPincode} ${postalDistrict} ${postalState}`);
+          photonQueries.push(`${postalOffice} ${postalDistrict} ${postalState} India`);
+        }
+        photonQueries.push(cleanPincode);
+      } else {
+        photonQueries.push(raw);
+        photonQueries.push(`${raw} India`);
+      }
+
+      for (const q of photonQueries) {
+        try {
+          const pRes = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=3`);
+          if (pRes.ok) {
+            const pData = await pRes.json();
+            if (Array.isArray(pData?.features) && pData.features.length > 0) {
+              const match =
+                pData.features.find(
+                  (f) =>
+                    f.properties?.countrycode === "IN" ||
+                    f.properties?.country === "India" ||
+                    (f.geometry?.coordinates?.[1] >= 6 &&
+                      f.geometry?.coordinates?.[1] <= 38 &&
+                      f.geometry?.coordinates?.[0] >= 68 &&
+                      f.geometry?.coordinates?.[0] <= 98)
+                ) || pData.features[0];
+
+              if (match?.geometry?.coordinates) {
+                const lng = Number(match.geometry.coordinates[0].toFixed(6));
+                const lat = Number(match.geometry.coordinates[1].toFixed(6));
+                const nameParts = [
+                  postalOffice || match.properties?.name,
+                  postalDistrict || match.properties?.city || match.properties?.county,
+                  postalState || match.properties?.state
+                ].filter(Boolean);
+
+                found = {
+                  lat,
+                  lng,
+                  label: nameParts.join(", ") || (isIndianPincode ? `PIN ${cleanPincode}` : raw)
+                };
+                break;
+              }
+            }
+          }
+        } catch {
+          /* continue to next fallback */
+        }
+      }
+
+      // Step C: Fallback to OpenStreetMap Nominatim
+      if (!found) {
+        const nomUrls = [];
+        if (isIndianPincode) {
+          nomUrls.push(
+            `https://nominatim.openstreetmap.org/search?format=json&countrycodes=in&postalcode=${encodeURIComponent(cleanPincode)}`
+          );
+          nomUrls.push(
+            `https://nominatim.openstreetmap.org/search?format=json&countrycodes=in&limit=1&q=${encodeURIComponent(cleanPincode + ", India")}`
+          );
+        } else {
+          nomUrls.push(
+            `https://nominatim.openstreetmap.org/search?format=json&countrycodes=in&limit=1&q=${encodeURIComponent(raw)}`
+          );
+          nomUrls.push(
+            `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(raw)}`
+          );
+        }
+
+        for (const url of nomUrls) {
+          try {
+            const res = await fetch(url);
+            if (res.ok) {
+              const data = await res.json();
+              if (Array.isArray(data) && data.length > 0) {
+                found = {
+                  lat: Number(parseFloat(data[0].lat).toFixed(6)),
+                  lng: Number(parseFloat(data[0].lon).toFixed(6)),
+                  label: data[0].display_name
+                };
+                break;
+              }
+            }
+          } catch {
+            /* continue */
+          }
+        }
+      }
+
+      // Step D: Apply found location to map, marker & state
+      if (found) {
+        const { lat, lng, label } = found;
         setLocation({ lat, lng });
         setLocSource("search");
         setAccuracy(null);
         setGpsWarning("");
         setLastUpdatedLabel(isHi ? "अभी" : "just now");
-        onToast(isHi ? "जगह मिल गई — मैप पिन अपडेट हो गया" : "Area found — map pin updated");
+
+        if (markerRef.current) {
+          markerRef.current.setLatLng([lat, lng]);
+        }
+        if (mapInstanceRef.current) {
+          mapInstanceRef.current.setView([lat, lng], 16, { animate: true });
+        }
+
+        // Auto-fill landmark field if user hasn't set one yet
+        if ((!landmark || !landmark.trim()) && (postalOffice || postalDistrict)) {
+          const autoLandmark = [postalOffice, postalDistrict, postalState].filter(Boolean).join(", ");
+          if (autoLandmark) setLandmark(autoLandmark);
+        }
+
+        const shortLabel = label && label.length > 35 ? label.slice(0, 35) + "..." : label;
+        onToast(
+          isHi
+            ? `${shortLabel ? shortLabel + " — " : ""}मैप पिन अपडेट हो गया`
+            : `${shortLabel ? shortLabel + " — " : ""}Area found — map pin updated`
+        );
       } else {
-        onToast(isHi ? "यह जगह नहीं मिली, थोड़ा स्पष्ट लिखें" : "Area not found — try a nearby landmark or pincode");
+        onToast(
+          isHi
+            ? "यह जगह नहीं मिली — कृपया सही पिनकोड या आसपास का बड़ा इलाका लिखें"
+            : "Area not found — try a 6-digit pincode or nearby landmark"
+        );
       }
     } catch {
-      onToast(isHi ? "ऑफ़लाइन हैं — मैप पर टैप करके या lat, lng लिखकर पिन सेट करें" : "Offline — tap the map or paste lat, lng directly");
+      onToast(
+        isHi
+          ? "ऑफ़लाइन हैं — मैप पर टैप करके या lat, lng लिखकर पिन सेट करें"
+          : "Offline — tap the map or paste lat, lng directly"
+      );
     } finally {
       setSearching(false);
     }
@@ -410,8 +554,13 @@ export default function MadadLocationTracker({
                 : "Search exact area, pincode, or paste lat, lng (e.g. 721302, IIT Gate)"
             }
           />
-          <button type="submit" className="madad-find-btn" disabled={searching}>
-            {searching ? "..." : isHi ? "खोजें" : "Find"}
+          <button
+            type="submit"
+            className="madad-find-btn"
+            disabled={searching}
+            aria-label={searching ? (isHi ? "खोज रहे हैं..." : "Searching location...") : isHi ? "स्थान खोजें" : "Find Location"}
+          >
+            {searching ? (isHi ? "खोज रहे हैं..." : "Searching...") : isHi ? "खोजें" : "Find"}
           </button>
         </div>
       </form>

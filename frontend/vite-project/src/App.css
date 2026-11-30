@@ -2292,6 +2292,211 @@ img {
   flex: none;
 }
 
+.visually-hidden {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  min-height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Emergency Message Selector Cards + Live Preview */
+.madad-msg-picker {
+  margin: 18px 0 0;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--bg-soft);
+  min-width: 0;
+}
+
+.madad-msg-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.madad-msg-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.madad-msg-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--obs);
+}
+
+.madad-msg-sub {
+  font-size: 12.5px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.madad-msg-badge {
+  background: var(--lime-soft);
+  color: var(--lime-deep);
+  font-size: 11px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+}
+
+.madad-msg-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.madad-msg-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #FFFFFF;
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 14px;
+  min-height: 58px;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease, transform 0.16s var(--ease);
+  min-width: 0;
+}
+
+.madad-msg-card:hover {
+  border-color: var(--obs);
+  transform: translateY(-1px);
+}
+
+.madad-msg-card:has(.madad-msg-radio:focus-visible) {
+  outline: 3px solid var(--obs);
+  outline-offset: 2px;
+}
+
+.madad-msg-card.selected {
+  background: var(--lime-tint);
+  border: 2px solid var(--obs);
+  box-shadow: var(--shadow-sm);
+}
+
+.madad-msg-card-ic {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--bg-soft);
+  color: var(--obs);
+  display: grid;
+  place-items: center;
+  flex: none;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.madad-msg-card.selected .madad-msg-card-ic {
+  background: var(--obs);
+  color: var(--lime);
+}
+
+.madad-msg-card-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.madad-msg-card-text strong {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--obs);
+  line-height: 1.25;
+}
+
+.madad-msg-card-text small {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.madad-msg-check {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border);
+  background: #FFFFFF;
+  color: var(--obs);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.madad-msg-card.selected .madad-msg-check {
+  border-color: var(--obs);
+  background: var(--lime);
+  color: var(--obs);
+}
+
+.madad-msg-preview {
+  margin-top: 14px;
+  background: #FFFFFF;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--obs);
+  border-radius: 14px;
+  padding: 13px 15px;
+}
+
+.madad-msg-preview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.madad-msg-preview-label {
+  font-size: 11.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--obs);
+}
+
+.madad-msg-loc-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--amber-soft);
+  color: var(--amber-ink);
+}
+
+.madad-msg-loc-badge.is-live {
+  background: #DCFCE7;
+  color: #166534;
+}
+
+.madad-msg-preview-body {
+  margin: 0;
+  font-family: inherit;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--ink);
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
 /* ==================== BP & SUGAR VITALS TRACKER (#vitals) ==================== */
 .vitals-section {
   padding: 72px 0;
@@ -4471,8 +4676,26 @@ img {
     font-size: 19px;
   }
 
-  .madad-loc-box {
+  .madad-loc-box,
+  .madad-msg-picker {
     padding: 14px;
+  }
+
+  .madad-msg-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .madad-msg-card {
+    padding: 11px 12px;
+  }
+
+  .madad-msg-preview {
+    padding: 12px;
+  }
+
+  .madad-msg-preview-body {
+    font-size: 13px;
   }
 
   .madad-map-canvas {
