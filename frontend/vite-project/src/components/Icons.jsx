@@ -284,6 +284,22 @@ export function ChevronDownIcon({ size = 18, className = "" }) {
   );
 }
 
+export function ChevronLeftIcon({ size = 18, className = "" }) {
+  return (
+    <svg {...baseProps(size, className)}>
+      <polyline points="15 18 9 12 15 6" />
+    </svg>
+  );
+}
+
+export function ChevronRightIcon({ size = 18, className = "" }) {
+  return (
+    <svg {...baseProps(size, className)}>
+      <polyline points="9 18 15 12 9 6" />
+    </svg>
+  );
+}
+
 export function CloseIcon({ size = 18, className = "" }) {
   return (
     <svg {...baseProps(size, className)}>

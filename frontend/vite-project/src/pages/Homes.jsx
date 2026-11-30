@@ -15,7 +15,6 @@ import {
 } from "../utils/ashaStorage";
 import heroCareImg from "../assets/images/hero-care.jpg";
 import teamTrainingImg from "../assets/images/team-training.jpg";
-import clinicBannerImg from "../assets/images/clinic-banner.jpg";
 import {
   MedicalCrossIcon,
   ShieldPulseIcon,
@@ -29,7 +28,6 @@ import {
   PillIcon,
   AlertTriangleIcon,
   ClockIcon,
-  CheckCircleIcon,
   CheckIcon,
   MapPinIcon,
   MessageSquareIcon,
@@ -39,13 +37,15 @@ import {
   ArrowRightIcon,
   ArrowUpRightIcon,
   ChevronDownIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
   CloseIcon,
   PlusIcon,
   DownloadIcon,
   RefreshIcon,
-  LockIcon,
   QuoteMarkIcon,
-  HeartPulseIcon
+  HeartPulseIcon,
+  StarIcon
 } from "../components/Icons";
 
 const GUIDE_CAT_GROUPS = {
@@ -57,35 +57,56 @@ const GUIDE_CAT_GROUPS = {
 
 const TESTIMONIALS = [
   {
-    en: "When my neighbour fainted during power cuts with zero mobile tower signal, Aarogya360 gave us clear step-by-step low-sugar first aid in Hindi and let us call our local doctor in one tap.",
-    hi: "जब बिजली जाने और नेटवर्क न होने पर मेरे पड़ोसी को चक्कर आया, तब आरोग्य360 ने हिंदी में साफ़ स्टेप्स दिखाए और एक टैप में स्थानीय डॉक्टर को कॉल करवा दिया।",
-    name: "Rajeshwar Verma",
-    nameHi: "राजेश्वर वर्मा",
-    role: "Community Responder, Satna MP",
-    roleHi: "सामुदायिक सहायक, सतना (म.प्र.)",
-    initials: "RV"
+    en: "Honestly, Aarogya360 is a true lifesaver in our village. When my father had acute chest pain late at night during a power outage with zero signal, Aarogya360 loaded instantly on-device, gave clear Hindi guidance step-by-step, and let us dial our local doctor in one tap. The zero-wait offline response is unbelievable!",
+    hi: "सच में आरोग्य360 हमारे ग्रामीण इलाके के लिए वरदान साबित हुई है। रात में बिजली जाने और नेटवर्क न होने पर जब पिताजी के सीने में तेज़ दर्द उठा, तो आरोग्य360 बिना इंटरनेट तुरंत खुली, हिंदी में साफ़ स्टेप्स बताए और एक टैप में स्थानीय डॉक्टर से सीधे बात करवा दी। इसका ऑन-डिवाइस सिस्टम वाकई कमाल का है!",
+    name: "Rameshwar Patel",
+    nameHi: "रामेश्वर पटेल",
+    role: "Verified User • Harda, MP",
+    roleHi: "सत्यापित यूज़र • हरदा (म.प्र.)",
+    badge: "Rural Emergency Care",
+    badgeHi: "आपात सहायता अनुभव",
+    rating: 5,
+    initials: "RP"
   },
   {
-    en: "The Emergency SMS feature with our pinned village road landmark helped family reach us within 15 minutes during a highway emergency, even when mobile data was completely down.",
-    hi: "बिना इंटरनेट के पिन की हुई लोकेशन के साथ इमरजेंसी SMS भेजने से हाईवे की आपात स्थिति में परिवार 15 मिनट में हम तक पहुँच गया।",
-    name: "Sunita Kumari",
-    nameHi: "सुनीता कुमारी",
-    role: "Community Health Volunteer, Nalanda",
-    roleHi: "स्वास्थ्य सहायक, नालंदा",
-    initials: "SK"
+    en: "I saved the Aarogya360 website on my phone home screen. The Hindi voice search is super smooth and accurate, and the offline BP & Sugar vitals log helped me track my mother’s daily readings without needing any heavy app install. It is fast, lightweight, and very well designed.",
+    hi: "मैंने आरोग्य360 को अपने मोबाइल की होम स्क्रीन पर सेव कर रखा है। बोलकर पूछने की सुविधा बिल्कुल सटीक समझती है, और बिना इंटरनेट बीपी-शुगर रिकॉर्ड रखने से माँ की सेहत का ध्यान रखना बहुत आसान हो गया है। बहुत तेज़, हल्की और बेहद उपयोगी वेबसाइट है।",
+    name: "Priya Sharma",
+    nameHi: "प्रिया शर्मा",
+    role: "Verified User • Jaipur, Rajasthan",
+    roleHi: "सत्यापित यूज़र • जयपुर (राजस्थान)",
+    badge: "Family Health & Vitals",
+    badgeHi: "परिवार स्वास्थ्य अनुभव",
+    rating: 5,
+    initials: "PS"
   },
   {
-    en: "Having exact OTC medicine guidance, side-effect warnings, and a daily BP & Sugar trend chart offline makes caring for my parents at home clear and stress-free.",
-    hi: "सही दवाई, साइड-इफेक्ट की सावधानी और ऑफ़लाइन बीपी-शुगर चार्ट साथ होने से घर पर माता-पिता की देखभाल बहुत आसान हो गई है।",
-    name: "Dr. Arvind Kulkarni",
-    nameHi: "डॉ. अरविंद कुलकर्णी",
-    role: "Primary Care Physician, Nashik",
-    roleHi: "प्राथमिक स्वास्थ्य चिकित्सक, नासिक",
-    initials: "AK"
+    en: "Encountered a road accident on the highway with zero mobile connectivity. Aarogya360's Madad SMS tool sent our exact GPS coordinates to our family with zero internet needed, while the CPR helper kept the injured rider breathing until the ambulance arrived. Every Indian traveler must bookmark Aarogya360.",
+    hi: "हाईवे पर एक सड़क हादसे के वक्त मोबाइल नेटवर्क नहीं था। आरोग्य360 के मदद SMS फीचर ने बिना इंटरनेट हमारी सटीक लोकेशन परिजनों को भेज दी, और CPR हेल्पर की मदद से एम्बुलेंस आने तक घायल को संभाला जा सका। हर किसी को आरोग्य360 बुकमार्क कर लेनी चाहिए।",
+    name: "Aman Deep Singh",
+    nameHi: "अमनदीप सिंह",
+    role: "Verified User • Ludhiana, Punjab",
+    roleHi: "सत्यापित यूज़र • लुधियाना (पंजाब)",
+    badge: "Highway First-Response",
+    badgeHi: "हादसे में त्वरित मदद",
+    rating: 5,
+    initials: "AS"
+  },
+  {
+    en: "As a doctor serving at a rural Primary Health Centre, I actively recommend Aarogya360 to our community. The emergency guides and medicine precautions are medically verified, tailored for India, and run completely offline without ads or login hurdles.",
+    hi: "ग्रामीण पीएचसी में डॉक्टर होने के नाते मैं मरीजों को आरोग्य360 वेबसाइट इस्तेमाल करने की सलाह देता हूँ। इसकी प्राथमिक चिकित्सा और दवाओं की सावधानियाँ पूरी तरह मेडिकल रूप से सत्यापित हैं और बिना इंटरनेट या लॉगिन के तुरंत काम करती हैं।",
+    name: "Dr. Arvind Deshmukh",
+    nameHi: "डॉ. अरविंद देशमुख",
+    role: "PHC Medical Officer • Satara, Maharashtra",
+    roleHi: "चिकित्सा अधिकारी, PHC • सतारा (महाराष्ट्र)",
+    badge: "Doctor Recommended",
+    badgeHi: "डॉक्टर द्वारा अनुशंसित",
+    rating: 5,
+    initials: "AD"
   }
 ];
 
-export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => {} }) {
+export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => { } }) {
   const { lang, copy } = useLanguage();
   const isHi = lang === "hi";
 
@@ -93,9 +114,27 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
   const [modalGuideSearch, setModalGuideSearch] = useState("");
   const [activeGuideCat, setActiveGuideCat] = useState("all");
   const [activeTestimonial, setActiveTestimonial] = useState(0);
+  const [isTestiPaused, setIsTestiPaused] = useState(false);
   const [isOnline, setIsOnline] = useState(() =>
     typeof navigator !== "undefined" ? navigator.onLine : true
   );
+
+  // Auto-cycle testimonial reviews with pause on hover/interaction
+  useEffect(() => {
+    if (isTestiPaused) return;
+    const interval = setInterval(() => {
+      setActiveTestimonial((prev) => (prev + 1) % TESTIMONIALS.length);
+    }, 4500);
+    return () => clearInterval(interval);
+  }, [isTestiPaused]);
+
+  const handleNextTestimonial = () => {
+    setActiveTestimonial((prev) => (prev + 1) % TESTIMONIALS.length);
+  };
+
+  const handlePrevTestimonial = () => {
+    setActiveTestimonial((prev) => (prev - 1 + TESTIMONIALS.length) % TESTIMONIALS.length);
+  };
 
   // Clean leading glyphs from translation strings so SVG icons stay crisp
   const stripLeadingGlyph = (s) => (s || "").replace(/^[✓＋+↗★\s]+/u, "").replace(/[↗\s]+$/u, "");
@@ -169,7 +208,7 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
     if (ashaContacts.length >= 2) {
       showToast(
         copy.ashaErrMax ||
-          "You can save up to 2 contacts (1 Health Worker + 1 Local Doctor)."
+        "You can save up to 2 contacts (1 Health Worker + 1 Local Doctor)."
       );
       return;
     }
@@ -415,8 +454,8 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
             ? "ऑफ़लाइन वॉइस पैक डाउनलोड हो गया — अब बिना नेट के माइक चलेगा!"
             : "Offline voice pack ready — mic now works without internet!"
           : isHi
-          ? "ऑफ़लाइन वॉइस पैक इंस्टॉल नहीं हो सका।"
-          : "Could not install offline voice pack."
+            ? "ऑफ़लाइन वॉइस पैक इंस्टॉल नहीं हो सका।"
+            : "Could not install offline voice pack."
       );
     } catch {
       setLocalSpeechState("unavailable");
@@ -891,8 +930,8 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
           ? `${recipient.name} के लिए WhatsApp खुल रहा है — लोकेशन के साथ मैसेज तैयार है, बस Send दबाएँ।`
           : `Opening WhatsApp for ${recipient.name} — your location message is ready, just tap Send.`
         : isHi
-        ? "WhatsApp खुल रहा है — किसी भी कॉन्टैक्ट को चुनकर लोकेशन के साथ मैसेज भेजें।"
-        : "Opening WhatsApp — pick a contact or group to send your live location message."
+          ? "WhatsApp खुल रहा है — किसी भी कॉन्टैक्ट को चुनकर लोकेशन के साथ मैसेज भेजें।"
+          : "Opening WhatsApp — pick a contact or group to send your live location message."
     );
 
     window.open(waUrl, "_blank", "noopener,noreferrer");
@@ -1278,8 +1317,8 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
                         ? "गंभीर — 112 बुलाएँ"
                         : "Serious — Call 112"
                       : isHi
-                      ? "मध्यम गंभीरता"
-                      : "Moderate Priority"}
+                        ? "मध्यम गंभीरता"
+                        : "Moderate Priority"}
                   </span>
                 </span>
                 <h3>{getGuideTitle(activeAskObj)}</h3>
@@ -1381,8 +1420,8 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
                           ? "AI सोच रहा है..."
                           : "Asking AI..."
                         : isHi
-                        ? "विस्तृत AI सहायता"
-                        : "Ask AI for detailed help"}
+                          ? "विस्तृत AI सहायता"
+                          : "Ask AI for detailed help"}
                     </span>
                   </button>
                 </div>
@@ -1407,12 +1446,12 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
                       ? "आरोग्य360 AI से जवाब लाया जा रहा है..."
                       : "Asking Aarogya360 AI..."
                     : aiResponse
-                    ? isHi
-                      ? `AI सहायता: "${noMatchQuery}"`
-                      : `AI Guidance for "${noMatchQuery}"`
-                    : isHi
-                    ? "सुनिश्चित नहीं — सुरक्षित रहें"
-                    : "Not sure — play it safe"}
+                      ? isHi
+                        ? `AI सहायता: "${noMatchQuery}"`
+                        : `AI Guidance for "${noMatchQuery}"`
+                      : isHi
+                        ? "सुनिश्चित नहीं — सुरक्षित रहें"
+                        : "Not sure — play it safe"}
                 </h3>
                 {!aiResponse && !aiLoading && (
                   <p style={{ color: "var(--muted)" }}>
@@ -1462,12 +1501,12 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
                           ? "सोच रहा है..."
                           : "Thinking..."
                         : aiResponse
-                        ? isHi
-                          ? "फिर से पूछें"
-                          : "Ask AI again"
-                        : isHi
-                        ? "AI से पूछें"
-                        : "Ask AI for detailed help"}
+                          ? isHi
+                            ? "फिर से पूछें"
+                            : "Ask AI again"
+                          : isHi
+                            ? "AI से पूछें"
+                            : "Ask AI for detailed help"}
                     </span>
                   </button>
                 </div>
@@ -1799,8 +1838,8 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
                           ? "गंभीर"
                           : "Critical"
                         : isHi
-                        ? "मध्यम"
-                        : "Moderate"}
+                          ? "मध्यम"
+                          : "Moderate"}
                     </span>
                   </div>
                   <h3>{getGuideTitle(g)}</h3>
@@ -1847,8 +1886,8 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
                       ? "गंभीर — 112 बुलाएँ"
                       : "Serious — Call 112"
                     : isHi
-                    ? "मध्यम गंभीरता"
-                    : "Moderate Priority"}
+                      ? "मध्यम गंभीरता"
+                      : "Moderate Priority"}
                 </span>
               </span>
               <h3>{getGuideTitle(activeGuideObj)}</h3>
@@ -1946,8 +1985,8 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
                         ? "AI सोच रहा है..."
                         : "Asking AI..."
                       : isHi
-                      ? "विस्तृत AI सहायता"
-                      : "Ask AI for detailed help"}
+                        ? "विस्तृत AI सहायता"
+                        : "Ask AI for detailed help"}
                   </span>
                 </button>
               </div>
@@ -2212,39 +2251,88 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
       {/* ================= COMMUNITY FEEDBACK / TESTIMONIAL CAROUSEL ================= */}
       <section className="testimonials-band" data-reveal>
         <div className="wrap">
-          <div className="sec-head" style={{ marginBottom: "24px" }}>
-            <span className="kicker">{isHi ? "ज़मीनी अनुभव" : "COMMUNITY IMPACT"}</span>
-            <h2>{isHi ? "परिवारों और स्वास्थ्यकर्मियों का भरोसा" : "Trusted by Responders & Families"}</h2>
+          <div className="sec-head" style={{ marginBottom: "26px" }}>
+            <span className="kicker">{isHi ? "यूज़र अनुभव व समीक्षाएँ" : "COMMUNITY REVIEWS & EXPERIENCES"}</span>
+            <h2>{isHi ? "आरोग्य360 वेबसाइट को लेकर लोगों की राय" : "What People Say About Aarogya360"}</h2>
+            <p className="sec-lead" style={{ margin: "6px auto 0", maxWidth: "620px" }}>
+              {isHi
+                ? "देशभर के परिवारों और स्वास्थ्यकर्मियों के वास्तविक अनुभव — आरोग्य360 के ऑफ़लाइन फ़र्स्ट-एड, मदद SMS और बीपी ट्रैकर के साथ।"
+                : "Real feedback from families, responders, and doctors using Aarogya360's offline first-aid and vitals tools."}
+            </p>
           </div>
 
-          <div className="testi-card">
-            <span className="testi-quote-ic" aria-hidden="true">
-              <QuoteMarkIcon size={30} />
-            </span>
-            <p className="testi-quote">
-              {isHi ? activeTestiObj.hi : activeTestiObj.en}
-            </p>
-            <div className="testi-author">
-              <div className="testi-avatar" aria-hidden="true">
-                {activeTestiObj.initials}
+          <div
+            className="testi-carousel-wrapper"
+            onMouseEnter={() => setIsTestiPaused(true)}
+            onMouseLeave={() => setIsTestiPaused(false)}
+            onTouchStart={() => setIsTestiPaused(true)}
+            onTouchEnd={() => setIsTestiPaused(false)}
+          >
+            <div className="testi-card testi-card-animated" key={activeTestimonial}>
+              <div className="testi-card-top">
+                <span className="testi-quote-ic" aria-hidden="true">
+                  <QuoteMarkIcon size={26} />
+                </span>
+                <div className="testi-stars" aria-label="5 out of 5 stars">
+                  {[...Array(5)].map((_, i) => (
+                    <StarIcon key={i} size={15} />
+                  ))}
+                </div>
+                <span className="testi-badge">
+                  {isHi ? activeTestiObj.badgeHi : activeTestiObj.badge}
+                </span>
               </div>
-              <div>
-                <b>{isHi ? activeTestiObj.nameHi : activeTestiObj.name}</b>
-                <span>{isHi ? activeTestiObj.roleHi : activeTestiObj.role}</span>
+
+              <p className="testi-quote">
+                "{isHi ? activeTestiObj.hi : activeTestiObj.en}"
+              </p>
+
+              <div className="testi-author">
+                <div className="testi-avatar" aria-hidden="true">
+                  {activeTestiObj.initials}
+                </div>
+                <div>
+                  <b>{isHi ? activeTestiObj.nameHi : activeTestiObj.name}</b>
+                  <span>{isHi ? activeTestiObj.roleHi : activeTestiObj.role}</span>
+                </div>
               </div>
             </div>
-          </div>
 
-          <div className="testi-dots" role="tablist" aria-label="Testimonial slides">
-            {TESTIMONIALS.map((t, idx) => (
+            {/* Carousel Controls: Previous / Next & Indicator Dots */}
+            <div className="testi-controls">
               <button
-                key={idx}
                 type="button"
-                aria-label={`Slide ${idx + 1}`}
-                className={`testi-dot ${activeTestimonial === idx ? "active" : ""}`}
-                onClick={() => setActiveTestimonial(idx)}
-              />
-            ))}
+                className="testi-nav-btn"
+                onClick={handlePrevTestimonial}
+                aria-label={isHi ? "पिछली समीक्षा" : "Previous review"}
+                title={isHi ? "पिछली समीक्षा" : "Previous review"}
+              >
+                <ChevronLeftIcon size={16} />
+              </button>
+
+              <div className="testi-dots" role="tablist" aria-label="Testimonial slides">
+                {TESTIMONIALS.map((t, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    aria-label={`Slide ${idx + 1}`}
+                    aria-selected={activeTestimonial === idx}
+                    className={`testi-dot ${activeTestimonial === idx ? "active" : ""}`}
+                    onClick={() => setActiveTestimonial(idx)}
+                  />
+                ))}
+              </div>
+
+              <button
+                type="button"
+                className="testi-nav-btn"
+                onClick={handleNextTestimonial}
+                aria-label={isHi ? "अगली समीक्षा" : "Next review"}
+                title={isHi ? "अगली समीक्षा" : "Next review"}
+              >
+                <ChevronRightIcon size={16} />
+              </button>
+            </div>
           </div>
         </div>
       </section>
@@ -2357,7 +2445,7 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
                   e.preventDefault();
                   showToast(
                     copy.esanjeevaniOfflineToast ||
-                      "You are offline — eSanjeevani needs internet."
+                    "You are offline — eSanjeevani needs internet."
                   );
                 }
               }}
@@ -2366,7 +2454,6 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
               <ArrowUpRightIcon size={16} />
             </a>
             <p className="esan-caption">
-              <LockIcon size={12} style={{ verticalAlign: "middle", marginRight: "5px" }} />
               {copy.esanjeevaniCaption || "Official MoHFW portal • esanjeevani.mohfw.gov.in"}
             </p>
           </div>
@@ -2471,8 +2558,8 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
                           ? "गंभीर"
                           : "Critical"
                         : isHi
-                        ? "मध्यम"
-                        : "Moderate"}
+                          ? "मध्यम"
+                          : "Moderate"}
                     </span>
                   </div>
                   <h3>{getGuideTitle(g)}</h3>

@@ -299,7 +299,7 @@ export const GUIDES = [
     en: 'Poisoning',
     hi: 'ज़हर / गलत दवा',
     cat: 'poison',
-    kw: ['poison', 'zahar', 'ज़हर', 'dava', 'medicine', 'tablet', 'chemical', 'kha liya', 'pesticide', 'vomit', 'ulti', 'उल्टी', 'swallow', 'goli', 'zeher', 'dava kha'],
+    kw: ['poison', 'zahar', 'ज़हर', 'zeher', 'chemical', 'kha liya', 'pesticide', 'toxic', 'overdose', 'swallow chemical', 'कीटनाशक', 'गलत दवा खा ली', 'चूहे की दवा'],
     enD: 'Someone has swallowed medicine, chemicals, pesticides, or spoiled/toxic substances — or is showing sudden vomiting, drowsiness or confusion after eating/drinking something.',
     hiD: 'किसी ने दवा, केमिकल, कीटनाशक या ज़हरीली चीज़ खा/पी ली है — या कुछ खाने-पीने के बाद अचानक उल्टी, सुस्ती या भ्रम हो रहा है।',
     enSteps: [
