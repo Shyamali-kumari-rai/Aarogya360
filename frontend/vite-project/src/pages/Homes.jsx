@@ -860,6 +860,21 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
     }
   });
 
+  const [madadPreset, setMadadPreset] = useState(() => {
+    try {
+      return localStorage.getItem("aarogya360_landmark_preset") || "home";
+    } catch {
+      return "home";
+    }
+  });
+
+  const handleSetMadadPreset = (key) => {
+    setMadadPreset(key);
+    try {
+      localStorage.setItem("aarogya360_landmark_preset", key);
+    } catch {}
+  };
+
   const [selectedSmsTemplate, setSelectedSmsTemplate] = useState(() =>
     loadSavedSmsTemplate()
   );
@@ -949,14 +964,30 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
 
   const handleSendWhatsApp = (targetContact = null) => {
     const recipient = targetContact || madadContacts[0] || null;
-    const lat = madadLocation?.lat != null ? madadLocation.lat : null;
-    const lng = madadLocation?.lng != null ? madadLocation.lng : null;
+    const presetCoordKey =
+      madadPreset === "office"
+        ? "aarogya360_coords_office"
+        : "aarogya360_coords_home";
+    let targetCoords = madadLocation;
+    try {
+      const saved = localStorage.getItem(presetCoordKey);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed?.lat != null && parsed?.lng != null) {
+          targetCoords = parsed;
+        }
+      }
+    } catch {}
+
+    const lat = targetCoords?.lat != null ? targetCoords.lat : null;
+    const lng = targetCoords?.lng != null ? targetCoords.lng : null;
 
     const msg = formatEmergencyAlertMessage({
       templateId: selectedSmsTemplate,
       lat,
       lng,
-      landmark: madadLandmark
+      landmark: madadLandmark,
+      presetType: madadPreset
     });
 
     const waPhone = recipient ? formatWhatsAppPhone(recipient.phone) : "";
@@ -1004,7 +1035,8 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
         templateId: selectedSmsTemplate,
         lat,
         lng,
-        landmark: madadLandmark
+        landmark: madadLandmark,
+        presetType: madadPreset
       });
 
       const href = `sms:${numbers}?&body=${encodeURIComponent(msg)}`;
@@ -1024,8 +1056,26 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
       }, 600);
     };
 
-    if (madadLocation && madadLocation.lat != null && madadLocation.lng != null) {
-      finishSMS(madadLocation.lat.toFixed(6), madadLocation.lng.toFixed(6));
+    const presetCoordKey =
+      madadPreset === "office"
+        ? "aarogya360_coords_office"
+        : "aarogya360_coords_home";
+    let targetCoords = madadLocation;
+    try {
+      const saved = localStorage.getItem(presetCoordKey);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed?.lat != null && parsed?.lng != null) {
+          targetCoords = parsed;
+        }
+      }
+    } catch {}
+
+    if (targetCoords && targetCoords.lat != null && targetCoords.lng != null) {
+      finishSMS(
+        Number(targetCoords.lat).toFixed(6),
+        Number(targetCoords.lng).toFixed(6)
+      );
       return;
     }
 
@@ -1081,14 +1131,30 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
   const activeAskObj = ALL_ASK_PROTOCOLS.find((g) => g.id === currentAskId) || null;
   const activeTestiObj = TESTIMONIALS[activeTestimonial] || TESTIMONIALS[0];
 
+  const presetCoordKey =
+    madadPreset === "office"
+      ? "aarogya360_coords_office"
+      : "aarogya360_coords_home";
+  let previewTarget = madadLocation;
+  try {
+    const saved = localStorage.getItem(presetCoordKey);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (parsed?.lat != null && parsed?.lng != null) {
+        previewTarget = parsed;
+      }
+    }
+  } catch {}
+
   const hasLiveCoords =
-    madadLocation && madadLocation.lat != null && madadLocation.lng != null;
-  const previewCoords = hasLiveCoords ? madadLocation : DEFAULT_PREVIEW_COORDS;
+    previewTarget && previewTarget.lat != null && previewTarget.lng != null;
+  const previewCoords = hasLiveCoords ? previewTarget : DEFAULT_PREVIEW_COORDS;
   const liveSmsPreview = formatEmergencyAlertMessage({
     templateId: selectedSmsTemplate,
     lat: previewCoords.lat,
     lng: previewCoords.lng,
-    landmark: madadLandmark
+    landmark: madadLandmark,
+    presetType: madadPreset
   });
 
   return (
@@ -2168,6 +2234,8 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
               setLocation={handleSetMadadLocation}
               landmark={madadLandmark}
               setLandmark={handleSetMadadLandmark}
+              activePreset={madadPreset}
+              onPresetChange={handleSetMadadPreset}
               onToast={showToast}
             />
 

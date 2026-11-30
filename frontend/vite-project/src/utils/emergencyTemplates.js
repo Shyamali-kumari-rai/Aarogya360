@@ -48,7 +48,8 @@ export function formatEmergencyAlertMessage({
   templateId,
   lat = null,
   lng = null,
-  landmark = ""
+  landmark = "",
+  presetType = ""
 }) {
   const tpl =
     EMERGENCY_SMS_TEMPLATES.find((t) => t.id === templateId) ||
@@ -56,18 +57,36 @@ export function formatEmergencyAlertMessage({
 
   const lines = [tpl.header, tpl.body];
 
+  const isHome = presetType === "home";
+  const isOffice = presetType === "office";
+  const typeLabel = isHome
+    ? "Home"
+    : isOffice
+    ? "Office"
+    : "Live Location";
+
+  if (landmark && landmark.trim()) {
+    if (isHome) {
+      lines.push(`Location: Home — ${landmark.trim()}`);
+    } else if (isOffice) {
+      lines.push(`Location: Office — ${landmark.trim()}`);
+    } else {
+      lines.push(`Landmark: ${landmark.trim()}`);
+    }
+  } else if (isHome) {
+    lines.push("Location: Home");
+  } else if (isOffice) {
+    lines.push("Location: Office");
+  }
+
   if (lat !== null && lng !== null && lat !== undefined && lng !== undefined) {
     const latStr = typeof lat === "number" ? lat.toFixed(6) : String(lat);
     const lngStr = typeof lng === "number" ? lng.toFixed(6) : String(lng);
-    lines.push(`Live Location: https://maps.google.com/?q=${latStr},${lngStr}`);
+    lines.push(`${typeLabel} Map: https://maps.google.com/?q=${latStr},${lngStr}`);
   } else {
     lines.push(
-      "Live Location: GPS unavailable — please call me right now to check where I am."
+      `${typeLabel} Map: GPS unavailable — please call me right now to check where I am.`
     );
-  }
-
-  if (landmark && landmark.trim()) {
-    lines.push(`Landmark: ${landmark.trim()}`);
   }
 
   lines.push("— Aarogya360");
