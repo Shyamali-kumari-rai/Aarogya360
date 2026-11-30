@@ -1,7 +1,7 @@
 {
-  "name": "suraksha-backend",
+  "name": "aarogya360-backend",
   "version": "1.0.0",
-  "description": "Suraksha — Offline First-Aid AI backend API server",
+  "description": "Aarogya360 — Offline First-Aid AI backend API server",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
@@ -10,13 +10,13 @@
   },
   "keywords": [
     "first-aid",
-    "suraksha",
+    "aarogya360",
     "emergency",
     "offline-ready",
     "express",
     "node"
   ],
-  "author": "Suraksha Team",
+  "author": "Aarogya360 Team",
   "license": "MIT",
   "dependencies": {
     "cors": "^2.8.5",

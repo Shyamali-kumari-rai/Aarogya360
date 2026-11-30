@@ -52,7 +52,9 @@ import {
   RefreshIcon,
   QuoteMarkIcon,
   HeartPulseIcon,
-  StarIcon
+  StarIcon,
+  WhatsAppIcon,
+  EmergencySmsIcon
 } from "../components/Icons";
 
 const GUIDE_CAT_GROUPS = {
@@ -1121,8 +1123,8 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
 
             <div className="hero-micro-stats">
               <div className="hero-micro-stat">
-                <b>15 + 30</b>
-                <span>{isHi ? "सत्यापित प्रोटोकॉल और दवाइयाँ" : "Guides & Medicine Profiles"}</span>
+                <b>15+</b>
+                <span>{isHi ? "सत्यापित प्राथमिक उपचार गाइड" : "First-Aid Guides"}</span>
               </div>
               <div className="hero-micro-stat">
                 <b>0 KB</b>
@@ -2114,7 +2116,7 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
                         onClick={() => handleSendWhatsApp(c)}
                         aria-label={`Send WhatsApp to ${c.name}`}
                       >
-                        <MessageSquareIcon size={14} />
+                        <WhatsAppIcon size={15} />
                         <span>WhatsApp</span>
                       </button>
                       <button
@@ -2225,13 +2227,22 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
                 onClick={handleSendMadadSMS}
                 disabled={madadSending}
               >
-                <BeaconAlertIcon size={18} />
-                <span>
-                  {madadSending
-                    ? isHi
-                      ? "लोकेशन ले रहे हैं…"
-                      : "Getting location…"
-                    : copy.madadSend || (isHi ? "इमरजेंसी SMS भेजें" : "Send Emergency SMS")}
+                <span className="madad-btn-icon-wrap" aria-hidden="true">
+                  <EmergencySmsIcon size={20} />
+                </span>
+                <span className="madad-btn-content">
+                  <span className="madad-btn-title">
+                    {madadSending
+                      ? isHi
+                        ? "लोकेशन ले रहे हैं…"
+                        : "Getting location…"
+                      : isHi
+                      ? "इमरजेंसी SMS भेजें"
+                      : "Send Emergency SMS"}
+                  </span>
+                  <span className="madad-btn-sub">
+                    {isHi ? "लाइव GPS लोकेशन लिंक के साथ" : "Includes Live GPS Location Link"}
+                  </span>
                 </span>
               </button>
 
@@ -2241,9 +2252,16 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
                 id="madadWaBtn"
                 onClick={() => handleSendWhatsApp(null)}
               >
-                <MessageSquareIcon size={18} />
-                <span>
-                  {isHi ? "WhatsApp पर लोकेशन भेजें" : "Send on WhatsApp"}
+                <span className="madad-btn-icon-wrap wa-icon" aria-hidden="true">
+                  <WhatsAppIcon size={21} />
+                </span>
+                <span className="madad-btn-content">
+                  <span className="madad-btn-title">
+                    {isHi ? "WhatsApp पर भेजें" : "Send on WhatsApp"}
+                  </span>
+                  <span className="madad-btn-sub">
+                    {isHi ? "तुरंत अलर्ट व मैप लिंक शेयर करें" : "Share Instant Alert & Map Link"}
+                  </span>
                 </span>
               </button>
             </div>

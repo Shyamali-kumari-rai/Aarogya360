@@ -1,518 +1,455 @@
 const GUIDES = [
-  /* ==================== 12 CORE EMERGENCIES ==================== */
   {
-    id: "snake-bite",
-    group: "emergency",
-    tags: ["emergency", "trauma"],
-    en: "Snake Bite",
-    hi: "साँप का काटना",
-    keywords: ["snake", "bite", "saap", "saamp", "sarp", "venom", "antivenom", "सांप", "साँप", "काटना", "काट", "ज़हर", "जहर"],
-    phrases: ["saap ne kaat liya", "snake bit me", "सांप ने काट लिया", "साँप काट लिया"],
-    steps: [
-      "Keep the person still and calm.",
-      "Keep the bitten limb still, below heart level.",
-      "Remove rings and watches.",
-      "Do NOT cut, suck, or tie a tourniquet.",
-      "Get to a hospital fast — antivenom is the treatment."
+    id: 'snake',
+    sev: 'high',
+    en: 'Snake Bite',
+    hi: 'साँप का काटना',
+    cat: 'bite',
+    kw: ['snake', 'saap', 'saanp', 'साँप', 'सांप', 'bite', 'kaata', 'काटा', 'cobra', 'naag', 'venom'],
+    enD: 'A snake has bitten someone. Stay calm — most panic causes more harm than the bite.',
+    hiD: 'किसी को साँप ने काटा है। शांत रहें — घबराहट काटने से ज़्यादा नुकसान करती है।',
+    enSteps: [
+      'Call 112 immediately — every snake bite needs a hospital.',
+      'Keep the person calm and still. Movement spreads venom faster.',
+      'Remove rings, watches or tight clothing near the bite.',
+      'Keep the bitten part below heart level and do not let the person walk.',
+      'Note the time of the bite and what the snake looked like — from a safe distance.',
+      'Take the person to hospital as fast as possible. Anti-venom is the only real treatment.'
     ],
-    stepsHi: [
-      "व्यक्ति को शांत और स्थिर रखें।",
-      "काटे गए अंग को हिलाएं नहीं और दिल के स्तर से नीचे रखें।",
-      "अंगूठी, घड़ी या कसा हुआ सामान उतार दें।",
-      "घाव को काटें नहीं, चूसें नहीं और कसकर पट्टी (टूर्निकेट) न बांधें।",
-      "तुरंत अस्पताल ले जाएं — एंटीवेनम ही सही इलाज है।"
-    ]
+    hiSteps: [
+      'तुरंत 112 पर कॉल करें — हर साँप के काटने पर अस्पताल ज़रूरी है।',
+      'व्यक्ति को शांत और स्थिर रखें। हिलने से ज़हर तेज़ी से फैलता है।',
+      'काटे वाली जगह के पास की अंगूठी, घड़ी या तंग कपड़े उतार दें।',
+      'काटा हुआ हिस्सा दिल से नीचे रखें और व्यक्ति को चलने न दें।',
+      'काटने का समय नोट करें और साँप कैसा दिखा — सुरक्षित दूरी से।',
+      'जितनी जल्दी हो सके अस्पताल ले जाएँ। एंटी-वेनम ही असली इलाज है।'
+    ],
+    enDont: 'Do NOT tie a tight tourniquet, cut the wound, suck out venom, or apply herbs, ice or a traditional remedy.',
+    hiDont: 'कसी हुई पट्टी न बाँधें, घाव न काटें, मुँह से ज़हर न चूसें, जड़ी-बूटी, बर्फ़ या देसी इलाज न लगाएँ।'
   },
   {
-    id: "burns",
-    group: "emergency",
-    tags: ["emergency", "trauma"],
-    en: "Burns",
-    hi: "जलना",
-    keywords: ["burn", "burns", "fire", "scald", "blister", "jalna", "jal", "aag", "garam", "जलना", "जल", "आग", "फफोला", "गर्म"],
-    phrases: ["haath jal gaya", "burn on hand", "हाथ जल गया", "आग से जल गया"],
-    steps: [
-      "Cool under running water for 10–20 minutes.",
-      "Remove clothing near the burn (not stuck fabric).",
-      "Cover with a clean cloth.",
-      "Don't pop blisters.",
-      "Don't apply toothpaste or ice."
+    id: 'burns',
+    sev: 'med',
+    en: 'Burns',
+    hi: 'जलना',
+    cat: 'burn',
+    kw: ['burn', 'jal', 'जल', 'jala', 'burns', 'aag', 'आग', 'garam', 'scald', 'fire'],
+    enD: 'Skin burned by fire, hot liquid, steam or a hot object.',
+    hiD: 'आग, गर्म पानी, भाप या गर्म चीज़ से त्वचा जल गई है।',
+    enSteps: [
+      'Cool the burn under cool running water for at least 20 minutes. Do this first, before anything else.',
+      'Remove jewellery and loose clothing near the burn — unless it is stuck to the skin.',
+      'Cover with a clean, non-fluffy cloth or cling film laid loosely over it.',
+      'Give a painkiller like paracetamol if needed, and keep the person warm.',
+      'Go to hospital if the burn is bigger than the person’s palm, on the face/hands/genitals, deep, or on a child.'
     ],
-    stepsHi: [
-      "जले हुए हिस्से को 10–20 मिनट तक बहते ठंडे पानी के नीचे रखें।",
-      "जले हिस्से के पास के कपड़े हटा दें (चिपका हुआ कपड़ा न खींचें)।",
-      "साफ़ कपड़े से हल्के से ढक दें।",
-      "फफोले बिल्कुल न फोड़ें।",
-      "टूथपेस्ट या बर्फ न लगाएं।"
-    ]
+    hiSteps: [
+      'जले हुए हिस्से को कम से कम 20 मिनट ठंडे बहते पानी के नीचे रखें। सबसे पहले यही करें।',
+      'जले के पास के गहने और ढीले कपड़े हटाएँ — अगर त्वचा से चिपके हों तो नहीं।',
+      'साफ़, बिना रेशे वाले कपड़े या क्लिंग फ़िल्म से ढीला ढकें।',
+      'ज़रूरत हो तो पैरासिटामोल दें और व्यक्ति को गर्म रखें।',
+      'अगर जलन हथेली से बड़ी हो, चेहरे/हाथों पर हो, गहरी हो या बच्चा जला हो तो अस्पताल जाएँ।'
+    ],
+    enDont: 'Do NOT apply toothpaste, turmeric, ink, ghee or ice. Do NOT burst blisters or peel off stuck clothing.',
+    hiDont: 'टूथपेस्ट, हल्दी, स्याही, घी या बर्फ़ न लगाएँ। छाले न फोड़ें और चिपके कपड़े न खींचें।'
   },
   {
-    id: "heavy-bleeding",
-    group: "emergency",
-    tags: ["emergency", "trauma"],
-    en: "Heavy Bleeding",
-    hi: "भारी खून बहना",
-    keywords: ["bleed", "bleeding", "blood", "cut", "wound", "khoon", "khun", "rakta", "खून", "रक्त", "गहरा कटना", "चोट", "बहना"],
-    phrases: ["bahut khoon beh raha hai", "heavy bleeding", "बहुत खून बह रहा है"],
-    steps: [
-      "Press firmly with a clean cloth.",
-      "Don't remove a soaked cloth — add more on top.",
-      "Raise the limb.",
-      "Keep pressure and get to a hospital."
+    id: 'choking',
+    sev: 'high',
+    en: 'Choking',
+    hi: 'गले में अटकना',
+    cat: 'airway',
+    kw: ['chok', 'ghut', 'गला', 'atka', 'अटक', 'saans nahi', 'khana atka', 'swallow', 'cannot breathe', 'cant breathe', 'breathe', 'saans atki', 'gale me atka'],
+    enD: 'Something is stuck in the throat and the person cannot breathe, speak or cough properly.',
+    hiD: 'गले में कुछ अटक गया है और व्यक्ति ठीक से साँस, बोल या खाँस नहीं पा रहा।',
+    enSteps: [
+      'Ask “Are you choking?” If they can cough, encourage coughing and watch closely.',
+      'If they cannot breathe: stand behind them, lean them forward, and give 5 sharp back blows between the shoulder blades with the heel of your hand.',
+      'Check the mouth — remove anything you can clearly see. Never sweep blindly with fingers.',
+      'If still blocked, give 5 abdominal thrusts: fist above the navel, pull sharply inwards and upwards.',
+      'Repeat back blows and thrusts. Call 112. If they become unconscious, start CPR.'
     ],
-    stepsHi: [
-      "साफ़ कपड़े से घाव को मज़बूती से दबाएं।",
-      "खून से भीगा कपड़ा हटाएं नहीं — उसके ऊपर और कपड़ा रख दें।",
-      "चोट वाले अंग को ऊपर उठाएं।",
-      "दबाव बनाए रखें और तुरंत अस्पताल ले जाएं।"
-    ]
+    hiSteps: [
+      'पूछें “क्या गले में अटका है?” अगर खाँस पा रहे हैं तो खाँसने दें और ध्यान से देखें।',
+      'अगर साँस न आए: पीछे खड़े हों, आगे झुकाएँ, और कंधों के बीच हथेली के निचले हिस्से से 5 तेज़ थपकी दें।',
+      'मुँह देखें — जो साफ़ दिखे वही निकालें। अंधाधुंध उँगली न घुमाएँ।',
+      'फिर भी अटका हो तो 5 बार पेट पर झटका दें: नाभि के ऊपर मुट्ठी रखकर अंदर-ऊपर की ओर खींचें।',
+      'थपकी और झटके दोहराएँ। 112 बुलाएँ। बेहोश हो जाएँ तो CPR शुरू करें।'
+    ],
+    enDont: 'Do NOT give water or food to clear it, and do NOT put fingers blindly into the throat.',
+    hiDont: 'पानी या खाना देकर साफ़ करने की कोशिश न करें, और गले में अंधाधुंध उँगली न डालें।'
   },
   {
-    id: "fracture",
-    group: "emergency",
-    tags: ["emergency", "trauma"],
-    en: "Fracture",
-    hi: "हड्डी टूटना",
-    keywords: ["fracture", "broken", "bone", "splint", "haddi", "tootna", "tutna", "हड्डी", "टूटना", "टूट", "फ्रैक्चर"],
-    phrases: ["haddi toot gayi", "broken bone", "हड्डी टूट गई"],
-    steps: [
-      "Don't move the limb.",
-      "Support it with a splint or padding.",
-      "Apply ice wrapped in cloth.",
-      "Don't straighten it — go to a hospital."
+    id: 'cpr',
+    sev: 'high',
+    en: 'CPR — No Breathing',
+    hi: 'CPR — साँस बंद',
+    cat: 'heart',
+    kw: ['cpr', 'behosh', 'बेहोश', 'unconscious', 'saans band', 'no breathing', 'gir gaya', 'collapse', 'not breathing', 'breathing', 'faint', 'unresponsive'],
+    enD: 'The person is unconscious and not breathing normally. Every second counts — start now.',
+    hiD: 'व्यक्ति बेहोश है और सामान्य साँस नहीं ले रहा। हर सेकंड कीमती है — अभी शुरू करें।',
+    enSteps: [
+      'Shout for help and call 112 on speaker. Send someone to bring an AED if available.',
+      'Lay the person flat on a firm surface. Kneel beside their chest.',
+      'Place the heel of one hand in the centre of the chest, other hand on top, fingers interlocked.',
+      'Push hard and fast — about 5 cm deep, 100–120 times a minute (roughly 2 pushes every second — keep a steady beat).',
+      'Let the chest come fully back up between pushes. Do not stop until help arrives or the person breathes normally.',
+      'If trained, give 2 rescue breaths after every 30 pushes. If not trained, keep pushing — hands-only CPR saves lives.'
     ],
-    stepsHi: [
-      "टूटे हुए अंग को बिल्कुल न हिलाएं।",
-      "लकड़ी की खपच्ची (स्प्लिंट) या मुलायम पैडिंग से सहारा दें।",
-      "कपड़े में लपेटी बर्फ से सिकाई करें।",
-      "हड्डी को सीधा करने की कोशिश न करें — अस्पताल जाएं।"
-    ]
+    hiSteps: [
+      'मदद के लिए चिल्लाएँ और स्पीकर पर 112 बुलाएँ। AED हो तो किसी को लाने भेजें।',
+      'व्यक्ति को सख़्त सतह पर सीधा लिटाएँ। छाती के पास घुटनों पर बैठें।',
+      'एक हथेली का निचला हिस्सा छाती के बीच में रखें, दूसरा हाथ ऊपर, उँगलियाँ फँसाकर।',
+      'ज़ोर से और तेज़ दबाएँ — करीब 5 सेमी गहरा, मिनट में 100–120 बार (लगभग हर सेकंड 2 दबाव — एक समान लय रखें)।',
+      'हर दबाव के बाद छाती को पूरी तरह ऊपर आने दें। मदद आने या साँस लौटने तक न रुकें।',
+      'अगर प्रशिक्षित हैं तो हर 30 दबाव के बाद 2 साँसें दें। नहीं हैं तो सिर्फ़ दबाते रहें — सिर्फ़ हाथों वाला CPR भी जान बचाता है।'
+    ],
+    enDont: 'Do NOT stop to check the pulse again and again, and do NOT delay starting to look for a doctor first.',
+    hiDont: 'बार-बार नब्ज़ जाँचने के लिए न रुकें, और पहले डॉक्टर ढूँढने में समय बर्बाद न करें।'
   },
   {
-    id: "choking",
-    group: "emergency",
-    tags: ["emergency", "airway"],
-    en: "Choking",
-    hi: "गले में अटकना",
-    keywords: ["choke", "choking", "throat", "stuck", "gala", "atakna", "गले", "गला", "अटकना", "अटक", "दम", "घुटना"],
-    phrases: ["gale me kuch atak gaya", "cant breathe choking", "गले में कुछ अटक गया"],
-    steps: [
-      "Encourage coughing.",
-      "5 back blows between the shoulder blades.",
-      "5 abdominal thrusts.",
-      "Repeat — call 112 if it doesn't clear."
+    id: 'bleeding',
+    sev: 'high',
+    en: 'Heavy Bleeding',
+    hi: 'तेज़ खून बहना',
+    cat: 'wound',
+    kw: ['blood', 'khoon', 'खून', 'bleed', 'cut', 'कट', 'chot', 'चोट', 'wound', 'ghaav', 'bleeding', 'khoon beh', 'nose bleed'],
+    enD: 'Blood is flowing fast or spurting and will not stop on its own.',
+    hiD: 'खून तेज़ी से या फव्वारे की तरह बह रहा है और अपने आप नहीं रुक रहा।',
+    enSteps: [
+      'Press hard on the wound with a clean cloth, gauze or your hand. Do not let go to check.',
+      'If blood soaks through, add more cloth on top — do not remove the first layer.',
+      'Raise the injured part above heart level if you can, while keeping pressure.',
+      'If bleeding is on an arm or leg and will not stop, tie a wide cloth 5–7 cm above the wound, tight enough to slow the blood, and note the time.',
+      'Call 112. Keep the person lying down, warm and calm until help arrives.'
     ],
-    stepsHi: [
-      "व्यक्ति को ज़ोर से खांसने के लिए कहें।",
-      "कंधों के बीच पीठ पर 5 बार थपथपाएं (बैक ब्लोज़)।",
-      "पेट के ऊपरी हिस्से पर 5 बार अंदर-ऊपर की ओर दबाव दें।",
-      "दोहराएं — अगर न निकले तो तुरंत 112 पर कॉल करें।"
-    ]
+    hiSteps: [
+      'साफ़ कपड़े, गॉज़ या हाथ से घाव पर ज़ोर से दबाएँ। जाँचने के लिए दबाव न छोड़ें।',
+      'खून रिसकर ऊपर आ जाए तो और कपड़ा ऊपर रखें — पहली परत न हटाएँ।',
+      'दबाव बनाए रखते हुए चोट वाले हिस्से को दिल से ऊपर उठाएँ, अगर हो सके।',
+      'अगर खून हाथ या पैर से न रुके तो घाव से 5–7 सेमी ऊपर चौड़ा कपड़ा कसकर बाँधें और समय नोट करें।',
+      '112 बुलाएँ। मदद आने तक व्यक्ति को लिटाकर, गर्म और शांत रखें।'
+    ],
+    enDont: 'Do NOT remove an object stuck in the wound — press around it. Do NOT apply turmeric or soil to stop blood.',
+    hiDont: 'घाव में फँसी चीज़ न निकालें — उसके आसपास दबाएँ। खून रोकने के लिए हल्दी या मिट्टी न लगाएँ।'
   },
   {
-    id: "cpr",
-    group: "emergency",
-    tags: ["emergency", "airway"],
-    en: "CPR",
-    hi: "सीपीआर",
-    keywords: ["cpr", "heart", "cardiac", "arrest", "breathing", "not breathing", "aed", "saans", "dil", "सीपीआर", "सांस", "साँस", "दिल"],
-    phrases: ["saans nahi chal rahi", "not breathing", "सांस नहीं चल रही"],
-    steps: [
-      "Check response and breathing.",
-      "Call 112.",
-      "30 chest compressions + 2 breaths, repeat.",
-      "Use an AED if one is available."
+    id: 'fracture',
+    sev: 'med',
+    en: 'Fracture / Broken Bone',
+    hi: 'हड्डी टूटना',
+    cat: 'bone',
+    kw: ['fracture', 'haddi', 'हड्डी', 'bone', 'toot', 'टूट', 'sprain', 'moch', 'मोच', 'broken', 'toot gaya', 'tooti'],
+    enD: 'A bone may be broken — severe pain, swelling, odd shape, or the limb cannot move.',
+    hiD: 'हड्डी टूटी हो सकती है — तेज़ दर्द, सूजन, टेढ़ा आकार, या अंग हिल नहीं रहा।',
+    enSteps: [
+      'Keep the injured part still. Do not try to straighten it.',
+      'Support it with a splint — a rolled magazine, stick or board padded with cloth — tied above and below the injury.',
+      'Apply a cold pack wrapped in cloth for 15–20 minutes to reduce swelling.',
+      'For an arm injury, use a sling made from a dupatta or cloth to support the arm.',
+      'Go to hospital. Call 112 if the bone is sticking out, there is heavy bleeding, or it is a neck/back/hip injury — do not move the person then.'
     ],
-    stepsHi: [
-      "व्यक्ति की प्रतिक्रिया और सांस की जांच करें।",
-      "तुरंत 112 पर कॉल करें।",
-      "सीने पर 30 बार दबाव + 2 बार सांस दें, और दोहराएं।",
-      "यदि AED मशीन उपलब्ध हो तो उसका उपयोग करें।"
-    ]
+    hiSteps: [
+      'चोट वाले हिस्से को स्थिर रखें। सीधा करने की कोशिश न करें।',
+      'कपड़े में लिपटी पत्रिका, लकड़ी या बोर्ड से सहारा (स्प्लिंट) दें — चोट के ऊपर और नीचे बाँधें।',
+      'सूजन कम करने के लिए कपड़े में लिपटा ठंडा पैक 15–20 मिनट रखें।',
+      'हाथ की चोट हो तो दुपट्टे या कपड़े की स्लिंग बनाकर हाथ को सहारा दें।',
+      'अस्पताल जाएँ। हड्डी बाहर दिखे, तेज़ खून बहे, या गर्दन/पीठ/कूल्हे की चोट हो तो 112 बुलाएँ — तब व्यक्ति को हिलाएँ नहीं।'
+    ],
+    enDont: 'Do NOT massage the injury, apply heat, or press the bone back in place.',
+    hiDont: 'चोट की मालिश न करें, गर्म सिकाई न करें, और हड्डी को दबाकर जगह पर बिठाने की कोशिश न करें।'
   },
   {
-    id: "heatstroke",
-    group: "emergency",
-    tags: ["emergency", "airway"],
-    en: "Heatstroke",
-    hi: "लू लगना",
-    keywords: ["heat", "heatstroke", "sunstroke", "sun", "hot", "loo", "lu", "garmi", "लू", "गर्मी", "धूप"],
-    phrases: ["loo lag gayi", "heat stroke", "लू लग गई"],
-    steps: [
-      "Move to shade or a cool place.",
-      "Cool with wet cloths and a fan.",
-      "Give sips of water if conscious.",
-      "Hospital if confused or unconscious."
+    id: 'heat',
+    sev: 'med',
+    en: 'Heat Stroke (Loo)',
+    hi: 'लू लगना',
+    cat: 'heat',
+    kw: ['loo', 'लू', 'heat', 'garmi', 'गर्मी', 'sunstroke', 'chakkar', 'चक्कर', 'fever', 'bukhar', 'sun', 'faint', 'dhoop'],
+    enD: 'After being in strong sun/heat: very hot skin, high fever, confusion, vomiting or fainting. This can be life-threatening.',
+    hiD: 'तेज़ धूप/गर्मी के बाद: बहुत गर्म त्वचा, तेज़ बुखार, भ्रम, उल्टी या बेहोशी। यह जानलेवा हो सकता है।',
+    enSteps: [
+      'Move the person to shade or a cool room immediately.',
+      'Call 112 if they are confused, vomiting, fainting or their body is very hot.',
+      'Cool them fast: wet the whole body with water and fan them, or place wet cloths on the neck, armpits and groin.',
+      'If fully conscious, give small sips of water or ORS.',
+      'Loosen tight clothing and keep them lying down until they cool down.'
     ],
-    stepsHi: [
-      "व्यक्ति को छाया या ठंडी जगह पर ले जाएं।",
-      "गीले कपड़े और पंखे से शरीर को ठंडा करें।",
-      "होश में होने पर थोड़ा-थोड़ा पानी पिलाएं।",
-      "यदि भ्रम या बेहोशी हो तो तुरंत अस्पताल ले जाएं।"
-    ]
+    hiSteps: [
+      'व्यक्ति को तुरंत छाँव या ठंडे कमरे में ले जाएँ।',
+      'भ्रम, उल्टी, बेहोशी हो या शरीर बहुत गर्म हो तो 112 बुलाएँ।',
+      'तेज़ी से ठंडा करें: पूरे शरीर पर पानी डालकर पंखा करें, या गर्दन, बगल और जाँघों पर गीला कपड़ा रखें।',
+      'पूरी तरह होश में हों तो पानी या ORS के छोटे घूँट दें।',
+      'तंग कपड़े ढीले करें और ठंडा होने तक लिटाकर रखें।'
+    ],
+    enDont: 'Do NOT give water to an unconscious or confused person, and do NOT leave them alone in the heat to “rest it off”.',
+    hiDont: 'बेहोश या भ्रमित व्यक्ति को पानी न दें, और “आराम से ठीक हो जाएगा” सोचकर गर्मी में अकेला न छोड़ें।'
   },
   {
-    id: "dog-bite",
-    group: "emergency",
-    tags: ["emergency", "trauma"],
-    en: "Dog Bite",
-    hi: "कुत्ते का काटना",
-    keywords: ["dog", "bite", "rabies", "puppy", "kutta", "kutte", "कुत्ता", "कुत्ते", "काटना", "रेबीज"],
-    phrases: ["kutte ne kaat liya", "dog bit me", "कुत्ते ने काट लिया"],
-    steps: [
-      "Wash with soap and running water for 10–15 minutes.",
-      "Apply antiseptic and cover.",
-      "See a doctor — a rabies vaccine is needed."
+    id: 'heart',
+    sev: 'high',
+    en: 'Heart Attack',
+    hi: 'दिल का दौरा',
+    cat: 'heart',
+    kw: ['heart', 'dil', 'दिल', 'chest pain', 'seene', 'सीने', 'attack', 'daura', 'दौरा', 'chest', 'heart attack', 'seene me dard', 'saans phool'],
+    enD: 'Chest pain or pressure, pain spreading to arm/jaw/back, sweating, breathlessness or nausea. Treat as an emergency.',
+    hiD: 'सीने में दर्द या दबाव, दर्द हाथ/जबड़े/पीठ तक जाए, पसीना, साँस फूलना या जी मिचलाना। इसे आपात स्थिति मानें।',
+    enSteps: [
+      'Call 112 immediately — do not drive the person yourself if an ambulance can come.',
+      'Make the person sit down, rest and stay calm. Loosen tight clothing.',
+      'If they are not allergic and it is available, give one aspirin (300 mg) to chew — only if a medical helpline or prior doctor advice allows it.',
+      'Note the time the pain started and keep the person under watch.',
+      'If they become unconscious and stop breathing normally, start CPR.'
     ],
-    stepsHi: [
-      "घाव को साबुन और बहते पानी से 10–15 मिनट तक अच्छी तरह धोएं।",
-      "एंटीसेप्टिक लगाएं और साफ़ पट्टी से ढकें।",
-      "डॉक्टर को दिखाएं — रेबीज का टीका लगवाना ज़रूरी है।"
-    ]
+    hiSteps: [
+      'तुरंत 112 बुलाएँ — एम्बुलेंस आ सकती हो तो खुद गाड़ी चलाकर न ले जाएँ।',
+      'व्यक्ति को बिठाकर आराम कराएँ और शांत रखें। तंग कपड़े ढीले करें।',
+      'एलर्जी न हो और उपलब्ध हो तो एक एस्पिरिन (300 mg) चबाने को दें — सिर्फ़ तब जब चिकित्सा हेल्पलाइन या पहले के डॉक्टर की सलाह हो।',
+      'दर्द शुरू होने का समय नोट करें और व्यक्ति पर नज़र रखें।',
+      'बेहोश हो जाएँ और साँस सामान्य न रहे तो CPR शुरू करें।'
+    ],
+    enDont: 'Do NOT give food or drink (other than advised aspirin), and do NOT wait to “see if the pain goes away”.',
+    hiDont: 'खाना-पीना न दें (सलाह वाली एस्पिरिन के अलावा), और “दर्द खुद ठीक होता है या नहीं” देखने के लिए इंतज़ार न करें।'
   },
   {
-    id: "electric-shock",
-    group: "emergency",
-    tags: ["emergency", "airway"],
-    en: "Electric Shock",
-    hi: "बिजली का झटका",
-    keywords: ["electric", "shock", "current", "wire", "power", "bijli", "jhatka", "बिजली", "करंट", "झटका"],
-    phrases: ["current lag gaya", "bijli ka jhatka", "करंट लग गया"],
-    steps: [
-      "Don't touch the person until the power is off.",
-      "Switch off the mains.",
-      "Check breathing — CPR if needed.",
-      "Go to a hospital."
+    id: 'shock',
+    sev: 'high',
+    en: 'Electric Shock',
+    hi: 'बिजली का झटका',
+    cat: 'electric',
+    kw: ['electric', 'bijli', 'बिजली', 'current', 'shock', 'झटका', 'wire', 'taar'],
+    enD: 'Someone has touched a live wire, faulty appliance or fallen power line.',
+    hiD: 'किसी ने लाइव तार, खराब उपकरण या गिरी हुई बिजली की लाइन छू ली है।',
+    enSteps: [
+      'Do NOT touch the person while they are still in contact with the electricity.',
+      'Switch off the power at the main switch / MCB first. If you cannot, move the wire away with a dry wooden stick or dry cloth — standing on dry ground.',
+      'Call 112.',
+      'Once safe, check breathing. If not breathing normally, start CPR.',
+      'Cover any burn with a clean dry cloth and take the person to hospital — electric injuries can be deep inside.'
     ],
-    stepsHi: [
-      "बिजली बंद होने तक व्यक्ति को बिल्कुल न छुएं।",
-      "तुरंत मेन स्विच बंद करें।",
-      "सांस की जांच करें — ज़रूरत हो तो सीपीआर दें।",
-      "तुरंत अस्पताल ले जाएं।"
-    ]
+    hiSteps: [
+      'जब तक व्यक्ति बिजली के संपर्क में है, उसे न छुएँ।',
+      'पहले मेन स्विच / MCB से बिजली बंद करें। न हो सके तो सूखी ज़मीन पर खड़े होकर सूखी लकड़ी या सूखे कपड़े से तार हटाएँ।',
+      '112 बुलाएँ।',
+      'सुरक्षित होने पर साँस जाँचें। सामान्य साँस न हो तो CPR शुरू करें।',
+      'जले पर साफ़ सूखा कपड़ा ढकें और अस्पताल ले जाएँ — बिजली की चोट अंदर तक गहरी हो सकती है।'
+    ],
+    enDont: 'Do NOT touch the person or wire with wet hands, metal, or while standing in water.',
+    hiDont: 'गीले हाथों, धातु से, या पानी में खड़े होकर व्यक्ति या तार को न छुएँ।'
   },
   {
-    id: "fainting",
-    group: "emergency",
-    tags: ["emergency", "airway"],
-    en: "Fainting",
-    hi: "बेहोशी",
-    keywords: ["faint", "fainting", "unconscious", "dizzy", "collapse", "behosh", "behoshi", "chakkar", "बेहोश", "बेहोशी", "चक्कर"],
-    phrases: ["behosh ho gaya", "chakkar aa raha hai", "बेहोश हो गया", "चक्कर आ रहा है"],
-    steps: [
-      "Lay flat and raise the legs.",
-      "Loosen tight clothing.",
-      "Give fresh air.",
-      "Call 112 if not awake in a minute."
+    id: 'drown',
+    sev: 'high',
+    en: 'Drowning',
+    hi: 'डूबना',
+    cat: 'water',
+    kw: ['drown', 'doob', 'डूब', 'pani', 'water', 'swim', 'nahar', 'river'],
+    enD: 'A person has been pulled out of water, or is struggling in water.',
+    hiD: 'कोई व्यक्ति पानी से निकाला गया है, या पानी में संघर्ष कर रहा है।',
+    enSteps: [
+      'Keep yourself safe first — throw a rope, stick, tube or floating object. Do not jump in unless you are trained.',
+      'Call 112.',
+      'Once out: lay them on their back. If not breathing normally, start CPR — give 5 initial rescue breaths first if you are trained.',
+      'If breathing, lay them on their side, keep them warm with dry clothes or a blanket.',
+      'Always take them to hospital, even if they seem fine — water in the lungs can cause problems hours later.'
     ],
-    stepsHi: [
-      "व्यक्ति को सीधा लिटाएं और पैर थोड़े ऊपर उठाएं।",
-      "कसे हुए कपड़े ढीले करें।",
-      "ताज़ी हवा आने दें और भीड़ हटाएं।",
-      "एक मिनट में होश न आए तो तुरंत 112 पर कॉल करें।"
-    ]
+    hiSteps: [
+      'पहले खुद सुरक्षित रहें — रस्सी, डंडा, ट्यूब या तैरने वाली चीज़ फेंकें। प्रशिक्षित न हों तो खुद न कूदें।',
+      '112 बुलाएँ।',
+      'बाहर आने पर: पीठ के बल लिटाएँ। सामान्य साँस न हो तो CPR शुरू करें — प्रशिक्षित हों तो पहले 5 साँसें दें।',
+      'साँस आ रही हो तो करवट पर लिटाएँ और सूखे कपड़ों या कंबल से गर्म रखें।',
+      'ठीक लगें तब भी अस्पताल ज़रूर ले जाएँ — फेफड़ों में पानी घंटों बाद भी समस्या कर सकता है।'
+    ],
+    enDont: 'Do NOT waste time trying to push water out of the stomach or hang the person upside down.',
+    hiDont: 'पेट से पानी निकालने या उल्टा लटकाने में समय बर्बाद न करें।'
   },
   {
-    id: "nosebleed",
-    group: "emergency",
-    tags: ["emergency", "trauma"],
-    en: "Nosebleed",
-    hi: "नाक से खून",
-    keywords: ["nose", "nosebleed", "nak", "naak", "nakseer", "नाक", "नकसीर", "खून"],
-    phrases: ["naak se khoon aa raha hai", "nose bleeding", "नाक से खून आ रहा है"],
-    steps: [
-      "Sit up, lean slightly forward.",
-      "Pinch the soft part of the nose for 10–15 minutes.",
-      "Breathe through the mouth.",
-      "Hospital if it lasts over 20 minutes."
+    id: 'seizure',
+    sev: 'med',
+    en: 'Seizure / Fit',
+    hi: 'दौरा / मिर्गी',
+    cat: 'neuro',
+    kw: ['seizure', 'fit', 'mirgi', 'मिर्गी', 'daura', 'झटके', 'convulsion', 'fits', 'jhatke', 'epilepsy'],
+    enD: 'The person is shaking uncontrollably, stiff, or unresponsive with jerking movements.',
+    hiD: 'व्यक्ति बेकाबू काँप रहा है, अकड़ा हुआ है, या झटकों के साथ बेहोश है।',
+    enSteps: [
+      'Stay calm and time the seizure. Most stop within 1–3 minutes.',
+      'Move objects away and cushion the head with something soft. Loosen clothing around the neck.',
+      'Turn them onto their side once the shaking stops, or during it if you can do so safely.',
+      'Stay with them until fully recovered — they may be confused or sleepy afterwards.',
+      'Call 112 if it lasts over 5 minutes, repeats, happens in water, the person is pregnant/injured, or does not recover.'
     ],
-    stepsHi: [
-      "सीधे बैठें और हल्का सा आगे झुकें।",
-      "नाक के मुलायम हिस्से को 10–15 मिनट तक दबाकर रखें।",
-      "मुंह से सांस लें।",
-      "अगर 20 मिनट से ज़्यादा खून बहे तो अस्पताल जाएं।"
-    ]
+    hiSteps: [
+      'शांत रहें और दौरे का समय देखें। ज़्यादातर 1–3 मिनट में रुक जाते हैं।',
+      'आसपास की चीज़ें हटाएँ और सिर के नीचे कुछ नरम रखें। गर्दन के कपड़े ढीले करें।',
+      'काँपना रुके तो करवट पर लिटाएँ, या सुरक्षित हो तो दौरान भी।',
+      'पूरी तरह ठीक होने तक साथ रहें — बाद में भ्रम या नींद आ सकती है।',
+      '5 मिनट से ज़्यादा चले, दोबारा आए, पानी में आए, व्यक्ति गर्भवती/घायल हो या ठीक न हो तो 112 बुलाएँ।'
+    ],
+    enDont: 'Do NOT put anything in the mouth — no spoon, no fingers, no water — and do NOT hold the person down.',
+    hiDont: 'मुँह में कुछ न डालें — न चम्मच, न उँगली, न पानी — और व्यक्ति को ज़बरदस्ती दबाकर न रोकें।'
   },
   {
-    id: "food-poisoning",
-    group: "emergency",
-    tags: ["emergency", "daily"],
-    en: "Food Poisoning",
-    hi: "खाने से ज़हर",
-    keywords: ["food", "poison", "poisoning", "vomit", "vomiting", "diarrhea", "ors", "khana", "ulti", "dast", "खाना", "खाने", "उल्टी", "दस्त"],
-    phrases: ["ulti aur dast ho rahe hai", "food poisoning", "उल्टी दस्त हो रहे हैं"],
-    steps: [
-      "Rest, with small sips of water or ORS.",
-      "Avoid solid food briefly.",
-      "Hospital if there is blood, high fever, or it lasts over 2 days."
+    id: 'poison',
+    sev: 'high',
+    en: 'Poisoning',
+    hi: 'ज़हर / गलत दवा',
+    cat: 'poison',
+    kw: ['poison', 'zahar', 'ज़हर', 'dava', 'medicine', 'tablet', 'chemical', 'kha liya', 'pesticide', 'vomit', 'ulti', 'उल्टी', 'swallow', 'goli', 'zeher', 'dava kha'],
+    enD: 'Someone has swallowed medicine, chemicals, pesticides, or spoiled/toxic substances — or is showing sudden vomiting, drowsiness or confusion after eating/drinking something.',
+    hiD: 'किसी ने दवा, केमिकल, कीटनाशक या ज़हरीली चीज़ खा/पी ली है — या कुछ खाने-पीने के बाद अचानक उल्टी, सुस्ती या भ्रम हो रहा है।',
+    enSteps: [
+      'Call 112 immediately. Keep the packet/container of what was taken — doctors will need it.',
+      'Note what was taken, how much, and at what time.',
+      'If the person is conscious and a medical helpline advises it, follow their instructions exactly.',
+      'If unconscious but breathing, lay them on their side and keep watch. If not breathing, start CPR.',
+      'Take them to hospital with the container, even if they seem fine — some poisons act late.'
     ],
-    stepsHi: [
-      "आराम करें और थोड़ा-थोड़ा पानी या ORS घोल पिएं।",
-      "कुछ समय के लिए ठोस खाना न खाएं।",
-      "यदि खून आए, तेज़ बुखार हो, या 2 दिन से ज़्यादा रहे तो अस्पताल जाएं।"
-    ]
-  },
-
-  /* ==================== 12 DAILY CARE GUIDES ==================== */
-  {
-    id: "headache",
-    group: "daily",
-    tags: ["daily"],
-    en: "Headache",
-    hi: "सिर दर्द",
-    keywords: ["headache", "head", "migraine", "sar", "sir", "dard", "सिर", "सर", "दर्द", "माइग्रेन"],
-    phrases: ["sar dard de raha hai", "sar dard ho raha hai", "sir me dard hai", "सिर दर्द हो रहा है", "सर दर्द"],
-    steps: [
-      "Rest in a quiet, dimly lit room and reduce screen brightness.",
-      "Drink a full glass of water — dehydration often triggers headaches.",
-      "Place a cool damp cloth on the forehead or back of the neck for 15 minutes.",
-      "See a doctor urgently if pain is sudden and severe, or comes with fever, stiff neck, or vision changes."
+    hiSteps: [
+      'तुरंत 112 बुलाएँ। जो खाया गया उसका पैकेट/डिब्बा संभालकर रखें — डॉक्टरों को ज़रूरत होगी।',
+      'नोट करें: क्या लिया, कितना, और किस समय।',
+      'होश में हों और चिकित्सा हेल्पलाइन सलाह दे तो ठीक वैसा ही करें।',
+      'बेहोश हों पर साँस चल रही हो तो करवट पर लिटाकर नज़र रखें। साँस न हो तो CPR शुरू करें।',
+      'ठीक लगें तब भी डिब्बे के साथ अस्पताल ले जाएँ — कुछ ज़हर देर से असर करते हैं।'
     ],
-    stepsHi: [
-      "शांत और कम रोशनी वाले कमरे में आराम करें और मोबाइल/स्क्रीन से दूर रहें।",
-      "एक गिलास साफ़ पानी पिएं — पानी की कमी से अक्सर सिर दर्द होता है।",
-      "माथे या गर्दन के पीछे 15 मिनट तक ठंडे गीले कपड़े की पट्टी रखें।",
-      "अगर दर्द अचानक बहुत तेज़ हो या बुखार, गर्दन अकड़ना या धुंधला दिखना हो तो तुरंत डॉक्टर को दिखाएं।"
-    ]
+    enDont: 'Do NOT make the person vomit unless a doctor/helpline tells you to, and do NOT give milk, lemon or home remedies as an “antidote”.',
+    hiDont: 'डॉक्टर/हेल्पलाइन कहे बिना उल्टी न कराएँ, और “इलाज” के नाम पर दूध, नींबू या घरेलू नुस्खे न दें।'
   },
   {
-    id: "limb-pain",
-    group: "daily",
-    tags: ["daily", "trauma"],
-    en: "Hand, Arm & Leg Pain / Sprain",
-    hi: "हाथ-पैर में दर्द / मोच",
-    keywords: ["hand", "arm", "leg", "wrist", "ankle", "joint", "sprain", "strain", "muscle", "pain", "haath", "hath", "pair", "per", "moch", "dard", "हाथ", "पैर", "कलाई", "मोच", "दर्द", "सूजन"],
-    phrases: ["haath me dard hai", "mere haath me dard de raha hai", "pair me moch", "hand pain", "हाथ में दर्द है", "पैर में दर्द है"],
-    steps: [
-      "Rest the painful hand, arm, or leg and avoid heavy lifting or twisting.",
-      "Apply an ice pack wrapped in a cloth for 15 minutes to reduce swelling and pain.",
-      "Wrap lightly with an elastic bandage if swollen (not too tight — fingers/toes must stay warm).",
-      "Elevate the limb on a pillow. See a doctor if pain is severe, you cannot move it, or swelling worsens."
+    id: 'mirgi',
+    sev: 'med',
+    en: 'Mirgi (Seizure)',
+    hi: 'मिर्गी का दौरा',
+    cat: 'neuro',
+    kw: ['mirgi', 'मिर्गी', 'mirgi ka daura', 'seizure', 'pakdo mat', 'muh me kuch mat daalo', 'jhatka', 'दौरा'],
+    enD: 'Patient ko pakdo mat, muh mein kuch mat daalo. Keep them safe on their side until the fit stops.',
+    hiD: 'मरीज़ को पकड़ें नहीं और मुँह में कुछ न डालें। दौरा रुकने तक उन्हें करवट पर सुरक्षित रखें।',
+    enSteps: [
+      'Turn the patient gently onto their side so the airway stays clear.',
+      'Move nearby dangerous or sharp objects away from the patient.',
+      'Place something soft under their head to cushion it.',
+      'Note the exact time the seizure started.',
+      'Call 112 immediately if the seizure lasts more than 5 minutes or breathing stops.'
     ],
-    stepsHi: [
-      "दर्द वाले हाथ या पैर को आराम दें और भारी सामान उठाने या झटका देने से बचें।",
-      "सूजन और दर्द कम करने के लिए कपड़े में लपेटी बर्फ से 15 मिनट सिकाई करें।",
-      "सूजन हो तो हल्की क्रेप पट्टी बांधें (ज़्यादा कसकर न बांधें)।",
-      "हाथ या पैर को तकिए पर थोड़ा ऊपर रखें। अगर अंग हिलाने में दिक्कत हो या दर्द बहुत तेज़ हो तो डॉक्टर को दिखाएं।"
-    ]
+    hiSteps: [
+      'मरीज़ को धीरे से करवट (साइड) में लिटाएँ ताकि साँस की नली खुली रहे।',
+      'आसपास की खतरनाक या सख़्त चीज़ें हटा दें।',
+      'सिर के नीचे कोई नरम चीज़ (कपड़ा या तकिया) रखें।',
+      'दौरा शुरू होने का समय नोट करें।',
+      'अगर दौरा 5 मिनट से ज़्यादा चले या साँस रुक जाए तो तुरंत 112 पर कॉल करें।'
+    ],
+    enDont: 'Do NOT hold the patient down, put anything in their mouth, or give them water.',
+    hiDont: 'मरीज़ को ज़बरदस्ती पकड़ें नहीं, मुँह में कुछ न डालें और पानी न पिलाएँ।'
   },
   {
-    id: "fever",
-    group: "daily",
-    tags: ["daily"],
-    en: "Fever",
-    hi: "बुखार",
-    keywords: ["fever", "temperature", "hot", "chills", "bukhar", "bukhaar", "tap", "बुखार", "ताप", "ठंड"],
-    phrases: ["bukhar aa gaya hai", "tez bukhar hai", "i have fever", "बुखार हो गया है"],
-    steps: [
-      "Rest in a cool, airy room and wear light cotton clothing.",
-      "Drink plenty of fluids — water, ORS, coconut water, or light soup.",
-      "Wipe the forehead and body with lukewarm (not icy cold) water cloths.",
-      "Seek medical care if fever exceeds 103°F (39.4°C), lasts over 3 days, or has rash, confusion, or trouble breathing."
+    id: 'asthma',
+    sev: 'high',
+    en: 'Asthma Attack',
+    hi: 'अस्थमा का दौरा (दमा)',
+    cat: 'airway',
+    kw: ['asthma', 'dama', 'दमा', 'अस्थमा', 'inhaler', 'saans phoolna', 'wheezing', 'breathless', 'puff', 'asthma attack'],
+    enD: 'Breathing becomes tight or wheezy — know how to use an inhaler calmly and quickly.',
+    hiD: 'साँस फूलना या सीटी जैसी आवाज़ आना — जानें कि इनहेलर का इस्तेमाल सही तरीके से कैसे करें।',
+    enSteps: [
+      'Make the patient sit upright and stay calm.',
+      'Shake the inhaler well before using.',
+      'Take 1 puff and hold the breath for 10 seconds.',
+      'After 1 minute, take a second puff if needed.',
+      'If breathing still does not improve, call 112 immediately.'
     ],
-    stepsHi: [
-      "हवादार कमरे में आराम करें और हल्के सूती कपड़े पहनें।",
-      "पर्याप्त तरल पदार्थ पिएं — पानी, ORS, नारियल पानी या हल्का सूप।",
-      "माथे और शरीर पर गुनगुने (बहुत ठंडे नहीं) पानी की पट्टी रखें।",
-      "अगर बुखार 103°F से ज़्यादा हो, 3 दिन से ज़्यादा रहे, या सांस लेने में तकलीफ हो तो तुरंत डॉक्टर को दिखाएं।"
-    ]
+    hiSteps: [
+      'मरीज़ को सीधा बिठाएँ — शांत रहें और उन्हें आराम से साँस लेने कहें।',
+      'इस्तेमाल करने से पहले इनहेलर को अच्छी तरह हिलाएँ।',
+      'एक पफ़ लें और 10 सेकंड तक साँस रोककर रखें।',
+      'ज़रूरत हो तो 1 मिनट बाद दूसरा पफ़ लें।',
+      'अगर फिर भी साँस ठीक न आए तो तुरंत 112 पर कॉल करें।'
+    ],
+    enDont: 'Do NOT make the patient lie down flat, and do NOT panic.',
+    hiDont: 'मरीज़ को सीधा न लिटाएँ और घबराएँ नहीं।'
   },
   {
-    id: "stomach-pain",
-    group: "daily",
-    tags: ["daily"],
-    en: "Stomach Pain, Gas & Acidity",
-    hi: "पेट दर्द, गैस और एसिडिटी",
-    keywords: ["stomach", "tummy", "belly", "gas", "acidity", "indigestion", "cramp", "pet", "pait", "jalan", "पेट", "गैस", "एसिडिटी", "जलन", "दर्द"],
-    phrases: ["pet me dard hai", "pet dard ho raha hai", "gas ban rahi hai", "पेट में दर्द है"],
-    steps: [
-      "Sit upright and sip warm water slowly — avoid lying flat right after eating.",
-      "Avoid spicy, oily, or heavy foods and carbonated drinks for a few hours.",
-      "Place a warm water bottle gently on the abdomen for mild cramps.",
-      "Go to a hospital if pain is sharp on the lower right side, severe, or accompanied by fever or repeated vomiting."
+    id: 'lowsugar',
+    sev: 'high',
+    en: 'Low Sugar (Diabetes)',
+    hi: 'लो शुगर (डायबिटीज़)',
+    cat: 'metabolic',
+    kw: ['low sugar', 'sugar', 'diabetes', 'hypoglycemia', 'pasina', 'kaanpna', 'meetha', 'glucose', 'शुगर', 'डायबिटीज'],
+    enD: 'Sudden sweating and shaking (pasina + kaanpna) means blood sugar has dropped — give something sweet right away.',
+    hiD: 'अचानक पसीना आना और काँपना कम शुगर का संकेत है — होश में हों तो तुरंत मीठा दें।',
+    enSteps: [
+      'If the patient is conscious, give something sweet immediately — juice, glucose, or sugar water.',
+      'Wait and check again after 15 minutes.',
+      'If they are not better, give something sweet again.',
+      'If the patient becomes unconscious, do NOT feed or give any drink, and call 112 immediately.'
     ],
-    stepsHi: [
-      "सीधे बैठें और धीरे-धीरे हल्का गुनगुना पानी पिएं — खाने के तुरंत बाद न लेटें।",
-      "कुछ घंटों के लिए मसालेदार, तला हुआ भोजन और कोल्ड ड्रिंक से बचें।",
-      "हल्की ऐंठन के लिए पेट पर हल्की गर्म पानी की बोतल से सिकाई करें।",
-      "अगर दर्द बहुत तेज़ हो, दाहिनी ओर नीचे हो, या तेज़ बुखार/लगातार उल्टी हो तो अस्पताल जाएं।"
-    ]
+    hiSteps: [
+      'अगर मरीज़ होश में है तो तुरंत कुछ मीठा दें — जूस, ग्लूकोज़ या चीनी वाला पानी।',
+      '15 मिनट बाद फिर जाँच करें।',
+      'अगर हालत बेहतर न हो तो दोबारा मीठा दें।',
+      'अगर मरीज़ बेहोश हो जाए तो कुछ भी न खिलाएँ/पिलाएँ और तुरंत 112 पर कॉल करें।'
+    ],
+    enDont: 'Do NOT feed an unconscious patient, and do NOT give insulin.',
+    hiDont: 'बेहोश मरीज़ को कुछ न खिलाएँ/पिलाएँ और इंसुलिन न दें।'
   },
   {
-    id: "cold-cough",
-    group: "daily",
-    tags: ["daily"],
-    en: "Cold, Cough & Sore Throat",
-    hi: "सर्दी, खांसी और गले में खराश",
-    keywords: ["cold", "cough", "sore", "throat", "runny", "sneeze", "sardi", "khansi", "jukam", "gala", "सर्दी", "जुकाम", "खांसी", "खराश", "गला"],
-    phrases: ["sardi khansi ho gayi", "gale me kharash hai", "सर्दी खांसी है", "गले में दर्द"],
-    steps: [
-      "Gargle with warm salt water 2–3 times a day to soothe a sore throat.",
-      "Inhale gentle steam from a bowl of hot water to clear nasal congestion.",
-      "Drink warm fluids like ginger tea or warm water with honey (not for infants under 1 year).",
-      "See a doctor if you have high fever, chest pain, wheezing, or symptoms lasting over a week."
+    id: 'zeher',
+    sev: 'high',
+    en: 'Zeher Kha Liya (Poisoning)',
+    hi: 'ज़हर खा लिया',
+    cat: 'poison',
+    kw: ['zeher', 'zeher kha liya', 'ज़हर खा लिया', 'zahar', 'ulti mat karwao', 'packet', 'poisoning', 'chemical', 'pesticide'],
+    enD: 'Ulti mat karwao, packet saath le jao — keep the container and get medical help fast.',
+    hiD: 'उल्टी न करवाएँ, ज़हर का पैकेट/डिब्बा साथ लेकर तुरंत अस्पताल जाएँ।',
+    enSteps: [
+      'Stay calm and keep the poison packet or container with you.',
+      'Do NOT give the patient anything to eat or drink.',
+      'Call 112 immediately and tell them the name of the poison.',
+      'Take the poison packet or container along when going to the hospital.'
     ],
-    stepsHi: [
-      "गले की खराश के लिए दिन में 2–3 बार गुनगुने नमक के पानी से गरारे करें।",
-      "बंद नाक खोलने के लिए गर्म पानी की हल्की भाप लें।",
-      "गुनगुना पानी, अदरक की चाय या शहद वाला गुनगुना पानी पिएं (1 साल से छोटे बच्चों को शहद न दें)।",
-      "अगर तेज़ बुखार, सांस फूलना या 1 हफ्ते से ज़्यादा खांसी रहे तो डॉक्टर को दिखाएं।"
-    ]
+    hiSteps: [
+      'शांत रहें और ज़हर का पैकेट या डिब्बा संभालकर साथ रखें।',
+      'मरीज़ को कुछ भी खाने या पीने को न दें।',
+      'तुरंत 112 पर कॉल करें और ज़हर का नाम बताएँ।',
+      'अस्पताल ले जाते समय ज़हर का पैकेट/डिब्बा साथ लेकर जाएँ।'
+    ],
+    enDont: 'Do NOT force vomiting (ulti), and do NOT force milk or water.',
+    hiDont: 'ज़बरदस्ती उल्टी न करवाएँ और दूध या पानी ज़बरदस्ती न पिलाएँ।'
   },
   {
-    id: "toothache",
-    group: "daily",
-    tags: ["daily"],
-    en: "Toothache",
-    hi: "दांत दर्द",
-    keywords: ["tooth", "toothache", "dental", "gum", "jaw", "daant", "dant", "दांत", "दाँत", "मसूड़े", "जबड़ा"],
-    phrases: ["daant me dard hai", "tooth pain", "दांत में दर्द है"],
-    steps: [
-      "Rinse your mouth gently with warm salt water to clean the area.",
-      "Apply a cold compress on the outside of your cheek for 15 minutes to ease swelling.",
-      "Avoid very hot, very cold, or sugary foods on the painful side.",
-      "Book a dentist visit soon — seek urgent care if there is facial swelling or fever."
+    id: 'eye',
+    sev: 'med',
+    en: 'Aankh Mein Chot (Eye Injury)',
+    hi: 'आँख में चोट',
+    cat: 'eye',
+    kw: ['eye', 'eye injury', 'aankh', 'aankh mein chot', 'आँख', 'आँख में चोट', 'ragdo mat', 'chubh', 'dust', 'chemical in eye'],
+    enD: 'Ragdo mat, paani se dho — flush gently with clean water and never rub the injured eye.',
+    hiD: 'आँख को रगड़ें नहीं, साफ़ पानी से हल्के से धोएँ और बिना सलाह कोई दवा न डालें।',
+    enSteps: [
+      'Do NOT rub the eye.',
+      'Rinse gently with clean water for 15 minutes.',
+      'If something is stuck inside, do NOT try to remove it.',
+      'Close the eye gently and place a light clean cloth over it.',
+      'Go to a doctor immediately.'
     ],
-    stepsHi: [
-      "गुनगुने नमक के पानी से धीरे-धीरे कुल्ला करें।",
-      "सूजन और दर्द कम करने के लिए गाल के बाहर 15 मिनट ठंडी सिकाई करें।",
-      "दर्द वाली तरफ़ बहुत गर्म, बहुत ठंडा या मीठा खाने से बचें।",
-      "जल्द ही डेंटिस्ट को दिखाएं — चेहरे पर सूजन या बुखार होने पर तुरंत इलाज कराएं।"
-    ]
-  },
-  {
-    id: "back-neck-pain",
-    group: "daily",
-    tags: ["daily"],
-    en: "Back & Neck Pain",
-    hi: "कमर और गर्दन दर्द",
-    keywords: ["back", "neck", "spine", "shoulder", "stiff", "kamar", "gardan", "peeth", "कमर", "पीठ", "गर्दन", "कंधा", "अकड़न"],
-    phrases: ["kamar me dard hai", "gardan akad gayi", "back pain", "कमर दर्द हो रहा है"],
-    steps: [
-      "Avoid sudden bending or heavy lifting; keep gentle posture while sitting.",
-      "Use an ice pack for the first 24–48 hours if strained, then switch to gentle warm compresses.",
-      "Do light walking rather than complete bed rest to keep muscles from stiffening.",
-      "See a doctor urgently if pain shoots down the legs, causes numbness, or follows a fall."
+    hiSteps: [
+      'आँख को बिल्कुल न रगड़ें।',
+      'साफ़ पानी से 15 मिनट तक आँख को हल्के से धोएँ।',
+      'अगर आँख में कुछ चुभ गया हो तो उसे निकालने की कोशिश न करें।',
+      'आँख बंद करके ऊपर हल्का साफ़ कपड़ा रखें।',
+      'तुरंत डॉक्टर के पास जाएँ।'
     ],
-    stepsHi: [
-      "अचानक झुकने या भारी सामान उठाने से बचें और सीधे बैठें।",
-      "नई खिंचाव या चोट में पहले 24–48 घंटे बर्फ से, फिर हल्की गर्म सिकाई करें।",
-      "पूरी तरह बिस्तर पर लेटे रहने के बजाय हल्का चलना-फिरना जारी रखें।",
-      "अगर दर्द पैरों तक जाए, सुन्नपन हो या गिरने के बाद शुरू हुआ हो तो तुरंत डॉक्टर को दिखाएं।"
-    ]
-  },
-  {
-    id: "minor-cut",
-    group: "daily",
-    tags: ["daily", "trauma"],
-    en: "Minor Cut & Scrape",
-    hi: "हल्का कटना या छिलना",
-    keywords: ["scrape", "scratch", "minor", "bruise", "chhilna", "chot", "kharonch", "छिलना", "खरोंच", "हल्का कटना"],
-    phrases: ["ungli kat gayi", "minor cut", "उंगली कट गई", "छिल गया"],
-    steps: [
-      "Wash your hands, then rinse the cut under clean running water to remove dirt.",
-      "Press gently with clean gauze or cloth until mild bleeding stops.",
-      "Apply a thin layer of antiseptic cream and cover with a clean bandage.",
-      "Watch for redness, pus, or warmth — see a doctor if deep or caused by rusty metal."
-    ],
-    stepsHi: [
-      "हाथ धोएं और कटे हिस्से को साफ़ बहते पानी से धोकर गंदगी हटाएं।",
-      "हल्का खून बंद होने तक साफ़ कपड़े या गॉज़ से धीरे से दबाएं।",
-      "एंटीसेप्टिक क्रीम लगाएं और साफ़ बैंडेज से ढक दें।",
-      "अगर घाव गहरा हो, जंग लगे लोहे से लगा हो या मवाद/लाली बढ़े तो डॉक्टर को दिखाएं।"
-    ]
-  },
-  {
-    id: "insect-sting",
-    group: "daily",
-    tags: ["daily", "trauma"],
-    en: "Bee or Insect Sting",
-    hi: "मधुमक्खी या कीड़े का डंक",
-    keywords: ["bee", "wasp", "insect", "sting", "mosquito", "ant", "madhumakkhi", "keeda", "dank", "मधुमक्खी", "ततैया", "कीड़ा", "डंक"],
-    phrases: ["madhumakkhi ne kaat liya", "bee sting", "मधुमक्खी ने डंक मारा"],
-    steps: [
-      "If a stinger is visible, scrape it out gently with a flat edge (do not squeeze with tweezers).",
-      "Wash the area with soap and cool water.",
-      "Apply a cold cloth or wrapped ice for 10–15 minutes to reduce swelling and itching.",
-      "Call 112 immediately if there is lip/face swelling, hives, dizziness, or trouble breathing."
-    ],
-    stepsHi: [
-      "अगर डंक त्वचा में दिख रहा हो तो किसी समतल किनारे से धीरे से निकाल दें (दबाएं नहीं)।",
-      "जगह को साबुन और ठंडे पानी से धो लें।",
-      "सूजन और खुजली कम करने के लिए 10–15 मिनट ठंडे कपड़े या बर्फ से सिकाई करें।",
-      "अगर होंठ/चेहरे पर सूजन, चक्कर या सांस लेने में तकलीफ हो तो तुरंत 112 पर कॉल करें।"
-    ]
-  },
-  {
-    id: "eye-irritation",
-    group: "daily",
-    tags: ["daily"],
-    en: "Eye Irritation or Dust",
-    hi: "आंख में धूल या जलन",
-    keywords: ["eye", "dust", "itchy", "red", "aankh", "ankh", "dhool", "jalan", "आंख", "आँख", "धूल", "कचरा", "जलन"],
-    phrases: ["aankh me dhool chali gayi", "eye burning", "आंख में कचरा चला गया"],
-    steps: [
-      "Do NOT rub your eye — rubbing can scratch the cornea.",
-      "Flush the eye gently with clean cool water or sterile saline for several minutes.",
-      "Blink several times while rinsing to help wash out dust naturally.",
-      "Go to an eye doctor urgently if chemicals entered the eye, pain persists, or vision is blurred."
-    ],
-    stepsHi: [
-      "आंख को बिल्कुल न मलें — मलने से आंख की सतह पर खरोंच आ सकती है।",
-      "साफ़ ठंडे पानी से कई मिनट तक आंख को धीरे-धीरे धोएं।",
-      "धोते समय पलकें झपकाएं ताकि धूल अपने आप बाहर निकल जाए।",
-      "अगर आंख में केमिकल गया हो, दर्द बना रहे या धुंधला दिखे तो तुरंत नेत्र चिकित्सक को दिखाएं।"
-    ]
-  },
-  {
-    id: "dehydration",
-    group: "daily",
-    tags: ["daily"],
-    en: "Weakness & Dehydration",
-    hi: "कमजोरी और पानी की कमी",
-    keywords: ["weak", "weakness", "tired", "dehydration", "thirst", "kamzori", "thakan", "pani", "कमजोरी", "थकान", "प्यास", "डिहाइड्रेशन"],
-    phrases: ["bahut kamzori lag rahi hai", "feeling weak", "बहुत कमजोरी लग रही है"],
-    steps: [
-      "Sit or lie down in a cool place and rest.",
-      "Sip ORS solution, water, lemon water with a pinch of salt and sugar, or coconut water slowly.",
-      "Avoid caffeine, energy drinks, or heavy sun exposure.",
-      "Seek medical help if unable to keep fluids down, very little urine, or feeling confused."
-    ],
-    stepsHi: [
-      "ठंडी जगह पर बैठें या लेटकर आराम करें।",
-      "धीरे-धीरे ORS घोल, नींबू-नमक-चीनी का पानी या नारियल पानी पिएं।",
-      "चाय-कॉफी और तेज़ धूप से बचें।",
-      "अगर पानी भी न पच रहा हो, पेशाब बहुत कम आए या बेहोशी लगे तो डॉक्टर को दिखाएं।"
-    ]
-  },
-  {
-    id: "chest-pain",
-    group: "daily",
-    tags: ["daily", "airway", "emergency"],
-    en: "Chest Pain — Urgent 112",
-    hi: "सीने में दर्द — तुरंत 112",
-    keywords: ["chest", "heart", "attack", "pressure", "tightness", "seene", "sina", "chhati", "सीने", "सीना", "छाती", "हार्ट"],
-    phrases: ["seene me dard ho raha hai", "chest pain", "सीने में दर्द हो रहा है", "छाती में दर्द"],
-    steps: [
-      "Call 112 or 108 immediately — do NOT ignore chest pain or pressure.",
-      "Have the person sit upright and rest calmly; loosen tight clothing.",
-      "Do NOT let the person walk around or drive themselves to the hospital.",
-      "If the person becomes unconscious and stops breathing, start CPR immediately."
-    ],
-    stepsHi: [
-      "तुरंत 112 या 108 पर कॉल करें — सीने के दर्द या दबाव को नज़रअंदाज़ न करें।",
-      "व्यक्ति को आराम से बिठाएं और कसे हुए कपड़े ढीले करें।",
-      "व्यक्ति को चलने या खुद गाड़ी चलाकर अस्पताल जाने न दें।",
-      "यदि व्यक्ति बेहोश हो जाए और सांस रुक जाए, तो तुरंत सीपीआर शुरू करें।"
-    ]
+    enDont: 'Do NOT rub the eye, and do NOT put any medicine or drops without a doctor’s advice.',
+    hiDont: 'आँख को न रगड़ें और बिना डॉक्टर की सलाह के कोई दवा या ड्रॉप न डालें।'
   }
 ];
 
 const HELPLINES = [
-  { number: "112", nameEn: "National Emergency", nameHi: "राष्ट्रीय आपातकाल", primary: true, desc: "All-in-one emergency response service" },
-  { number: "108", nameEn: "Ambulance", nameHi: "एम्बुलेंस", primary: false, desc: "Emergency medical transport service" },
-  { number: "101", nameEn: "Fire Brigade", nameHi: "फायर ब्रिगेड", primary: false, desc: "Fire fighting and rescue operations" },
-  { number: "100", nameEn: "Police", nameHi: "पुलिस", primary: false, desc: "Police assistance and crime reporting" }
+  { number: '112', en: 'National Emergency', hi: 'राष्ट्रीय आपात नंबर', descEn: 'Police, fire and ambulance — one number for all emergencies across India.', descHi: 'पुलिस, फायर और एम्बुलेंस — पूरे भारत में सभी आपात स्थितियों के लिए एक नंबर।' },
+  { number: '108', en: 'Ambulance', hi: 'एम्बुलेंस', descEn: 'Free government ambulance service in most states.', descHi: 'अधिकांश राज्यों में मुफ़्त सरकारी एम्बुलेंस सेवा।' },
+  { number: '102', en: 'Medical Transport', hi: 'चिकित्सा परिवहन', descEn: 'Ambulance / patient transport helpline, including pregnancy cases.', descHi: 'एम्बुलेंस / मरीज़ परिवहन हेल्पलाइन, गर्भावस्था मामलों सहित।' },
+  { number: '1091', en: 'Women Helpline', hi: 'महिला हेल्पलाइन', descEn: 'Help and support for women in distress.', descHi: 'संकट में महिलाओं के लिए मदद और सहायता।' },
+  { number: '1098', en: 'Child Helpline', hi: 'बाल हेल्पलाइन', descEn: 'CHILDLINE — for any child in danger or in need of care.', descHi: 'CHILDLINE — खतरे में या देखभाल की ज़रूरत वाले किसी भी बच्चे के लिए।' },
+  { number: '1075', en: 'Health Helpline', hi: 'स्वास्थ्य हेल्पलाइन', descEn: 'National health helpline for medical information and guidance.', descHi: 'चिकित्सा जानकारी और मार्गदर्शन के लिए राष्ट्रीय स्वास्थ्य हेल्पलाइन।' }
 ];
 
 module.exports = {
