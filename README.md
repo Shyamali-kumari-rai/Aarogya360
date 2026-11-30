@@ -9,7 +9,7 @@
 [![Live Demo](https://img.shields.io/badge/🌐_Live_Demo-aarogya360-00C853?style=for-the-badge)](https://aarogya360-ochre.vercel.app)
 [![Devpost](https://img.shields.io/badge/🏆_Devpost-BuildHybridAI_2026-FF6F00?style=for-the-badge)](https://devpost.com/software/aarogya360)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
-[![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://react.dev)
+[![YouTube Demo](https://img.shields.io/badge/▶_Watch_Demo-YouTube-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://youtu.be/77YxyjGyA1I)
 [![Firebase](https://img.shields.io/badge/Firebase-FFCA28?style=for-the-badge&logo=firebase&logoColor=black)](https://firebase.google.com)
 
 </div>
