@@ -1446,9 +1446,17 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
                       ? "आरोग्य360 AI से जवाब लाया जा रहा है..."
                       : "Asking Aarogya360 AI..."
                     : aiResponse
-                      ? isHi
-                        ? `AI सहायता: "${noMatchQuery}"`
-                        : `AI Guidance for "${noMatchQuery}"`
+                      ? aiResponse.statusType === "greeting"
+                        ? isHi
+                          ? "नमस्ते! आरोग्य360 में आपका स्वागत है"
+                          : "Hello! Welcome to Aarogya360"
+                        : aiResponse.isNonMedical
+                          ? isHi
+                            ? "कृपया स्वास्थ्य या फ़र्स्ट-एड सवाल पूछें"
+                            : "Ask a Health or First-Aid Question"
+                          : isHi
+                            ? `AI सहायता: "${noMatchQuery}"`
+                            : `AI Guidance for "${noMatchQuery}"`
                       : isHi
                         ? "सुनिश्चित नहीं — सुरक्षित रहें"
                         : "Not sure — play it safe"}
@@ -1470,11 +1478,13 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
                 )}
 
                 <div className="result-actions">
-                  <a className="btn red" href="tel:112">
-                    <PhoneCallIcon size={15} />
-                    <span>{isHi ? "112 बुलाएँ" : "Call 112"}</span>
-                  </a>
-                  {primaryAshaContact && (
+                  {!aiResponse?.isNonMedical && (
+                    <a className="btn red" href="tel:112">
+                      <PhoneCallIcon size={15} />
+                      <span>{isHi ? "112 बुलाएँ" : "Call 112"}</span>
+                    </a>
+                  )}
+                  {!aiResponse?.isNonMedical && primaryAshaContact && (
                     <a
                       className="btn asha-quick-btn"
                       href={`tel:${primaryAshaContact.phone}`}
@@ -1488,27 +1498,29 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
                   <a className="btn" href="#guides">
                     {isHi ? "सभी गाइड देखें" : "See all guides"}
                   </a>
-                  <button
-                    type="button"
-                    className="btn lime-outline"
-                    onClick={() => handleAskAI(noMatchQuery)}
-                    disabled={aiLoading}
-                  >
-                    <CpuSparkIcon size={15} />
-                    <span>
-                      {aiLoading
-                        ? isHi
-                          ? "सोच रहा है..."
-                          : "Thinking..."
-                        : aiResponse
+                  {!aiResponse?.isNonMedical && (
+                    <button
+                      type="button"
+                      className="btn lime-outline"
+                      onClick={() => handleAskAI(noMatchQuery)}
+                      disabled={aiLoading}
+                    >
+                      <CpuSparkIcon size={15} />
+                      <span>
+                        {aiLoading
                           ? isHi
-                            ? "फिर से पूछें"
-                            : "Ask AI again"
-                          : isHi
-                            ? "AI से पूछें"
-                            : "Ask AI for detailed help"}
-                    </span>
-                  </button>
+                            ? "सोच रहा है..."
+                            : "Thinking..."
+                          : aiResponse
+                            ? isHi
+                              ? "फिर से पूछें"
+                              : "Ask AI again"
+                            : isHi
+                              ? "AI से पूछें"
+                              : "Ask AI for detailed help"}
+                      </span>
+                    </button>
+                  )}
                 </div>
 
                 {aiLoading && !aiResponse && (
@@ -1565,11 +1577,7 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
             </span>
             <span className="trust-item">
               <HeartPulseIcon size={18} />
-              <span>Doctor Field Care</span>
-            </span>
-            <span className="trust-item">
-              <CpuSparkIcon size={18} />
-              <span>Hybrid On-Device AI</span>
+              <span>24 First-Aid Guides</span>
             </span>
           </div>
         </div>

@@ -37,7 +37,7 @@ export const GUIDES = [
     en: 'Burns',
     hi: 'जलना',
     cat: 'burn',
-    kw: ['burn', 'jal', 'जल', 'jala', 'burns', 'aag', 'आग', 'garam', 'scald', 'fire', 'बर्न', 'जल गया'],
+    kw: ['burn', 'burns', 'jalna', 'jala', 'jal gaya', 'aag', 'आग', 'garam pani', 'garam tel', 'scald', 'बर्न', 'जल गया'],
     enD: 'Skin burned by fire, hot liquid, steam or a hot object.',
     hiD: 'आग, गर्म पानी, भाप या गर्म चीज़ से त्वचा जल गई है।',
     enSteps: [
@@ -63,7 +63,7 @@ export const GUIDES = [
     en: 'Choking',
     hi: 'गले में अटकना',
     cat: 'airway',
-    kw: ['chok', 'choking', 'ghut', 'गला', 'atka', 'अटक', 'saans nahi', 'khana atka', 'swallow', 'cannot breathe', 'cant breathe', 'breathe', 'saans atki', 'gale me atka', 'चोकिंग'],
+    kw: ['chok', 'choking', 'ghut', 'गला घुट', 'atka', 'अटक', 'saans nahi', 'khana atka', 'cannot breathe', 'cant breathe', 'saans atki', 'gale me atka', 'चोकिंग'],
     enD: 'Something is stuck in the throat and the person cannot breathe, speak or cough properly.',
     hiD: 'गले में कुछ अटक गया है और व्यक्ति ठीक से साँस, बोल या खाँस नहीं पा रहा।',
     enSteps: [
@@ -89,7 +89,7 @@ export const GUIDES = [
     en: 'CPR — No Breathing',
     hi: 'CPR — साँस बंद',
     cat: 'heart',
-    kw: ['cpr', 'behosh', 'बेहोश', 'unconscious', 'saans band', 'no breathing', 'gir gaya', 'collapse', 'not breathing', 'breathing', 'unresponsive', 'सीपीआर'],
+    kw: ['cpr', 'behosh', 'बेहोश', 'unconscious', 'saans band', 'no breathing', 'gir gaya', 'collapse', 'not breathing', 'unresponsive', 'सीपीआर'],
     enD: 'The person is unconscious and not breathing normally. Every second counts — start now.',
     hiD: 'व्यक्ति बेहोश है और सामान्य साँस नहीं ले रहा। हर सेकंड कीमती है — अभी शुरू करें।',
     enSteps: [
@@ -117,7 +117,7 @@ export const GUIDES = [
     en: 'Heavy Bleeding',
     hi: 'तेज़ खून बहना',
     cat: 'wound',
-    kw: ['blood', 'khoon', 'खून', 'bleed', 'cut', 'कट', 'wound', 'ghaav', 'bleeding', 'khoon beh', 'heavy bleeding', 'ब्लीडिंग'],
+    kw: ['blood', 'khoon', 'खून', 'bleed', 'deep cut', 'wound', 'ghaav', 'bleeding', 'khoon beh', 'heavy bleeding', 'ब्लीडिंग'],
     enD: 'Blood is flowing fast or spurting and will not stop on its own.',
     hiD: 'खून तेज़ी से या फव्वारे की तरह बह रहा है और अपने आप नहीं रुक रहा।',
     enSteps: [
@@ -143,7 +143,7 @@ export const GUIDES = [
     en: 'Fracture / Broken Bone',
     hi: 'हड्डी टूटना',
     cat: 'bone',
-    kw: ['fracture', 'haddi', 'हड्डी', 'bone', 'toot', 'टूट', 'sprain', 'moch', 'मोच', 'broken', 'toot gaya', 'tooti'],
+    kw: ['fracture', 'haddi', 'हड्डी', 'bone', 'toot', 'टूट', 'sprain', 'moch', 'मोच', 'broken bone', 'broken arm', 'broken leg', 'haddi toot'],
     enD: 'A bone may be broken — severe pain, swelling, odd shape, or the limb cannot move.',
     hiD: 'हड्डी टूटी हो सकती है — तेज़ दर्द, सूजन, टेढ़ा आकार, या अंग हिल नहीं रहा।',
     enSteps: [
@@ -169,7 +169,7 @@ export const GUIDES = [
     en: 'Heat Stroke (Loo)',
     hi: 'लू लगना',
     cat: 'heat',
-    kw: ['loo', 'लू', 'heat', 'heat stroke', 'heatstroke', 'garmi', 'गर्मी', 'sunstroke', 'sun', 'dhoop', 'लू लगना'],
+    kw: ['loo', 'लू', 'heat stroke', 'heatstroke', 'garmi', 'गर्मी', 'sunstroke', 'dhoop', 'लू लगना'],
     enD: 'After being in strong sun/heat: very hot skin, high fever, confusion, vomiting or fainting. This can be life-threatening.',
     hiD: 'तेज़ धूप/गर्मी के बाद: बहुत गर्म त्वचा, तेज़ बुखार, भ्रम, उल्टी या बेहोशी। यह जानलेवा हो सकता है।',
     enSteps: [
@@ -247,7 +247,7 @@ export const GUIDES = [
     en: 'Drowning',
     hi: 'डूबना',
     cat: 'water',
-    kw: ['drown', 'doob', 'डूब', 'pani', 'water', 'swim', 'nahar', 'river'],
+    kw: ['drown', 'drowning', 'doob', 'doobna', 'डूब', 'डूबना', 'pani me doob', 'water rescue', 'nahar', 'river'],
     enD: 'A person has been pulled out of water, or is struggling in water.',
     hiD: 'कोई व्यक्ति पानी से निकाला गया है, या पानी में संघर्ष कर रहा है।',
     enSteps: [
@@ -273,7 +273,7 @@ export const GUIDES = [
     en: 'Seizure / Fit',
     hi: 'दौरा / मिर्गी',
     cat: 'neuro',
-    kw: ['seizure', 'fit', 'mirgi', 'मिर्गी', 'daura', 'झटके', 'convulsion', 'fits', 'jhatke', 'epilepsy'],
+    kw: ['seizure', 'fits', 'having a fit', 'epileptic fit', 'mirgi', 'मिर्गी', 'daura', 'झटके', 'convulsion', 'jhatke', 'epilepsy'],
     enD: 'The person is shaking uncontrollably, stiff, or unresponsive with jerking movements.',
     hiD: 'व्यक्ति बेकाबू काँप रहा है, अकड़ा हुआ है, या झटकों के साथ बेहोश है।',
     enSteps: [
@@ -377,7 +377,7 @@ export const GUIDES = [
     en: 'Low Sugar (Diabetes)',
     hi: 'लो शुगर (डायबिटीज़)',
     cat: 'metabolic',
-    kw: ['low sugar', 'sugar', 'diabetes', 'hypoglycemia', 'pasina', 'kaanpna', 'meetha', 'glucose', 'शुगर', 'डायबिटीज'],
+    kw: ['low sugar', 'sugar', 'blood sugar', 'diabetes', 'hypoglycemia', 'pasina kaanpna', 'sugar low', 'glucose', 'शुगर', 'डायबिटीज'],
     enD: 'Sudden sweating and shaking (pasina + kaanpna) means blood sugar has dropped — give something sweet right away.',
     hiD: 'अचानक पसीना आना और काँपना कम शुगर का संकेत है — होश में हों तो तुरंत मीठा दें।',
     enSteps: [
@@ -401,7 +401,7 @@ export const GUIDES = [
     en: 'Zeher Kha Liya (Poisoning)',
     hi: 'ज़हर खा लिया',
     cat: 'poison',
-    kw: ['zeher', 'zeher kha liya', 'ज़हर खा लिया', 'zahar', 'ulti mat karwao', 'packet', 'poisoning', 'chemical', 'pesticide'],
+    kw: ['zeher', 'zeher kha liya', 'ज़हर खा लिया', 'zahar', 'ulti mat karwao', 'poisoning', 'chemical', 'pesticide'],
     enD: 'Ulti mat karwao, packet saath le jao — keep the container and get medical help fast.',
     hiD: 'उल्टी न करवाएँ, ज़हर का पैकेट/डिब्बा साथ लेकर तुरंत अस्पताल जाएँ।',
     enSteps: [
@@ -425,7 +425,7 @@ export const GUIDES = [
     en: 'Aankh Mein Chot (Eye Injury)',
     hi: 'आँख में चोट',
     cat: 'eye',
-    kw: ['eye', 'eye injury', 'aankh', 'aankh mein chot', 'आँख', 'आँख में चोट', 'ragdo mat', 'chubh', 'dust', 'chemical in eye'],
+    kw: ['eye', 'eye injury', 'aankh', 'aankh mein chot', 'आँख', 'आँख में चोट', 'ragdo mat', 'chubh', 'dust in eye', 'chemical in eye'],
     enD: 'Ragdo mat, paani se dho — flush gently with clean water and never rub the injured eye.',
     hiD: 'आँख को रगड़ें नहीं, साफ़ पानी से हल्के से धोएँ और बिना सलाह कोई दवा न डालें।',
     enSteps: [

@@ -1,4 +1,5 @@
 import { GUIDES } from "./data.js";
+import { classifyQueryIntent, hasHealthIntent } from "./voiceMatcher.js";
 
 /**
  * Problem-specific structured medicine profiles:
@@ -1313,8 +1314,22 @@ export function generateSymptomGuidance(query, forceHindi = false) {
   const q = (query || "").toLowerCase();
   const isHi = forceHindi || /[\u0900-\u097F]/.test(q);
 
+  // 0. Check Greeting / Non-Medical Intent first so non-health queries never get a false prescription
+  const intent = classifyQueryIntent(query);
+  if (intent === "greeting") {
+    return isHi
+      ? "नमस्ते! मैं आरोग्य360 (Aarogya360) हूँ — आपका फ़र्स्ट-एड और प्राथमिक स्वास्थ्य सहायक।\n\nकृपया अपनी कोई भी स्वास्थ्य समस्या, चोट या लक्षण बताएँ (जैसे: बुखार, सिर दर्द, पेट गैस, जलना, कट, मोच, दस्त या साँप का काटना) — मैं आपको सही दवाई, साइड इफेक्ट्स, असर का समय और देखभाल के तरीके बताऊँगा।"
+      : "Hello! I'm Aarogya360, your first-aid and OTC health guidance assistant.\n\nTell me any health problem, symptom, or injury (for example: fever, headache, stomach gas, burn, cut, toothache, or dog bite), and I will guide you with the right treatment, side effects, onset time, and care steps.";
+  }
+
+  if (intent === "off-topic") {
+    return isHi
+      ? `“${query}” से कोई स्वास्थ्य समस्या या बीमारी समझ नहीं आई।\n\nआरोग्य360 केवल फ़र्स्ट-एड, बीमारी के लक्षणों और प्राथमिक दवाई की सलाह के लिए है। कृपया अपना लक्षण लिखें (जैसे: बुखार, सिर दर्द, एसिडिटी, जलना, चोट या दस्त)।`
+      : `Aarogya360 only answers health, symptom, first-aid, and OTC medicine questions — "${query}" doesn't appear to be a medical query.\n\nPlease describe a symptom or health problem (e.g., fever, burn, headache, stomach acidity, or loose motion).`;
+  }
+
   // 1. Nausea / Vomiting
-  if (/\b(vomit|vomiting|nausea|ulti|puking|ghabrahat)\b|उल्टी|मतली|जी मिचलाना|घबराहट/.test(q)) {
+  if (/\b(vomit|vomiting|nausea|ulti|puking)\b|उल्टी|मतली|जी मिचलाना/.test(q)) {
     return formatMedicineProfileText(
       {
         medicine: isHi
@@ -1738,11 +1753,143 @@ export function generateSymptomGuidance(query, forceHindi = false) {
     );
   }
 
-  // 18. General / Novel / Unmatched Symptoms Fallback
+  // 18. Insomnia, Sleeplessness, Stress & Anxiety
+  if (/\b(insomnia|sleep|sleepless|stress|anxiety|panic|tension|neend|bechaini|ghabrahat)\b|नींद|अनिद्रा|तनाव|घबराहट|बेचैनी/.test(q)) {
+    return formatMedicineProfileText(
+      {
+        medicine: isHi
+          ? "नींद या तनाव में अपने मन से नींद की गोलियाँ (Sedatives) बिल्कुल न लें। घबराहट/कमज़ोरी में सादा पानी पिएँ; लगातार अनिद्रा के लिए डॉक्टर की सलाह से ही Melatonin 3mg या सही जांच कराएँ।"
+          : "Do NOT self-medicate with sleeping pills or sedatives. Practice slow breathing; only a doctor can advise Melatonin 3mg or targeted therapy for chronic insomnia/anxiety.",
+        sideEffects: isHi
+          ? "बिना सलाह की नींद की गोलियाँ आदत डालती हैं और अगले दिन चक्कर/सुस्ती लाती हैं।"
+          : "Unprescribed sedatives cause dependency, daytime drowsiness, and slowed breathing.",
+        onset: isHi
+          ? "4-7-8 गहरी साँस (4 सेकंड साँस अंदर, 7 रोकें, 8 बाहर) 5–10 मिनट में धड़कन और घबराहट शांत करती है।"
+          : "Deep box breathing / 4-7-8 breathing calms acute panic/heart rate within 5–10 minutes.",
+        afterDos: isHi
+          ? ["सोने से 1 घंटा पहले मोबाइल/स्क्रीन बंद करें और कमरा ठंडा व अँधेरा रखें", "रोज़ तय समय पर सोएँ और हल्का गुनगुना दूध या कैमोमाइल चाय लें"]
+          : ["Turn off phones/screens 1 hour before bed in a cool dark room", "Keep a fixed sleep schedule and try warm water or chamomile tea"],
+        afterDonts: isHi
+          ? ["शाम 4 बजे के बाद चाय, कॉफ़ी या एनर्जी ड्रिंक न पिएँ", "बिना डॉक्टरी पर्चे के Alprazolam/Clonazepam जैसी गोलियाँ न खाएँ"]
+          : ["Avoid tea, coffee, or energy drinks after 4 PM", "Never take unprescribed sleeping tablets or anxiety sedatives"]
+      },
+      isHi ? "नींद न आना, तनाव व घबराहट" : "Sleep, Stress & Anxiety Care",
+      isHi
+    );
+  }
+
+  // 19. Skin Boils, Abscess, Pimples, Pus
+  if (/\b(boil|abscess|pimple|acne|pus|phoda|phunsi|mawad|furuncle)\b|फोड़ा|फुंसी|मवाद|पिंपल/.test(q)) {
+    return formatMedicineProfileText(
+      {
+        medicine: isHi
+          ? "साधारण फुंसी/फोड़े पर गुनगुने नमक-पानी की सिकाई के बाद Mupirocin 2% या Fusidic Acid मलहम लगाएँ (फ़ार्मासिस्ट/डॉक्टर सलाह से)। दर्द/बुखार होने पर Paracetamol 500mg; बड़े मवाद वाले फोड़े में डॉक्टर से पट्टी व एंटीबायोटिक ज़रूरी है।"
+          : "Clean gently, apply warm compress, and use Mupirocin 2% or Fusidic Acid ointment locally (pharmacist/doctor advised); Paracetamol 500mg for pain. Deep boils with pus or fever need a doctor's exam/oral antibiotics.",
+        sideEffects: isHi
+          ? "हल्की जलन या खुजली हो सकती है; बिना जाँच स्टेरॉयड क्रीम से संक्रमण फैलता है।"
+          : "Occasional mild local stinging; steroid creams worsen bacterial skin infections.",
+        onset: isHi
+          ? "गुनगुनी सिकाई 15–20 मिनट में दर्द कम करती है; छोटे फोड़े 4–7 दिन में बैठ या पक जाते हैं।"
+          : "Warm compresses ease throbbing pain in 15–20 min; minor boils resolve in 4–7 days.",
+        afterDos: isHi
+          ? ["दिन में 3 बार साफ़ गुनगुने नम तौलिये से 10–15 मिनट सिकाई करें", "क्रीम लगाने के पहले व बाद साबुन से हाथ धोएँ"]
+          : ["Apply a clean warm damp cloth compress 3x/day for 10–15 min", "Wash hands thoroughly with soap before and after touching the area"],
+        afterDonts: isHi
+          ? ["फोड़े या पिंपल को नाखून से दबाकर फोड़ने की कोशिश न करें (इन्फेक्शन अंदर फैलता है)", "Betnovate जैसी स्टेरॉयड क्रीम न लगाएँ"]
+          : ["Do NOT squeeze, pop, or prick the boil (pushes infection deeper into tissue)", "Do NOT apply steroid creams on bacterial boils"]
+      },
+      isHi ? "फोड़ा, फुंसी व त्वचा संक्रमण" : "Skin Boil, Abscess & Pimple Care",
+      isHi
+    );
+  }
+
+  // 20. Weakness, Fatigue, Anemia, Vitamin Deficiency
+  if (/\b(anemia|anaemia|hemoglobin|hb|vitamin|calcium|iron|deficiency|weakness|weak|fatigue|kamzori|thakan|khoon ki kami)\b|खून की कमी|हीमोग्लोबिन|विटामिन|कैल्शियम|कमज़ोरी|कमजोरी|थकान/.test(q)) {
+    return formatMedicineProfileText(
+      {
+        medicine: isHi
+          ? "तुरंत कमज़ोरी/थकान में ORS या नींबू-शक्कर पानी; खून की कमी (Anemia) या विटामिन की कमी के लिए पहले CBC/Vitamin D/B12 जाँच के बाद डॉक्टर की सलाह से Iron-Folic Acid, B-Complex या Vitamin D3 लें।"
+          : "For sudden tiredness/dehydration: ORS or lemon-electrolyte water. For anemia or vitamin deficiency: confirm via CBC / Vitamin D / B12 blood test before taking Iron + Folic Acid, B-Complex, or Vitamin D3 supplements.",
+        sideEffects: isHi
+          ? "Iron की गोली से मल काला आना और हल्का कब्ज़/मतली सामान्य है।"
+          : "Iron supplements commonly cause dark stools and mild constipation or gastric upset.",
+        onset: isHi
+          ? "ORS 30–60 मिनट में ऊर्जा लौटाता है; आयरन/विटामिन सप्लीमेंट्स को स्तर बढ़ाने में 3–6 हफ्ते लगते हैं।"
+          : "ORS restores acute fatigue in 30–60 min; iron/vitamin levels improve over 3–6 weeks.",
+        afterDos: isHi
+          ? ["आयरन की गोली के साथ विटामिन-C (नींबू/आँवला) लें ताकि शरीर अच्छे से सोख सके", "हरी सब्ज़ियाँ, दाल, चना, अंडा/पनीर और गुड़ खाएँ"]
+          : ["Take Iron tablets with citrus/Vitamin C (lemon/amla) for better absorption", "Eat iron- & protein-rich foods (spinach, lentils, chana, dates, paneer/eggs)"],
+        afterDonts: isHi
+          ? ["आयरन की गोली के तुरंत पहले या बाद में चाय, कॉफ़ी या दूध न पिएँ (अवशोषण रुकता है)", "बिना जाँच हाई-डोज़ इंजेक्शन या सप्लीमेंट्स न लें"]
+          : ["Do NOT take tea, coffee, or milk within 1–2 hours of Iron tablets (blocks absorption)", "Do NOT take high-dose Vitamin D injections without blood levels"]
+      },
+      isHi ? "कमज़ोरी, थकान व खून/विटामिन की कमी" : "Weakness, Fatigue & Nutrient Deficiency",
+      isHi
+    );
+  }
+
+  // 21. Jaundice, Liver, Kidney Stone, Typhoid
+  if (/\b(jaundice|piliya|hepatitis|liver|kidney|stone|pathri|typhoid|motijhara)\b|पीलिया|लिवर|किडनी|पथरी|टाइफाइड|मोतीझरा/.test(q)) {
+    return formatMedicineProfileText(
+      {
+        medicine: isHi
+          ? "पीलिया (Jaundice) या टाइफाइड में अपने मन से दर्द/बुखार की दवाएँ (खासकर NSAIDs या जड़ी-बूटी) बिल्कुल न लें — पहले LFT/Widal/Ultrasound जाँच कराकर डॉक्टर की दवा लें। हल्के बुखार व कमज़ोरी में ORS व सादा पानी पिएँ।"
+          : "Avoid self-medicating with painkillers, herbal tonics, or leftover antibiotics for jaundice, typhoid, or kidney stone pain — get blood/urine/ultrasound evaluation by a doctor. Sip ORS and plenty of clean water unless swelling/doctor restricts fluids.",
+        sideEffects: isHi
+          ? "पीलिया में ज़्यादा Paracetamol या दर्द की गोलियाँ लिवर को गंभीर नुकसान पहुँचा सकती हैं।"
+          : "Painkillers and excessive Paracetamol can worsen liver inflammation in jaundice, or strain kidneys in renal colic.",
+        onset: isHi
+          ? "सही जाँच व डॉक्टर के इलाज से पथरी, टाइफाइड और पीलिया सुरक्षित रूप से नियंत्रित होते हैं।"
+          : "Doctor-guided diagnosis (ultrasound/LFT/typhoid test) provides targeted treatment immediately.",
+        afterDos: isHi
+          ? ["खूब उबला/फ़िल्टर किया हुआ पानी, नारियल पानी और हल्का सादा खाना (दलिया, मूँग दाल) लें", "तुरंत नज़दीकी डॉक्टर से खून और पेशाब की जाँच कराएँ"]
+          : ["Drink clean boiled/filtered water, coconut water, and eat fat-free light meals", "See a physician promptly for LFT, CBC, Widal, or ultrasound tests"],
+        afterDonts: isHi
+          ? ["पीलिया में देसी काढ़ा, गन्ने का अस्वच्छ रस या झाड़-फूँक पर समय न गँवाएँ", "तेज़ दर्द, लगातार उल्टी या पेशाब रुकने पर देर न करें (अस्पताल जाएँ)"]
+          : ["Do NOT take unverified herbal concoctions or unhygienic street juices for jaundice", "Do NOT delay hospital care if severe flank pain, fever, or vomiting occurs"]
+      },
+      isHi ? "पीलिया, पथरी या टाइफाइड सावधानी" : "Liver, Kidney Stone & Typhoid Care",
+      isHi
+    );
+  }
+
+  // 22. Chest Pain, Breathing Difficulty, Asthma
+  if (/\b(chest pain|heart attack|asthma|dama|wheezing|breathless|saans|inhaler|angina)\b|सीने में दर्द|दिल|साँस|अस्थमा|दमा/.test(q)) {
+    return formatMedicineProfileText(
+      {
+        medicine: isHi
+          ? "यदि पहले से डॉक्टर ने अस्थमा के लिए Salbutamol / Levosalbutamol रेस्क्यू इनहेलर दिया है तो 1–2 पफ़ लें। सीने में दबाव, पसीना या भारी दर्द होने पर तुरंत 112 बुलाएँ (डॉक्टर/हेल्पलाइन कहें व एलर्जी न हो तो Aspirin 300mg चबाएँ)।"
+          : "If diagnosed with asthma, use your prescribed Salbutamol / Levosalbutamol rescue inhaler (1–2 puffs). If sudden chest pressure, sweating, or breathlessness occurs, call 112 immediately (only chew Aspirin 300mg if doctor/helpline permits and no allergy).",
+        sideEffects: isHi
+          ? "इनहेलर से हल्की कंपकंपी हो सकती है; सीने के दर्द में समय गँवाना जानलेवा हो सकता है।"
+          : "Rescue inhalers cause temporary mild tremor; Aspirin thins blood — emergency triage comes first.",
+        onset: isHi
+          ? "इनहेलर 5–10 मिनट में साँस की नली खोलता है; सीने का दर्द 15 मिनट से ज़्यादा हो तो 112 तुरंत बुलाएँ।"
+          : "Inhaler acts within 5–10 min; any chest pain or shortness of breath lasting >5–10 min requires 112.",
+        afterDos: isHi
+          ? ["सीधे आराम से बैठें (लेटें नहीं) और तंग कपड़े ढीले करें", "तुरंत 112 या नज़दीकी आपातकालीन अस्पताल पहुँचें"]
+          : ["Sit upright calmly (do not lie flat) and loosen tight collar clothing", "Reach the nearest emergency hospital via 112 ambulance — do not drive yourself"],
+        afterDonts: isHi
+          ? ["सीने में दर्द या साँस फूलने को सिर्फ़ 'गैस' समझकर नज़रअंदाज़ न करें", "खुद गाड़ी चलाकर अस्पताल न जाएँ"]
+          : ["Do NOT assume sudden chest pressure is just gas/acidity", "Do NOT walk around or drive yourself during acute chest pain"]
+      },
+      isHi ? "साँस फूलना व सीने में दर्द (आपात जाँच)" : "Breathing & Chest Emergency Care",
+      isHi
+    );
+  }
+
+  // 23. Unmatched Non-Medical / Gibberish Guard
+  if (!hasHealthIntent(query)) {
+    return isHi
+      ? `“${query}” से कोई स्पष्ट स्वास्थ्य समस्या या लक्षण समझ नहीं आया।\n\nआरोग्य360 केवल फ़र्स्ट-एड, बीमारी के लक्षणों और प्राथमिक दवाई की जानकारी देता है। कृपया अपनी स्वास्थ्य समस्या साफ़ लिखें (जैसे: बुखार, सिर दर्द, पेट गैस, जलना, कट, दाद-खुजली, या मोच)।`
+      : `I couldn't detect a specific medical symptom or first-aid issue in "${query}".\n\nAarogya360 is dedicated strictly to health symptoms, emergencies, and OTC first-aid guidance. Please describe the symptom or problem (e.g., fever, burn, headache, loose motion, skin rash, or snake bite) so I can help accurately.`;
+  }
+
+  // 24. General / Novel Verified Health Symptom Fallback (only reached when health intent IS detected)
   return formatMedicineProfileText(
     {
       medicine: isHi
-        ? `“${query}” के लिए पक्की जाँच के बिना कोई अनजान गोली, पेनकिलर या एंटीबायोटिक न लें — हल्के दर्द/बुखार में भोजन के बाद Paracetamol 500mg, और कमज़ोरी में ORS सुरक्षित विकल्प हैं।`
+        ? `“${query}” की पक्की जाँच के बिना कोई अनजान गोली या एंटीबायोटिक न लें — हल्के दर्द/बुखार में भोजन के बाद Paracetamol 500mg, और कमज़ोरी में ORS सुरक्षित विकल्प हैं।`
         : `Avoid taking unprescribed pills or antibiotics for "${query}" without medical evaluation — Paracetamol 500mg after food (mild pain/fever) and ORS (hydration) are the safest supportive OTC measures.`,
       sideEffects: isHi
         ? "बिना डॉक्टरी सलाह के दवा लेने से एलर्जी, पेट में अल्सर या बीमारी के लक्षण छिपने का खतरा रहता है।"

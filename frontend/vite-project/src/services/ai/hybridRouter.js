@@ -1,6 +1,12 @@
 import { askGeminiNano } from "./geminiNano.js";
 import { askFirebaseAI } from "./firebaseAI.js";
-import { findBestMatches, hasDevanagari, scoreGuide } from "../../utils/voiceMatcher.js";
+import {
+  classifyQueryIntent,
+  findBestMatches,
+  hasDevanagari,
+  hasHealthIntent,
+  scoreGuide
+} from "../../utils/voiceMatcher.js";
 import {
   ALL_ASK_PROTOCOLS,
   formatMedicineProfileText,
@@ -25,21 +31,41 @@ function withTimeout(promise, ms, label) {
  * Tier 3: Verified On-Device First-Aid Dataset + Symptom Guidance Fallback
  *
  * Always returns:
- * { source: "ON-DEVICE" | "CLOUD", badgeClass: string, badgeText: string, text: string }
+ * { source: "ON-DEVICE" | "CLOUD", badgeClass: string, badgeText: string, text: string, isNonMedical?: boolean, statusType?: string }
  */
 export async function askSurakshaHybrid(query, options = {}) {
+  const isHi = options.lang === "hi" || hasDevanagari(query || "");
+
   if (!query || !query.trim()) {
     return {
       source: "ON-DEVICE",
       badgeClass: "badge-ondevice",
       badgeText: "ON-DEVICE • AI",
-      text: "Please describe what happened or the injury you need help with. In a serious emergency, call 112 immediately."
+      isNonMedical: true,
+      statusType: "off-topic",
+      text: isHi
+        ? "कृपया अपनी समस्या या लक्षण लिखें (जैसे: बुखार, सिर दर्द, जलना, कट या साँप का काटना)।"
+        : "Please describe what happened or the symptom you need help with (e.g., fever, burn, headache, loose motion)."
     };
   }
 
-  // Tier 1: Try Gemini Nano (On-Device, bounded timeout)
+  const intent = classifyQueryIntent(query);
+
+  // Instant guard for greetings & clearly non-medical / off-topic queries (no fake Paracetamol prescription)
+  if (intent === "greeting" || intent === "off-topic") {
+    return {
+      source: "ON-DEVICE",
+      badgeClass: "badge-ondevice",
+      badgeText: "ON-DEVICE • AI",
+      isNonMedical: true,
+      statusType: intent,
+      text: generateSymptomGuidance(query, isHi)
+    };
+  }
+
+  // Tier 1: Try Gemini Nano (On-Device, only runs if already downloaded & ready)
   try {
-    const nanoRes = await withTimeout(askGeminiNano(query), 2500, "Gemini Nano");
+    const nanoRes = await withTimeout(askGeminiNano(query), 6000, "Gemini Nano");
     if (nanoRes && nanoRes.text) {
       return nanoRes;
     }
@@ -47,11 +73,11 @@ export async function askSurakshaHybrid(query, options = {}) {
     console.info("Tier 1 Gemini Nano not available on this device:", nanoErr.message);
   }
 
-  // Tier 2: Try Firebase Cloud AI (gemini-2.5-flash) only if online, with fast timeout
+  // Tier 2: Try Firebase Cloud AI (gemini-2.5-flash) when online
   const isOnline = typeof navigator === "undefined" || navigator.onLine !== false;
   if (isOnline) {
     try {
-      const cloudRes = await withTimeout(askFirebaseAI(query), 3500, "Firebase Cloud AI");
+      const cloudRes = await withTimeout(askFirebaseAI(query), 8000, "Firebase Cloud AI");
       if (cloudRes && cloudRes.text) {
         return cloudRes;
       }
@@ -64,7 +90,6 @@ export async function askSurakshaHybrid(query, options = {}) {
   const matches = findBestMatches(query, ALL_ASK_PROTOCOLS);
   const topMatch = matches.length > 0 ? matches[0] : null;
   const topScore = topMatch ? scoreGuide(topMatch, query) : 0;
-  const isHi = options.lang === "hi" || hasDevanagari(query);
 
   if (topMatch && topScore >= 20) {
     const top = topMatch;
@@ -93,10 +118,13 @@ export async function askSurakshaHybrid(query, options = {}) {
     };
   }
 
+  const hasMedical = hasHealthIntent(query);
   return {
     source: "ON-DEVICE",
     badgeClass: "badge-ondevice",
     badgeText: "ON-DEVICE • AI",
+    isNonMedical: !hasMedical,
+    statusType: hasMedical ? "medical" : "off-topic",
     text: generateSymptomGuidance(query, isHi)
   };
 }
