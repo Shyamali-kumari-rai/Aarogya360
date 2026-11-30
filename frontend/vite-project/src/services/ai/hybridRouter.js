@@ -1,4 +1,4 @@
-import { askGeminiNano } from "./geminiNano.js";
+import { askGeminiNano, getGeminiNanoAvailability } from "./geminiNano.js";
 import { askFirebaseAI } from "./firebaseAI.js";
 import {
   classifyQueryIntent,
@@ -27,7 +27,7 @@ function withTimeout(promise, ms, label) {
 /**
  * Hybrid AI Router:
  * Tier 1: Gemini Nano (On-Device via LanguageModel API)
- * Tier 2: Cloud AI (firebase/ai GoogleAIBackend gemini-2.5-flash)
+ * Tier 2: Cloud AI (firebase/ai GoogleAIBackend gemini-3.5-flash-lite)
  * Tier 3: Verified On-Device First-Aid Dataset + Symptom Guidance Fallback
  *
  * Always returns:
@@ -38,9 +38,9 @@ export async function askSurakshaHybrid(query, options = {}) {
 
   if (!query || !query.trim()) {
     return {
-      source: "ON-DEVICE",
-      badgeClass: "badge-ondevice",
-      badgeText: "ON-DEVICE • AI",
+      source: "OFFLINE",
+      badgeClass: "badge-offline",
+      badgeText: "OFFLINE • GUIDE",
       isNonMedical: true,
       statusType: "off-topic",
       text: isHi
@@ -54,9 +54,9 @@ export async function askSurakshaHybrid(query, options = {}) {
   // Instant guard for greetings & clearly non-medical / off-topic queries (no fake Paracetamol prescription)
   if (intent === "greeting" || intent === "off-topic") {
     return {
-      source: "ON-DEVICE",
-      badgeClass: "badge-ondevice",
-      badgeText: "ON-DEVICE • AI",
+      source: "OFFLINE",
+      badgeClass: "badge-offline",
+      badgeText: "OFFLINE • GUIDE",
       isNonMedical: true,
       statusType: intent,
       text: generateSymptomGuidance(query, isHi)
@@ -65,10 +65,30 @@ export async function askSurakshaHybrid(query, options = {}) {
 
   const isOnline = typeof navigator === "undefined" || navigator.onLine !== false;
 
-  // Tier 1 (Online): Firebase AI Hybrid with gemini-2.5-flash (Cloud first -> auto Chrome Gemini Nano fallback)
+  // Tier 1: On-Device Gemini Nano (only if available on this browser)
+  const nanoAvail = await getGeminiNanoAvailability();
+  if (nanoAvail === "available") {
+    try {
+      const nanoRes = await withTimeout(askGeminiNano(query), 6000, "Gemini Nano");
+      if (nanoRes && nanoRes.text) {
+        const looksMedical = /💊|112|paracetamol|ibuprofen|ors|antacid|cetirizine|doctor|hospital|medicine|दवाई|इलाज|डॉक्टर/i.test(nanoRes.text);
+        return {
+          ...nanoRes,
+          isNonMedical: !looksMedical && !hasHealthIntent(query),
+          statusType: looksMedical || hasHealthIntent(query) ? "medical" : "off-topic"
+        };
+      }
+    } catch (nanoErr) {
+      console.info("On-device Gemini Nano failed, skipping cleanly to Cloud AI (Gemini 3.5 Flash Lite):", nanoErr.message);
+    }
+  } else {
+    console.info(`On-device Gemini Nano unavailable (${nanoAvail}), skipping cleanly to Cloud AI (Gemini 3.5 Flash Lite).`);
+  }
+
+  // Tier 2 (Online): Firebase AI Logic Cloud (gemini-3.5-flash-lite via GoogleAIBackend)
   if (isOnline) {
     try {
-      const hybridRes = await withTimeout(askFirebaseAI(query), 9000, "Firebase Hybrid AI");
+      const hybridRes = await withTimeout(askFirebaseAI(query), 12000, "Firebase Hybrid AI");
       if (hybridRes && hybridRes.text) {
         const looksMedical = /💊|112|paracetamol|ibuprofen|ors|antacid|cetirizine|doctor|hospital|medicine|दवाई|इलाज|डॉक्टर/i.test(hybridRes.text);
         return {
@@ -78,23 +98,8 @@ export async function askSurakshaHybrid(query, options = {}) {
         };
       }
     } catch (cloudErr) {
-      console.warn("Firebase Hybrid AI failed or unavailable, trying on-device Gemini Nano:", cloudErr.message);
+      console.warn("Firebase Cloud AI failed:", cloudErr.message);
     }
-  }
-
-  // Tier 2 (Offline / Cloud Unavailable): On-Device Gemini Nano (LanguageModel / window.ai)
-  try {
-    const nanoRes = await withTimeout(askGeminiNano(query), 6000, "Gemini Nano");
-    if (nanoRes && nanoRes.text) {
-      const looksMedical = /💊|112|paracetamol|ibuprofen|ors|antacid|cetirizine|doctor|hospital|medicine|दवाई|इलाज|डॉक्टर/i.test(nanoRes.text);
-      return {
-        ...nanoRes,
-        isNonMedical: !looksMedical && !hasHealthIntent(query),
-        statusType: looksMedical || hasHealthIntent(query) ? "medical" : "off-topic"
-      };
-    }
-  } catch (nanoErr) {
-    console.info("On-device Gemini Nano not ready on this device:", nanoErr.message);
   }
 
   // Tier 3: Verified On-Device Clinical Engine (Protocol Dataset + Symptom-Specific Guidance)
@@ -108,9 +113,9 @@ export async function askSurakshaHybrid(query, options = {}) {
     const profile = getMedicineProfile(top, isHi);
     if (profile) {
       return {
-        source: "ON-DEVICE",
-        badgeClass: "badge-ondevice",
-        badgeText: "ON-DEVICE • AI",
+        source: "OFFLINE",
+        badgeClass: "badge-offline",
+        badgeText: "OFFLINE • GUIDE",
         text: formatMedicineProfileText(profile, title, isHi)
       };
     }
@@ -122,18 +127,18 @@ export async function askSurakshaHybrid(query, options = {}) {
     const responseText = `${title}\n\n✓ ${isHi ? "ज़रूरी क्या करें:" : "Important Do's:"}\n${formattedSteps}${dontLine}\n\nIn a serious emergency, call 112 immediately.`;
 
     return {
-      source: "ON-DEVICE",
-      badgeClass: "badge-ondevice",
-      badgeText: "ON-DEVICE • AI",
+      source: "OFFLINE",
+      badgeClass: "badge-offline",
+      badgeText: "OFFLINE • GUIDE",
       text: responseText
     };
   }
 
   const hasMedical = hasHealthIntent(query);
   return {
-    source: "ON-DEVICE",
-    badgeClass: "badge-ondevice",
-    badgeText: "ON-DEVICE • AI",
+    source: "OFFLINE",
+    badgeClass: "badge-offline",
+    badgeText: "OFFLINE • GUIDE",
     isNonMedical: !hasMedical,
     statusType: hasMedical ? "medical" : "off-topic",
     text: generateSymptomGuidance(query, isHi)
