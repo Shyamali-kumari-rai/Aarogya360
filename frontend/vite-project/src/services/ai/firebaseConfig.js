@@ -13,15 +13,17 @@ if (typeof self !== "undefined") {
   }
 }
 
-// Firebase Web App configuration (supports .env overrides for fresh projects)
+// Firebase Web App configuration (reads strictly from .env via import.meta.env)
 export const firebaseConfig = {
-  apiKey: env.VITE_FIREBASE_API_KEY || "AIzaSyA21xkJMbQEOwhWtDdJejJDagb2q0CQKNo",
-  authDomain: env.VITE_FIREBASE_AUTH_DOMAIN || "suraksha-first-aid.firebaseapp.com",
-  projectId: env.VITE_FIREBASE_PROJECT_ID || "suraksha-first-aid",
-  storageBucket: env.VITE_FIREBASE_STORAGE_BUCKET || "suraksha-first-aid.firebasestorage.app",
-  messagingSenderId: env.VITE_FIREBASE_MESSAGING_SENDER_ID || "627383890589",
-  appId: env.VITE_FIREBASE_APP_ID || "1:627383890589:web:6c8140382d1eb41629da74",
-  measurementId: env.VITE_FIREBASE_MEASUREMENT_ID || "G-GN8KZJSSTT"
+  apiKey: env.VITE_FIREBASE_API_KEY,
+  authDomain: env.VITE_FIREBASE_AUTH_DOMAIN,
+  projectId: env.VITE_FIREBASE_PROJECT_ID,
+  storageBucket: env.VITE_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+  appId: env.VITE_FIREBASE_APP_ID,
+  ...((env.VITE_MEASUREMENT_ID || env.VITE_FIREBASE_MEASUREMENT_ID)
+    ? { measurementId: env.VITE_MEASUREMENT_ID || env.VITE_FIREBASE_MEASUREMENT_ID }
+    : {})
 };
 
 // Initialize Firebase
@@ -29,7 +31,7 @@ export const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
 
 // Initialize Analytics safely in browser environments
 export let analytics = null;
-if (typeof window !== "undefined") {
+if (typeof window !== "undefined" && firebaseConfig.measurementId) {
   isAnalyticsSupported()
     .then((supported) => {
       if (supported) {
@@ -42,7 +44,7 @@ if (typeof window !== "undefined") {
 // Initialize App Check when a valid reCAPTCHA v3 site key is configured via .env
 export let appCheck = null;
 const recaptchaKey = env.VITE_RECAPTCHA_SITE_KEY || env.VITE_FIREBASE_RECAPTCHA_SITE_KEY;
-if (typeof window !== "undefined" && recaptchaKey && recaptchaKey !== "6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI") {
+if (typeof window !== "undefined" && recaptchaKey) {
   try {
     appCheck = initializeAppCheck(app, {
       provider: new ReCaptchaV3Provider(recaptchaKey),

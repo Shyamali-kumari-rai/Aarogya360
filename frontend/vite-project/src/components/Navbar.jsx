@@ -79,9 +79,7 @@ export default function Navbar() {
             >
               <span className="status-dot" aria-hidden="true"></span>
               <span>
-                {isOnline
-                  ? (copy.onlineReady || "ONLINE READY")
-                  : (copy.offlineReady || "OFFLINE READY")}
+                {copy.offlineReady || "OFFLINE READY"}
               </span>
             </span>
           </div>
@@ -146,18 +144,12 @@ export default function Navbar() {
                 ? (copy.utilStatusOnlineTip || "Online Ready • Hybrid AI + Offline Protocols active")
                 : (copy.utilStatusOfflineTip || "Offline Ready • On-Device Gemini Nano + 15 Offline Protocols active")
             }
-            aria-label={
-              isOnline
-                ? (copy.onlineReady || "ONLINE READY")
-                : (copy.offlineReady || "OFFLINE READY")
-            }
+            aria-label={copy.offlineReady || "OFFLINE READY"}
             role="status"
           >
             <span className="status-dot" aria-hidden="true"></span>
             <span className="mobile-status-txt">
-              {isOnline
-                ? (isHi ? "ऑनलाइन तैयार" : "Online Ready")
-                : (isHi ? "ऑफ़लाइन तैयार" : "Offline Ready")}
+              {isHi ? "ऑफ़लाइन तैयार" : "Offline Ready"}
             </span>
           </span>
 
@@ -206,9 +198,7 @@ export default function Navbar() {
             <div className={`mobile-drawer-status ${isOnline ? "is-online" : "is-offline"}`}>
               <span className="status-dot" aria-hidden="true"></span>
               <span>
-                {isOnline
-                  ? (copy.onlineReady || "Online Ready • Hybrid AI")
-                  : (copy.offlineReady || "Offline Ready • 15 Protocols Active")}
+                {copy.offlineReady || "OFFLINE READY"}
               </span>
             </div>
             <div className="mobile-drawer-links">

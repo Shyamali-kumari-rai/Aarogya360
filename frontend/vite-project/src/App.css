@@ -4385,6 +4385,16 @@ img {
   border-radius: 999px;
 }
 
+.badge-offline {
+  background: #0F172A;
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
 .ai-response-box {
   margin-top: 16px;
   padding: 18px;

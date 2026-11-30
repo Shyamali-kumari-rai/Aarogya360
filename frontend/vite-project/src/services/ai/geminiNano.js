@@ -5,6 +5,16 @@ const NANO_IO_OPTIONS = {
   expectedOutputs: [{ type: "text", languages: ["en"] }]
 };
 
+async function withShortTimeout(promise, ms = 1500) {
+  let timer;
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => {
+      timer = setTimeout(() => reject(new Error("Nano check timed out")), ms);
+    })
+  ]).finally(() => clearTimeout(timer));
+}
+
 /**
  * Inspect whether Chrome Built-in Gemini Nano is available on this device.
  * Returns "available" | "downloadable" | "downloading" | "unavailable" | "unsupported"
@@ -20,12 +30,12 @@ export async function getGeminiNanoAvailability() {
       let avail = "unavailable";
       if (typeof LM.availability === "function") {
         try {
-          avail = await LM.availability(NANO_IO_OPTIONS);
+          avail = await withShortTimeout(LM.availability(NANO_IO_OPTIONS));
         } catch {
-          avail = await LM.availability();
+          avail = await withShortTimeout(LM.availability());
         }
       } else if (typeof LM.capabilities === "function") {
-        avail = (await LM.capabilities())?.available || "unavailable";
+        avail = (await withShortTimeout(LM.capabilities()))?.available || "unavailable";
       }
       if (avail === "readily") return "available";
       if (avail === "after-download") return "downloadable";
@@ -37,7 +47,7 @@ export async function getGeminiNanoAvailability() {
       (typeof self !== "undefined" && self.ai) ||
       null;
     if (aiObj?.languageModel?.capabilities) {
-      const caps = await aiObj.languageModel.capabilities();
+      const caps = await withShortTimeout(aiObj.languageModel.capabilities());
       const avail = caps?.available;
       if (avail === "readily" || avail === "available") return "available";
       if (avail === "after-download" || avail === "downloadable") return "downloadable";

@@ -350,9 +350,9 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
       setAiResponse(res);
     } catch {
       setAiResponse({
-        source: "ON-DEVICE",
-        badgeClass: "badge-ondevice",
-        badgeText: "ON-DEVICE • AI",
+        source: "OFFLINE",
+        badgeClass: "badge-offline",
+        badgeText: "OFFLINE • GUIDE",
         text: isHi
           ? "मरीज को शांत और सुरक्षित स्थिति में रखें। किसी भी गंभीर आपात स्थिति में तुरंत 112 पर कॉल करें।"
           : "Keep the patient calm and in a safe position. In a serious emergency, call 112 immediately."
@@ -420,7 +420,7 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
     const wordCount = trimmed.split(/\s+/).filter(Boolean).length;
 
     // Show instant verified guide card for direct emergency/condition queries;
-    // route multi-symptom sentences & novel issues through Firebase Hybrid AI (Gemini 2.5 Flash / Gemini Nano)
+    // route multi-symptom sentences & novel issues through Firebase Hybrid AI (Gemini 3.5 Flash Lite / Gemini Nano)
     if (best && (bestScore >= 120 || (bestScore >= 35 && wordCount <= 3))) {
       handleSelectGuide(best.id, false);
     } else {
@@ -1285,8 +1285,8 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
                 <span>
                   {isOnline
                     ? isHi
-                      ? "हाइब्रिड AI • GEMINI 2.5"
-                      : "HYBRID AI • GEMINI 2.5"
+                      ? "हाइब्रिड AI • GEMINI 3.5 LITE"
+                      : "HYBRID AI • GEMINI 3.5 LITE"
                     : nanoStatus === "available"
                       ? isHi
                         ? "ऑफ़लाइन • GEMINI NANO तैयार"

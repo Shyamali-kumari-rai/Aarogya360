@@ -10,9 +10,9 @@ import { SURAKSHA_SYSTEM_PROMPT } from "./prompts.js";
 
 /**
  * Official Firebase AI Hybrid Logic:
- * - Online / Cloud: gemini-2.5-flash via GoogleAIBackend (thinkingBudget: 0 for fast response)
+ * - Online / Cloud: gemini-3.5-flash-lite via GoogleAIBackend
  * - Offline / Cloud Fallback: Chrome On-Device Gemini Nano via InferenceMode.PREFER_IN_CLOUD
- * - Backup: Direct Gemini 2.5 Flash REST API if VITE_GEMINI_API_KEY is configured in .env
+ * - Backup: Direct Gemini 3.5 Flash Lite REST API if VITE_GEMINI_API_KEY is configured in .env
  */
 export async function askFirebaseAI(query, options = {}) {
   const mode = options.mode || InferenceMode.PREFER_IN_CLOUD;
@@ -29,10 +29,9 @@ export async function askFirebaseAI(query, options = {}) {
     const model = getGenerativeModel(ai, {
       mode: effectiveMode,
       inCloudParams: {
-        model: "gemini-2.5-flash",
+        model: "gemini-3.5-flash-lite",
         systemInstruction: SURAKSHA_SYSTEM_PROMPT,
         generationConfig: {
-          thinkingConfig: { thinkingBudget: 0 },
           maxOutputTokens: 750,
           temperature: 0.3
         }
@@ -63,9 +62,9 @@ export async function askFirebaseAI(query, options = {}) {
 
     return {
       source: "CLOUD",
-      model: "gemini-2.5-flash",
+      model: "gemini-3.5-flash-lite",
       badgeClass: "badge-cloud",
-      badgeText: "CLOUD • GEMINI 2.5",
+      badgeText: "CLOUD • GEMINI 3.5 LITE",
       text
     };
   } catch (err) {
@@ -73,7 +72,7 @@ export async function askFirebaseAI(query, options = {}) {
     if (!isOffline && directApiKey) {
       try {
         const res = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(directApiKey)}`,
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(directApiKey)}`,
           {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -81,7 +80,6 @@ export async function askFirebaseAI(query, options = {}) {
               systemInstruction: { parts: [{ text: SURAKSHA_SYSTEM_PROMPT }] },
               contents: [{ role: "user", parts: [{ text: query }] }],
               generationConfig: {
-                thinkingConfig: { thinkingBudget: 0 },
                 maxOutputTokens: 750,
                 temperature: 0.3
               }
@@ -94,9 +92,9 @@ export async function askFirebaseAI(query, options = {}) {
           if (text) {
             return {
               source: "CLOUD",
-              model: "gemini-2.5-flash",
+              model: "gemini-3.5-flash-lite",
               badgeClass: "badge-cloud",
-              badgeText: "CLOUD • GEMINI 2.5",
+              badgeText: "CLOUD • GEMINI 3.5 LITE",
               text
             };
           }
