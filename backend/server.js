@@ -25,7 +25,7 @@ app.use("/api", guidesRoutes);
 app.get("/api/health", (req, res) => {
   res.json({
     status: "healthy",
-    app: "Suraksha Offline First-Aid Backend",
+    app: "Aarogya360 Offline First-Aid Backend",
     version: "1.0.0",
     guidesCount: 24,
     uptime: process.uptime()
@@ -35,7 +35,7 @@ app.get("/api/health", (req, res) => {
 // Root friendly response
 app.get("/", (req, res) => {
   res.json({
-    message: "Suraksha API is running.",
+    message: "Aarogya360 API is running.",
     endpoints: {
       health: "/api/health",
       guides: "/api/guides",
@@ -60,7 +60,7 @@ app.use((err, req, res, next) => {
 
 app.listen(PORT, () => {
   console.log(`===============================================`);
-  console.log(`Suraksha Backend Server running on port ${PORT}`);
+  console.log(`Aarogya360 Backend Server running on port ${PORT}`);
   console.log(`Health check: http://localhost:${PORT}/api/health`);
   console.log(`===============================================`);
 });
