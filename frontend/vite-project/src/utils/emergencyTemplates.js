@@ -59,34 +59,52 @@ export function formatEmergencyAlertMessage({
 
   const isHome = presetType === "home";
   const isOffice = presetType === "office";
-  const typeLabel = isHome
-    ? "Home"
-    : isOffice
-    ? "Office"
-    : "Live Location";
 
-  if (landmark && landmark.trim()) {
-    if (isHome) {
+  if (isHome) {
+    if (landmark && landmark.trim()) {
       lines.push(`Location: Home — ${landmark.trim()}`);
-    } else if (isOffice) {
+    } else {
+      lines.push("Location: Home");
+    }
+    if (lat !== null && lng !== null && lat !== undefined && lng !== undefined) {
+      const latStr = typeof lat === "number" ? lat.toFixed(6) : String(lat);
+      const lngStr = typeof lng === "number" ? lng.toFixed(6) : String(lng);
+      lines.push(`Home Map: https://maps.google.com/?q=${latStr},${lngStr}`);
+    } else {
+      lines.push(
+        "Home Map: GPS unavailable — please call me right now to check where I am."
+      );
+    }
+  } else if (isOffice) {
+    if (landmark && landmark.trim()) {
       lines.push(`Location: Office — ${landmark.trim()}`);
     } else {
+      lines.push("Location: Office");
+    }
+    if (lat !== null && lng !== null && lat !== undefined && lng !== undefined) {
+      const latStr = typeof lat === "number" ? lat.toFixed(6) : String(lat);
+      const lngStr = typeof lng === "number" ? lng.toFixed(6) : String(lng);
+      lines.push(`Office Map: https://maps.google.com/?q=${latStr},${lngStr}`);
+    } else {
+      lines.push(
+        "Office Map: GPS unavailable — please call me right now to check where I am."
+      );
+    }
+  } else {
+    // Normal / Deselected live location mode (pahle jaisa)
+    if (lat !== null && lng !== null && lat !== undefined && lng !== undefined) {
+      const latStr = typeof lat === "number" ? lat.toFixed(6) : String(lat);
+      const lngStr = typeof lng === "number" ? lng.toFixed(6) : String(lng);
+      lines.push(`Live Location: https://maps.google.com/?q=${latStr},${lngStr}`);
+    } else {
+      lines.push(
+        "Live Location: GPS unavailable — please call me right now to check where I am."
+      );
+    }
+
+    if (landmark && landmark.trim()) {
       lines.push(`Landmark: ${landmark.trim()}`);
     }
-  } else if (isHome) {
-    lines.push("Location: Home");
-  } else if (isOffice) {
-    lines.push("Location: Office");
-  }
-
-  if (lat !== null && lng !== null && lat !== undefined && lng !== undefined) {
-    const latStr = typeof lat === "number" ? lat.toFixed(6) : String(lat);
-    const lngStr = typeof lng === "number" ? lng.toFixed(6) : String(lng);
-    lines.push(`${typeLabel} Map: https://maps.google.com/?q=${latStr},${lngStr}`);
-  } else {
-    lines.push(
-      `${typeLabel} Map: GPS unavailable — please call me right now to check where I am.`
-    );
   }
 
   lines.push("— Aarogya360");

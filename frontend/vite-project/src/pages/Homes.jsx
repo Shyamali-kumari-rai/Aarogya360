@@ -23,6 +23,7 @@ import {
 } from "../utils/ashaStorage";
 import heroCareImg from "../assets/images/hero-care.jpg";
 import teamTrainingImg from "../assets/images/team-training.jpg";
+import showcaseVideo from "../assets/care-showcase.mp4";
 import {
   MedicalCrossIcon,
   ShieldPulseIcon,
@@ -862,16 +863,22 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
 
   const [madadPreset, setMadadPreset] = useState(() => {
     try {
-      return localStorage.getItem("aarogya360_landmark_preset") || "home";
+      const saved = localStorage.getItem("aarogya360_landmark_preset");
+      return saved === "home" || saved === "office" ? saved : "";
     } catch {
-      return "home";
+      return "";
     }
   });
 
   const handleSetMadadPreset = (key) => {
-    setMadadPreset(key);
+    const next = key === madadPreset ? "" : key;
+    setMadadPreset(next);
     try {
-      localStorage.setItem("aarogya360_landmark_preset", key);
+      if (next) {
+        localStorage.setItem("aarogya360_landmark_preset", next);
+      } else {
+        localStorage.removeItem("aarogya360_landmark_preset");
+      }
     } catch {}
   };
 
@@ -964,20 +971,23 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
 
   const handleSendWhatsApp = (targetContact = null) => {
     const recipient = targetContact || madadContacts[0] || null;
-    const presetCoordKey =
-      madadPreset === "office"
-        ? "aarogya360_coords_office"
-        : "aarogya360_coords_home";
     let targetCoords = madadLocation;
-    try {
-      const saved = localStorage.getItem(presetCoordKey);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed?.lat != null && parsed?.lng != null) {
-          targetCoords = parsed;
+
+    if (madadPreset === "home" || madadPreset === "office") {
+      const presetCoordKey =
+        madadPreset === "office"
+          ? "aarogya360_coords_office"
+          : "aarogya360_coords_home";
+      try {
+        const saved = localStorage.getItem(presetCoordKey);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed?.lat != null && parsed?.lng != null) {
+            targetCoords = parsed;
+          }
         }
-      }
-    } catch {}
+      } catch {}
+    }
 
     const lat = targetCoords?.lat != null ? targetCoords.lat : null;
     const lng = targetCoords?.lng != null ? targetCoords.lng : null;
@@ -1056,30 +1066,32 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
       }, 600);
     };
 
-    const presetCoordKey =
-      madadPreset === "office"
-        ? "aarogya360_coords_office"
-        : "aarogya360_coords_home";
-    let targetCoords = madadLocation;
-    try {
-      const saved = localStorage.getItem(presetCoordKey);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed?.lat != null && parsed?.lng != null) {
-          targetCoords = parsed;
+    if (madadPreset === "home" || madadPreset === "office") {
+      const presetCoordKey =
+        madadPreset === "office"
+          ? "aarogya360_coords_office"
+          : "aarogya360_coords_home";
+      let targetCoords = null;
+      try {
+        const saved = localStorage.getItem(presetCoordKey);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed?.lat != null && parsed?.lng != null) {
+            targetCoords = parsed;
+          }
         }
-      }
-    } catch {}
+      } catch {}
 
-    if (targetCoords && targetCoords.lat != null && targetCoords.lng != null) {
-      finishSMS(
-        Number(targetCoords.lat).toFixed(6),
-        Number(targetCoords.lng).toFixed(6)
-      );
-      return;
+      if (targetCoords && targetCoords.lat != null && targetCoords.lng != null) {
+        finishSMS(
+          Number(targetCoords.lat).toFixed(6),
+          Number(targetCoords.lng).toFixed(6)
+        );
+        return;
+      }
     }
 
-    if (!navigator.geolocation || !window.isSecureContext) {
+    if (!navigator.geolocation) {
       finishSMS(null, null);
       return;
     }
@@ -1098,7 +1110,7 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
           clearTimeout(timer);
           finishSMS(null, null);
         },
-        { enableHighAccuracy: true, timeout: 8000, maximumAge: 30000 }
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
       );
     } catch {
       clearTimeout(timer);
@@ -1131,20 +1143,22 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
   const activeAskObj = ALL_ASK_PROTOCOLS.find((g) => g.id === currentAskId) || null;
   const activeTestiObj = TESTIMONIALS[activeTestimonial] || TESTIMONIALS[0];
 
-  const presetCoordKey =
-    madadPreset === "office"
-      ? "aarogya360_coords_office"
-      : "aarogya360_coords_home";
   let previewTarget = madadLocation;
-  try {
-    const saved = localStorage.getItem(presetCoordKey);
-    if (saved) {
-      const parsed = JSON.parse(saved);
-      if (parsed?.lat != null && parsed?.lng != null) {
-        previewTarget = parsed;
+  if (madadPreset === "home" || madadPreset === "office") {
+    const presetCoordKey =
+      madadPreset === "office"
+        ? "aarogya360_coords_office"
+        : "aarogya360_coords_home";
+    try {
+      const saved = localStorage.getItem(presetCoordKey);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed?.lat != null && parsed?.lng != null) {
+          previewTarget = parsed;
+        }
       }
-    }
-  } catch {}
+    } catch {}
+  }
 
   const hasLiveCoords =
     previewTarget && previewTarget.lat != null && previewTarget.lng != null;
@@ -1769,22 +1783,48 @@ export default function Homes({ isAboutFaqOpen = false, onCloseAboutFaq = () => 
           <div className="split-media">
             <div className="split-stat-badge">
               <b>15+</b>
-              <span>{isHi ? "आपात प्रोटोकॉल तैयार" : "Verified Care Protocols"}</span>
+              <span>{isHi ? "सत्यापित आपात प्रोटोकॉल" : "Verified Care Protocols"}</span>
             </div>
+
             <div className="split-photo-card">
-              <img
-                src={teamTrainingImg}
-                alt={
+              <video
+                src={showcaseVideo}
+                autoPlay
+                loop
+                muted
+                playsInline
+                preload="auto"
+                disablePictureInPicture
+                controls={false}
+                poster={teamTrainingImg}
+                onLoadedMetadata={(e) => {
+                  e.currentTarget.muted = true;
+                  e.currentTarget.play().catch(() => {});
+                }}
+                aria-label={
                   isHi
-                    ? "डॉक्टर और स्वास्थ्य कार्यकर्ता प्राथमिक उपचार मार्गदर्शिका देखते हुए"
-                    : "Indian physicians and health workers reviewing first-aid tablet guide together"
+                    ? "आरोग्य360 आपातकालीन स्वास्थ्य देखभाल वीडियो"
+                    : "Aarogya360 emergency healthcare care protocol video"
                 }
               />
+            </div>
+
+            <div className="split-float-badge">
+              <span className="split-float-icon" aria-hidden="true">
+                <ShieldPulseIcon size={18} />
+              </span>
+              <div className="split-float-text">
+                <strong>{isHi ? "100% ऑफ़लाइन तैयार" : "100% Offline Ready"}</strong>
+                <small>{isHi ? "जीरो इंटरनेट • 0 KB डेटा" : "Zero Internet Needed • On-Device"}</small>
+              </div>
             </div>
           </div>
 
           <div className="split-content">
-            <span className="kicker">{isHi ? "आरोग्य360 क्यों चुनें" : "WHY AAROGYA360"}</span>
+            <span className="kicker-pill">
+              <span className="kicker-dot" aria-hidden="true" />
+              <span>{isHi ? "आरोग्य360 क्यों चुनें" : "WHY AAROGYA360"}</span>
+            </span>
             <h2>
               {isHi
                 ? "सरल, भरोसेमंद मार्गदर्शन। जब हर सेकंड कीमती हो।"
