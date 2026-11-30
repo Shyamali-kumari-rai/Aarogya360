@@ -99,7 +99,7 @@ Aarogya360/
 
 | Name | Role |
 |---|---|
-| **Shyamali Kumari Rai** | Built Aarogya360 end-to-end — frontend, guides, Ask AI, Emergency SMS, BP & Sugar, eSanjeevani, Firebase AI Logic, Vercel, demo video |
+| **Shyamali Kumari Rai** | Frontend Developer — React, Vite, Tailwind CSS — built the frontend, guides, Ask AI, Emergency SMS, BP & Sugar, eSanjeevani, Firebase AI Logic, Vercel deployment, and demo video |
 | **Shivang Ranjan** | Full-Stack Developer — Firebase setup, UI design, connecting Hybrid AI, and end-to-end testing |
 
 ---
