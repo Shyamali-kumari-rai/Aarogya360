@@ -49,7 +49,7 @@ In an emergency, the **first few minutes can save a life** — but most people p
 ```
 User asks a question
         ↓
-  Gemini Nano (on-device) → fast, instant answer
+  Firebase AI Logic → smart, instant answer
         ↓
   Gemini in the cloud → deeper answer, when online
         ↓
