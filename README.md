@@ -73,6 +73,15 @@ Built with **Firebase AI Logic** and **Hybrid Inference** — on-device + cloud,
 
 ---
 
+## 📥 Clone the Repository
+
+```bash
+git clone https://github.com/Shyamali-kumari-rai/Aarogya360.git
+cd Aarogya360
+```
+
+---
+
 ## ▶️ Run Locally
 
 ```bash
@@ -89,9 +98,66 @@ Open 👉 **http://localhost:5173**
 
 ```
 Aarogya360/
-├── backend/                # Express backend
-├── frontend/vite-project/  # React + Vite frontend
-└── LICENSE
+├── LICENSE                              # MIT licence
+├── README.md                            # Project overview
+├── backend/                             # Express API server
+└── frontend/
+    └── vite-project/                    # React + Vite app
+        ├── .gitignore                   # Ignored files
+        ├── README.md                    # Vite template readme
+        ├── eslint.config.js             # Linting rules
+        ├── index.html                   # App entry HTML
+        ├── package-lock.json            # Locked dependency versions
+        ├── package.json                 # Dependencies & scripts
+        ├── postcss.config.js            # PostCSS config
+        ├── tailwind.config.js           # Tailwind theme config
+        ├── vite.config.js               # Vite, HTTPS & proxy config
+        ├── public/                      # Static files
+        │   ├── favicon.svg              # Browser tab icon
+        │   ├── icons.svg                # App icons
+        │   ├── manifest.json            # PWA manifest
+        │   └── sw.js                    # Service worker (offline cache)
+        └── src/                         # App source code
+            ├── App.css                  # App styles
+            ├── App.jsx                  # Main app component
+            ├── index.css                # Global styles
+            ├── main.jsx                 # React entry point
+            ├── assets/                  # Media & images
+            │   ├── care-showcase.mp4    # Showcase video
+            │   ├── hero.png             # Hero image
+            │   ├── react.svg            # React logo
+            │   ├── vite.svg             # Vite logo
+            │   └── images/              # Image assets
+            ├── components/              # UI components
+            │   ├── AshaDoctorCard.jsx   # Doctor card
+            │   ├── AshaDoctorModal.jsx  # Doctor popup
+            │   ├── EmergencyButton.jsx  # Panic button
+            │   ├── FirstAidCard.jsx     # Guide card
+            │   ├── Footer.jsx           # Page footer
+            │   ├── Icons.jsx            # Shared icons
+            │   ├── LoadingSpinner.jsx   # Loading spinner
+            │   ├── MadadLocationTracker.jsx  # Live location (Madad)
+            │   ├── Navbar.jsx           # Top navigation
+            │   └── VitalsTracker.jsx    # BP & Sugar tracker
+            ├── context/                 # Shared app state
+            │   ├── GuidesContext.jsx    # Guides data
+            │   └── LanguageContext.jsx  # Hindi/English toggle
+            ├── features/                # Feature modules
+            │   └── index.js             # Feature exports
+            ├── hooks/                   # Custom hooks
+            │   └── useVoiceAssistant.js # Voice input/output
+            ├── pages/                   # App pages
+            │   └── Homes.jsx            # Home page
+            ├── services/                # API & AI services
+            │   ├── apiService.js        # Backend API client
+            │   └── ai/                  # AI services (Firebase)
+            └── utils/                   # Helper functions
+                ├── ashaStorage.js       # Doctor local storage
+                ├── askProtocols.js      # Ask-box triage logic
+                ├── data.js              # 24 first-aid guides data
+                ├── emergencyTemplates.js # Emergency message templates
+                ├── vitalsHelpers.js     # BP/Sugar helpers
+                └── voiceMatcher.js      # Voice command matching
 ```
 
 ---
