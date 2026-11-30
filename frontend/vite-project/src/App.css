@@ -743,7 +743,7 @@ img {
   height: 100%;
   object-fit: cover;
   object-position: center 65%;
-  transition: transform 0.5s var(--ease);
+  transition: transform 1s var(--ease);
 }
 
 .hero-circle-frame:hover img {
