@@ -37,21 +37,6 @@ npm run dev
 
 Open http://localhost:5173
 
-Create a `frontend/vite-project/.env` file with your Firebase and Gemini keys (all prefixed with `VITE_`):
-
-```
-VITE_FIREBASE_API_KEY=
-VITE_FIREBASE_AUTH_DOMAIN=
-VITE_FIREBASE_PROJECT_ID=
-VITE_FIREBASE_STORAGE_BUCKET=
-VITE_FIREBASE_MESSAGING_SENDER_ID=
-VITE_FIREBASE_APP_ID=
-VITE_MEASUREMENT_ID=
-VITE_GEMINI_API_KEY=
-```
-
-Never commit your `.env` file.
-
 ## Project Structure
 
 ```
