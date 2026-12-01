@@ -1,15 +1,15 @@
 <div align="center">
 
-# 🚑 Aarogya360
+# Aarogya360
 
-### **Instant First-Aid Guidance That Saves Lives.**
+**Instant First-Aid Guidance That Saves Lives.**
 
-*First-aid AI that talks like a friend. Ask in Hindi or English, get instant emergency steps, and share your live location with family in one tap.*
+First-aid AI that talks like a friend. Ask in Hindi or English, get instant emergency steps, and share your live location with family in one tap.
 
-[![Live Demo](https://img.shields.io/badge/🌐_Live_Demo-aarogya360-00C853?style=for-the-badge)](https://aarogya360-ochre.vercel.app)
+[![Live Demo](https://img.shields.io/badge/Live_Demo-aarogya360-00C853?style=for-the-badge)](https://aarogya360-ochre.vercel.app)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
 [![Firebase](https://img.shields.io/badge/Firebase-FFCA28?style=for-the-badge&logo=firebase&logoColor=black)](https://firebase.google.com)
-[![YouTube Demo](https://img.shields.io/badge/▶_Watch_Demo-YouTube-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://youtu.be/77YxyjGyA1I)
+[![YouTube Demo](https://img.shields.io/badge/Watch_Demo-YouTube-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://youtu.be/77YxyjGyA1I)
 
 </div>
 
