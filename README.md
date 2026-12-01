@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="logo.png" alt="Aarogya360 logo" width="48">
+
 # Aarogya360
 
 **Instant First-Aid Guidance That Saves Lives.**
